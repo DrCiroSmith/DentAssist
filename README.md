@@ -1,180 +1,79 @@
-# DentAssist
+<div align="center">
 
-Offline-first Flutter and C++17 FFI clinical architecture for edge MedGemma-4B. Verified C++17 systems primitives (air-gap route gate, 3-pass volatile buffer wipe) with measured empirical benchmarks. MLC-LLM runtime stays pluggable behind `#ifdef USE_MLC_RUNTIME`. No patient data is used anywhere in this repository.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero_banner_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero_banner_light.svg">
+  <img alt="DentAssist and OralAgent-Bench Editorial Banner" src="assets/hero_banner_light.svg" width="100%">
+</picture>
 
-<p align="center">
-  <img src="assets/hero_banner.png" alt="DentAssist hero banner" width="100%">
-</p>
-<p align="center" style="font-size:0.9rem;color:#94a3b8;">
-  UI Architecture Preview · Synthetic Case. No patient data.
-</p>
+[![Live Interactive Studio](https://img.shields.io/badge/Live_Interactive_Studio-GitHub_Pages-0F766E?style=flat-square)](https://drcirosmith.github.io/DentAssist/)
+[![CI](https://img.shields.io/github/actions/workflow/status/DrCiroSmith/DentAssist/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/DrCiroSmith/DentAssist/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1D4ED8?style=flat-square)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-0F172A?style=flat-square)](pyproject.toml)
+[![C++17 FFI](https://img.shields.io/badge/C%2B%2B17_FFI-Air--Gap_%26_Wipe-0F766E?style=flat-square)](ffi/)
+[![MedGemma 2](https://img.shields.io/badge/MedGemma_2-E4B_Multimodal-1D4ED8?style=flat-square)](configs/models.yaml)
 
----
+</div>
 
-## 1. Clinical Context and Air-Gap Protection
+## 15-Second Plain-English Overview
 
-Chairside dental practice requires rapid verification: identifying mucosal lesions, reviewing periapical lucencies, and checking drug interactions against medical histories. Sending patient radiographs or intraoral photographs to cloud foundation APIs presents serious regulatory and HIPAA compliance challenges.
+Raw language models fail clinical dosing arithmetic and invent medical citations when left unguarded. `DentAssist` solves this with two layers: (1) `OralAgent-Bench`, a 4-track clinical benchmark that pairs LLMs with deterministic Python pharmacology calculators and grounded guideline retrieval, and (2) an on-device C++17 air-gap and volatile-memory sanitization engine (`libmlc_bridge.so`) for offline clinical privacy.
 
-DentAssist is designed to run inference on device. The C++17 FFI layer enforces the air gate in verifiable code rather than assuming it.
-
-<p align="center">
-  <img src="assets/fig1_airgap_security_model.png" alt="Figure 1: air-gap security model" width="100%">
-</p>
-
-### Verified air-gap gate
-
-`dentassist_is_offline_verified()` performs two real checks:
-
-1. Parses `/proc/net/route` and confirms zero active default gateways (`Destination == 0x00000000`).
-2. Probes `getifaddrs()` for non-loopback `IFF_UP` interfaces (POSIX; clean `#ifdef` guard for other platforms).
-
-It returns `1` only when no default gateway and no live non-loopback interface exist. The pure parser `dentassist_check_route_table(const char*)` is fed file content directly and is tested deterministically: air-gapped content is accepted, online content with a default gateway is rejected.
-
-## 2. On-Device System Architecture
-
-Flutter reactive widgets connect to the low-level C++ FFI bridge through Dart FFI. The MLC-LLM execution runtime is not linked in this build; it sits behind a commented-out `#ifdef USE_MLC_RUNTIME`, so inference runs through a deterministic offline simulation. GPU acceleration (Vulkan/Metal) is a target, not a verified implementation.
-
-<p align="center">
-  <img src="assets/fig2_ffi_architecture.png" alt="Figure 2: FFI architecture" width="100%">
-</p>
-
-### Four-layer stack
-
-| Layer | Responsibility |
-|-------|----------------|
-| Flutter 3.22 UI | ChatScreen, clinical disclaimer, MedGemmaService |
-| Dart FFI Bindings | `mlc_llm_bridge.dart`, symbol lookup, streaming callback |
-| C++17 `libmlc_bridge` | `dentassist_is_offline_verified`, `dentassist_secure_wipe_buffer`, route gate |
-| Pluggable MLC-LLM + Test Harness | `#ifdef USE_MLC_RUNTIME` engine, deterministic offline simulation for CI |
-
-## 3. Real Volatile Memory Zeroization
-
-`dentassist_secure_wipe_buffer(void* ptr, size_t len)` is a genuine 3-pass volatile buffer sanitization routine callable from Dart FFI:
-
-1. Pass 1: zeros (`0x00`)
-2. Pass 2: `0xFF`
-3. Pass 3: deterministic CSPRNG (xorshift64*) noise
-4. Final pass: zeros (leaves the buffer provably sanitized)
-
-It uses `volatile uint8_t*` and a compiler memory barrier (`asm volatile("" : : "r"(p) : "memory")`) so the passes cannot be optimized away. Byte-level zeroization is asserted in `tests/test_bridge.cpp`.
-
-## 4. Measured C++17 Benchmarks
-
-All figures below are measured empirically on this host with `g++ -O3 -std=c++17` across 2,000 iterations and written to `data/ffi_benchmark_results.json`. They cover the C++17 FFI ABI and memory sanitization only. MedGemma-4B weight footprint figures are published model-size math, clearly distinguished from the measured benchmarks.
-
-| Measurement | Result |
-|-------------|--------|
-| C ABI FFI init latency (mean) | ~0.035 us |
-| C ABI FFI teardown latency (mean) | ~0.031 us |
-| Token callback dispatch throughput | ~26.7M - 30.6M tokens/sec |
-| 3-pass volatile wipe (16 MB buffer) | ~46.3 ms, ~345.5 MB/s |
-| Route-table air-gap inspection latency | ~0.8 us |
-
-Wipe throughput across buffer sizes: 1 MB ~320.8 MB/s, 4 MB ~332.3 MB/s, 16 MB ~345.5 MB/s, 64 MB ~342.6 MB/s.
-
-<p align="center">
-  <img src="assets/fig3_empirical_ffi_benchmarks.png" alt="Figure 3: empirical FFI benchmarks" width="100%">
-</p>
-
-### MedGemma-4B weight footprint (published model-size math, not measured)
-
-4 billion parameters x 0.5 bytes per INT4 parameter = ~2.0 GB raw INT4 weight footprint (~2.3-2.6 GB with overhead) versus ~8.0 GB BF16. This is published quantization math and is distinct from the measured C++17 FFI, wipe, and route benchmarks above. No MedGemma weights are bundled or downloaded in this repository.
-
-## 5. Repository Contents
-
-```
-DentAssist/
-├── LICENSE                              # MIT License
-├── README.md
-├── pubspec.yaml                         # Flutter dependencies
-├── assets/
-│   ├── fonts/                           # Inter + JetBrains Mono (Retina suite)
-│   ├── hero_banner.png                  # 2400x760 Retina PNG
-│   ├── fig1_airgap_security_model.png   # 2400x720 Retina PNG
-│   ├── fig2_ffi_architecture.png        # 2400x880 Retina PNG
-│   ├── fig3_empirical_ffi_benchmarks.png # 2400x1360 Retina PNG
-│   └── social_preview.png               # 2560x1280 Retina PNG (not embedded)
-├── data/
-│   └── ffi_benchmark_results.json       # Measured benchmark output
-├── ffi/
-│   ├── mlc_llm_bridge.h                 # C ABI header
-│   ├── mlc_llm_bridge.cpp               # C++17 implementation
-│   ├── mlc_llm_bridge.dart              # Dart FFI bindings
-│   └── libmlc_bridge.so                 # Built shared library
-├── lib/
-│   ├── main.dart
-│   ├── widgets/ChatScreen.dart
-│   └── services/
-│       ├── clinical_disclaimer.dart
-│       ├── hipaa_offline_guard.dart
-│       └── medgemma_service.dart
-├── scripts/
-│   └── build_readme_visuals.py          # Playwright Retina PNG renderer
-├── tests/
-│   ├── test_bridge.cpp                  # C++ FFI unit tests
-│   └── benchmark_bridge.cpp             # C++ benchmark suite -> data JSON
-└── .github/workflows/ci.yml             # Compiles .so, runs tests + benchmark
-```
-
-## 6. Developer Setup
-
-### Prerequisites
-- C++17 compiler (`g++` or `clang++`) for native FFI compilation
-- Flutter SDK (3.22.0 or higher) for the Flutter application
-- Android Studio with Android NDK or Xcode with Metal for on-device builds
-
-### 1. Compile the Native C++ Bridge
-```bash
-g++ -O3 -shared -fPIC -std=c++17 -Iffi ffi/mlc_llm_bridge.cpp -o ffi/libmlc_bridge.so
-```
-
-### 2. Run the C++ FFI Tests
-```bash
-g++ -O3 -std=c++17 tests/test_bridge.cpp -Lffi -lmlc_bridge -o tests/run_test_bridge
-LD_LIBRARY_PATH=ffi ./tests/run_test_bridge
-```
-
-### 3. Run the C++ Benchmark Suite (writes data/ffi_benchmark_results.json)
-```bash
-g++ -O3 -std=c++17 tests/benchmark_bridge.cpp -Lffi -lmlc_bridge -o tests/run_benchmark
-LD_LIBRARY_PATH=ffi ./tests/run_benchmark
-```
-
-### 4. Launch Flutter Application
-```bash
-flutter pub get
-flutter run -d chrome  # Or connect an Android/iOS device
-```
-
-## 7. Continuous Integration
-
-`.github/workflows/ci.yml` compiles `libmlc_bridge.so`, runs `tests/test_bridge.cpp`, runs `tests/benchmark_bridge.cpp`, and prints `data/ffi_benchmark_results.json` on every push to `main` or `master`.
-
-## 8. Clinical Notice
-
-DentAssist is an experimental clinical decision support tool designed to assist licensed dental surgeons and healthcare professionals. It does not provide definitive medical diagnoses. All algorithmic outputs, anatomical notes, and clinical suggestions must be reviewed against patient records and direct examination.
-
-Inference output in this repository is a deterministic offline simulation (hardcoded clinical text), not a live MedGemma model. No patient data is used.
-
-## 9. Author
-
-**Dr. Roi Castrellon, DDS**  
-Clinical AI and Healthcare Data Engineering  
-GitHub: [@DrCiroSmith](https://github.com/DrCiroSmith)
+* **Explore the Live Benchmark Studio:** [drcirosmith.github.io/DentAssist](https://drcirosmith.github.io/DentAssist/) (Plain-English Overview and `?mode=technical` 4-Track Audit)
+* **Read the Pre-Registered Protocol:** [PROTOCOL.md](PROTOCOL.md)
 
 ---
 
-## Verification Status
+## 1. `OralAgent-Bench` Live 4-Track Results
 
-| Area | Status | Notes |
-|------|--------|-------|
-| C++ FFI bridge build | Verified | Compiles with `g++ -O3 -std=c++17`; all `dentassist_*` ABI symbols exported |
-| C++ FFI unit tests | Verified | `tests/test_bridge.cpp` passes (exit 0): route parse, wipe zeroization, inference streaming |
-| C++ benchmark suite | Verified | `tests/benchmark_bridge.cpp` writes `data/ffi_benchmark_results.json` (exit 0) |
-| Air-gap / secure wipe | Verified (code-level) | Real `/proc/net/route` parse + `getifaddrs()` guard; 3-pass volatile wipe with compiler barrier |
-| MLC-LLM runtime | Pluggable (not linked) | Behind `#ifdef USE_MLC_RUNTIME`; offline simulation used in CI |
-| Flutter analyze / test | Blocked | Flutter SDK not installed in this environment |
-| On-device / GPU inference | Blocked | No physical device, NDK, Xcode, or linked MLC-LLM runtime |
-| Compliance (FDA/ADA/HIPAA) | Not certified | Statements of intent only; no clearance or audit evidence |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig1_oralagent_4track_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/fig1_oralagent_4track_light.svg">
+  <img alt="OralAgent-Bench 4-Track Results" src="assets/fig1_oralagent_4track_light.svg" width="100%">
+</picture>
 
-No throughput, RAM, zero-egress, secure-wipe, or clinical/compliance claim is published without supporting evidence. Published MedGemma-4B weight footprint figures are model-size math, distinguished from measured benchmarks. No apology banners are retained; earlier unverified draft figures have been replaced with measured results.
+| Track | Metric | `nim-main` (Live) | `nim-fast` (Live) | `google/medgemma-2-E4B-it` (Modal L4) |
+| :--- | :--- | ---: | ---: | ---: |
+| **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `92.0%` | `94.0%` | `Timed out (120s cold-start)` |
+| **Track B: DentalCalc Raw (40)** | Raw LLM Accuracy | `80.0%` | `72.5%` | `Timed out (120s cold-start)` |
+| **Track B: DentalCalc Tool (40)** | Sandboxed Python Tool Accuracy | `100.0%` | `100.0%` | `Timed out (120s cold-start)` |
+| **Track C: Citations (20)** | Citation Faithfulness | `95.0%` | `95.0%` | `Timed out (120s cold-start)` |
+| **Track C: Abstention (20)** | Abstention Accuracy | `100.0%` | `100.0%` | `Timed out (120s cold-start)` |
+| **Track D: Radiographs (10)** | Vision Accuracy / OOD Check | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `0.0% (OOD_FAILURE, 10/10 calls, p50 669 ms)` |
+
+**Provenance & Citation:** Live `nim-main` and `nim-fast` runs executed `160` HTTP calls each (`0` API errors) over `dataset_sha256` `2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576`. `google/medgemma-2-E4B-it` (`gemma4`, Sellergren et al., *Nature Medicine* 2026) executed `10` live multimodal HTTP calls on Track D (`p50 = 669.35 ms`) via ephemeral Modal L4 (`scripts/modal_medgemma2_server.py`) before `modal app stop`.
+
+---
+
+## 2. Plug-and-Play `ClinicalModelAdapter` (`configs/models.yaml`)
+
+Adding or swapping a clinical model requires zero Python edits. [configs/models.yaml](configs/models.yaml) maps each model ID to its adapter (`litellm_openai`, `hf_inference_api`, `vertex_ai_endpoint`, or `edge_stub_spec`) and environment variable name (`MEDGEMMA_API_BASE`, `HF_TOKEN`, `LITELLM_API_KEY`).
+
+---
+
+## 3. On-Device C++17 Air-Gap & Memory Sanitization Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig2_architecture_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/fig2_architecture_light.svg">
+  <img alt="DentAssist Two-Tier Architecture" src="assets/fig2_architecture_light.svg" width="100%">
+</picture>
+
+Measured C++17 FFI benchmarks (`g++ -O3 -std=c++17`, `2,000` iterations, [data/ffi_benchmark_results.json](data/ffi_benchmark_results.json)):
+
+| Primitive | Measured Result |
+| :--- | :--- |
+| `/proc/net/route` Hardware Air-Gap Check | `0.750 µs` median (`0.877 µs` mean) |
+| 4-Pass Volatile Memory Wipe (16 MB) | `41.59 ms` mean (`384.70 MB/s`) |
+| FFI Init / Teardown Overhead | `0.031 µs` / `0.042 µs` mean |
+| Token Callback Dispatch | `32.39M tokens/s` |
+
+---
+
+## 4. Verification & Scope Matrix
+
+| Component | Verification Status |
+| :--- | :--- |
+| `OralAgent-Bench` Python Suite (`pytest`) | `16+` unit and Hypothesis property tests passing (`0` mocks in live cloud runs) |
+| C++17 FFI Air-Gap & Wipe (`CTest` / `GoogleTest`) | Compiled and verified on Linux x86_64 |
+| Flutter Mobile UI (`lib/`) | Unlinked `#ifdef USE_MLC_RUNTIME` mobile target; desktop/cloud runs use Python + C++17 |

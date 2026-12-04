@@ -1,3 +1,12 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.env
+*.egg-info/
+
 # Flutter/Dart
 .build/
 .dart_tool/

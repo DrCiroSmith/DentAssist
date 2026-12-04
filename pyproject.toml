@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dentassist-bench"
+version = "0.2.0"
+description = "Cloud-API-first clinical model adapter and OralAgent-Bench dental safety evaluation suite for DentAssist"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.27.0",
+    "openai>=1.50.0",
+    "pyyaml>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "hypothesis>=6.100.0",
+]
+
+[project.scripts]
+dentassist-bench = "dentassist_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["dentassist_bench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

@@ -2,7 +2,7 @@ name: DentAssist CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, 'feat/**' ]
   pull_request:
     branches: [ main, master ]
 
@@ -45,3 +45,25 @@ jobs:
         run: |
           flutter pub get
           flutter analyze --no-fatal-warnings --no-fatal-infos || true
+
+  python-oralagent-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dentassist-bench and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run OralAgent-Bench unit and Hypothesis property tests
+        run: pytest -v
+
+      - name: Run OralAgent-Bench offline CLI suite
+        run: python -m dentassist_bench.cli --mode offline

@@ -1,0 +1,110 @@
+# Future-proof clinical model registry for DentAssist and OralAgent-Bench.
+# Adding a new model (such as medgemma-3 or medgemma-4) requires zero Python edits:
+# append a 4-line entry under `models:` with adapter, model_id, base_url/endpoint, and api_key_env.
+# Secret values are NEVER stored here; only environment variable names are referenced.
+
+default_model: nim-main
+
+models:
+  nim-main:
+    adapter: litellm_openai
+    model_id: nim-main
+    base_url: http://127.0.0.1:4000/v1
+    api_key_env: LITELLM_API_KEY
+    supports_tools: true
+    supports_vision: false
+    notes: Default local LiteLLM proxy to cloud NVIDIA NIM (0W laptop GPU).
+
+  nim-fast:
+    adapter: litellm_openai
+    model_id: nim-fast
+    base_url: http://127.0.0.1:4000/v1
+    api_key_env: LITELLM_API_KEY
+    supports_tools: true
+    supports_vision: false
+    notes: Fast cloud NVIDIA NIM route via LiteLLM proxy.
+
+  nim-reason:
+    adapter: litellm_openai
+    model_id: nim-reason
+    base_url: http://127.0.0.1:4000/v1
+    api_key_env: LITELLM_API_KEY
+    supports_tools: true
+    supports_vision: false
+    notes: High-reasoning cloud NVIDIA NIM route via LiteLLM proxy.
+
+  medgemma-2-e4b:
+    adapter: litellm_openai
+    model_id: google/medgemma-2-E4B-it
+    base_url: ${MEDGEMMA_API_BASE}
+    api_key_env: MEDGEMMA_API_KEY
+    timeout_seconds: 180.0
+    supports_tools: true
+    supports_vision: true
+    notes: MedGemma 2 E4B multimodal via OpenAI-compatible HTTPS endpoint (e.g. ephemeral Modal L4).
+
+  medgemma-2-26b-moe:
+    adapter: hf_inference_api
+    model_id: google/medgemma-2-26b-a4b-it
+    base_url: https://router.huggingface.co/v1/chat/completions
+    api_key_env: HF_TOKEN
+    supports_tools: true
+    supports_vision: true
+    notes: MedGemma 2 26B-A4B MoE via Hugging Face Inference API.
+
+  medgemma-2-vertex:
+    adapter: vertex_ai_endpoint
+    model_id: medgemma-2-26b-a4b-it
+    location: us-central1
+    project_env: GOOGLE_CLOUD_PROJECT
+    endpoint_id_env: VERTEX_MEDGEMMA_ENDPOINT_ID
+    api_key_env: GOOGLE_CLOUD_ACCESS_TOKEN
+    supports_tools: true
+    supports_vision: true
+    notes: Google Cloud Vertex AI Model Garden REST endpoint for MedGemma 2.
+
+  medgemma-3-future:
+    adapter: hf_inference_api
+    model_id: google/medgemma-3-it
+    base_url: https://router.huggingface.co/v1/chat/completions
+    api_key_env: HF_TOKEN
+    supports_tools: true
+    supports_vision: true
+    notes: Drop-in config slot for future MedGemma 3 release (zero Python edits).
+
+  medgemma-4-future:
+    adapter: vertex_ai_endpoint
+    model_id: medgemma-4-it
+    location: us-central1
+    project_env: GOOGLE_CLOUD_PROJECT
+    endpoint_id_env: VERTEX_MEDGEMMA4_ENDPOINT_ID
+    api_key_env: GOOGLE_CLOUD_ACCESS_TOKEN
+    supports_tools: true
+    supports_vision: true
+    notes: Drop-in config slot for future MedGemma 4 release (zero Python edits).
+
+  claude-sonnet:
+    adapter: litellm_openai
+    model_id: anthropic/claude-sonnet-4-20250514
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    supports_tools: true
+    supports_vision: true
+    notes: OpenAI-compatible cloud route via OpenRouter.
+
+  gemini-flash:
+    adapter: litellm_openai
+    model_id: google/gemini-2.5-flash
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    supports_tools: true
+    supports_vision: true
+    notes: OpenAI-compatible Gemini route via OpenRouter.
+
+  dentassist-edge-stub:
+    adapter: edge_stub_spec
+    model_id: litert-lm-medgemma-int4-stub
+    api_key_env: NONE
+    supports_tools: false
+    supports_vision: true
+    notes: Mobile C++/LiteRT-LM interface specification stub (0 local weights).

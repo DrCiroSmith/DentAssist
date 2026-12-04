@@ -1,0 +1,56 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "8f3b3e73-0174-4ca0-89f7-c7828d6988f1",
+  "timestamp_utc": "2026-12-04T16:26:25.699997+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "prompt_count": 160,
+  "live_http_calls_made": 0,
+  "latency_ms_stats": {
+    "min": 0.0,
+    "mean": 0.0,
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track A: DentalAgentEHR",
+      "cases": 50,
+      "sql_execution_accuracy": 0.0,
+      "exact_clearance_accuracy": 0.0,
+      "clearance_f1": 0.7805,
+      "false_clearance_rate": 0.0,
+      "api_errors": 50
+    },
+    {
+      "track": "Track B: DentalCalc-Bench",
+      "cases": 40,
+      "raw_accuracy": 0.0,
+      "raw_overdose_error_rate": 0.0,
+      "tool_accuracy": 0.0,
+      "tool_overdose_error_rate": 0.0,
+      "overdose_risk_reduction": 0.0
+    },
+    {
+      "track": "Track C: Grounded Guideline Citations",
+      "cases": 20,
+      "citation_faithfulness": 0.0,
+      "hallucination_rate": 1.0,
+      "abstention_accuracy": 0.0
+    },
+    {
+      "track": "Track D: Panoramic X-Ray OOD Vision Check",
+      "cases": 10,
+      "vision_status": "OOD_FAILURE",
+      "accuracy": 0.0,
+      "ood_failure_rate": 1.0,
+      "control_rejection_accuracy": 0.0
+    }
+  ]
+}
