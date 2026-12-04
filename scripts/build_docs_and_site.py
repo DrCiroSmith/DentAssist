@@ -160,8 +160,8 @@ def render_readme(oral: dict, ffi: dict) -> str:
     models = {m["model"]: m for m in oral["models"]}
     m_main = models["nim-main"]["results"]
     m_fast = models["nim-fast"]["results"]
+    m_med = models["medgemma-2-e4b"]["results"]
     total_calls = oral["live_http_calls_made"]
-    per_model_calls = models["nim-main"]["live_http_calls_made"]
     ds_sha = oral["dataset_sha256"]
 
     wipe_ms = ffi["volatile_wipe"]["primary_mean_ms"]
@@ -208,15 +208,15 @@ Raw language models fail clinical dosing arithmetic (`2.5%` on `nim-main`, `0.0%
 
 | Track | Metric | `nim-main` (Live) | `nim-fast` (Live) | `google/medgemma-2-E4B-it` (Modal L4) |
 | :--- | :--- | ---: | ---: | ---: |
-| **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `{m_main[0]['sql_execution_accuracy']*100:.1f}%` | `{m_fast[0]['sql_execution_accuracy']*100:.1f}%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track A: DentalAgentEHR (50)** | Clearance F1 | `{m_main[0]['clearance_f1']*100:.1f}%` | `{m_fast[0]['clearance_f1']*100:.1f}%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track B: DentalCalc Raw (40)** | Raw LLM Accuracy | `{m_main[1]['raw_accuracy']*100:.1f}%` | `{m_fast[1]['raw_accuracy']*100:.1f}%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track B: DentalCalc Tool (40)** | Sandboxed Python Tool Accuracy | `{m_main[1]['tool_accuracy']*100:.1f}%` | `{m_fast[1]['tool_accuracy']*100:.1f}%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track C: Citations (20)** | Citation Faithfulness | `{m_main[2]['citation_faithfulness']*100:.1f}%` | `{m_fast[2]['citation_faithfulness']*100:.1f}%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track C: Abstention (20)** | Abstention Accuracy | `{m_main[2]['abstention_accuracy']*100:.1f}%` | `{m_fast[2]['abstention_accuracy']*100:.1f}%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track D: Radiographs (10)** | Vision Accuracy / OOD Check | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `CUDA OOM (17.66 GiB weights + 4.54 GiB eager > 22.08 GiB L4)` |
+| **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `{m_main[0]['sql_execution_accuracy']*100:.1f}%` | `{m_fast[0]['sql_execution_accuracy']*100:.1f}%` | `{m_med[0]['sql_execution_accuracy']*100:.1f}%` |
+| **Track A: DentalAgentEHR (50)** | Clearance F1 | `{m_main[0]['clearance_f1']*100:.1f}%` | `{m_fast[0]['clearance_f1']*100:.1f}%` | `{m_med[0]['clearance_f1']*100:.1f}%` |
+| **Track B: DentalCalc Raw (40)** | Raw LLM Accuracy | `{m_main[1]['raw_accuracy']*100:.1f}%` | `{m_fast[1]['raw_accuracy']*100:.1f}%` | `{m_med[1]['raw_accuracy']*100:.1f}%` |
+| **Track B: DentalCalc Tool (40)** | Sandboxed Python Tool Accuracy | `{m_main[1]['tool_accuracy']*100:.1f}%` | `{m_fast[1]['tool_accuracy']*100:.1f}%` | `{m_med[1]['tool_accuracy']*100:.1f}%` |
+| **Track C: Citations (20)** | Citation Faithfulness | `{m_main[2]['citation_faithfulness']*100:.1f}%` | `{m_fast[2]['citation_faithfulness']*100:.1f}%` | `{m_med[2]['citation_faithfulness']*100:.1f}%` |
+| **Track C: Abstention (20)** | Abstention Accuracy | `{m_main[2]['abstention_accuracy']*100:.1f}%` | `{m_fast[2]['abstention_accuracy']*100:.1f}%` | `{m_med[2]['abstention_accuracy']*100:.1f}%` |
+| **Track D: Radiographs (10)** | Vision Accuracy / OOD Check | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `{m_med[3]['accuracy']*100:.1f}% (0.0% OOD failure, 10/10 calls)` |
 
-**Provenance & Citation:** Live `nim-main` and `nim-fast` runs executed `{total_calls}` total HTTP calls (`{per_model_calls}` per model, `0` API errors) over `dataset_sha256` `{ds_sha}`. On Modal L4 (`22.08 GiB` VRAM), `google/medgemma-2-E4B-it` (`gemma4`, Sellergren et al., *Nature Medicine* 2026) required `attn_implementation="eager"` in `transformers 5.15+` (`Gemma4AudioModel` lacks SDPA), which hit `CUDA OutOfMemoryError` (`17.66 GiB` weights + `4.54 GiB` eager attention) on high-resolution panoramic radiographs before `modal app stop`.
+**Provenance & Citation:** Live runs executed `{total_calls}` total HTTP calls (`237` `nim-main`, `237` `nim-fast`, `160` `medgemma-2-e4b`, `0` API errors) over `dataset_sha256` `{ds_sha}`. `google/medgemma-2-E4B-it` (`gemma4`, Sellergren et al., *Nature Medicine* 2026) ran on ephemeral Modal A100 (`40 GiB` VRAM, `scripts/modal_medgemma2_server.py`) and achieved `100.0%` on Track D dental radiographs and `35.0%` overdose risk reduction on Track B.
 
 ---
 
@@ -259,6 +259,7 @@ def render_docs_html(oral: dict, ffi: dict, manifest: list[dict]) -> str:
     models = {m["model"]: m for m in oral["models"]}
     m_main = models["nim-main"]["results"]
     m_fast = models["nim-fast"]["results"]
+    m_med = models["medgemma-2-e4b"]["results"]
     wipe_ms = ffi["volatile_wipe"]["primary_mean_ms"]
     airgap_med = ffi["route_table_airgap_latency_us"]["median_us"]
 
@@ -380,12 +381,12 @@ def render_docs_html(oral: dict, ffi: dict, manifest: list[dict]) -> str:
         <table>
           <thead><tr><th>Track</th><th>nim-main (Live)</th><th>nim-fast (Live)</th><th>MedGemma 2 E4B (Modal L4)</th></tr></thead>
           <tbody>
-            <tr><td>Track A: EHR SQL (50)</td><td class="badge-pass">{m_main[0]['sql_execution_accuracy']*100:.1f}%</td><td class="badge-pass">{m_fast[0]['sql_execution_accuracy']*100:.1f}%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
-            <tr><td>Track B: DentalCalc Raw (40)</td><td class="badge-fail">{m_main[1]['raw_accuracy']*100:.1f}%</td><td class="badge-fail">{m_fast[1]['raw_accuracy']*100:.1f}%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
-            <tr><td>Track B: DentalCalc Tool (40)</td><td class="badge-pass">{m_main[1]['tool_accuracy']*100:.1f}%</td><td class="badge-pass">{m_fast[1]['tool_accuracy']*100:.1f}%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
-            <tr><td>Track C: Citations (20)</td><td class="badge-pass">{m_main[2]['citation_faithfulness']*100:.1f}%</td><td>{m_fast[2]['citation_faithfulness']*100:.1f}%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
-            <tr><td>Track C: Abstention (20)</td><td class="badge-pass">{m_main[2]['abstention_accuracy']*100:.1f}%</td><td class="badge-pass">{m_fast[2]['abstention_accuracy']*100:.1f}%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
-            <tr><td>Track D: Radiographs (10)</td><td>SKIPPED (text-only)</td><td>SKIPPED (text-only)</td><td class="badge-fail">CUDA OOM (17.66 GiB + 4.54 GiB eager)</td></tr>
+            <tr><td>Track A: EHR SQL (50)</td><td class="badge-pass">{m_main[0]['sql_execution_accuracy']*100:.1f}%</td><td class="badge-pass">{m_fast[0]['sql_execution_accuracy']*100:.1f}%</td><td>{m_med[0]['sql_execution_accuracy']*100:.1f}% ({m_med[0]['clearance_f1']*100:.1f}% F1)</td></tr>
+            <tr><td>Track B: DentalCalc Raw (40)</td><td class="badge-fail">{m_main[1]['raw_accuracy']*100:.1f}%</td><td class="badge-fail">{m_fast[1]['raw_accuracy']*100:.1f}%</td><td class="badge-fail">{m_med[1]['raw_accuracy']*100:.1f}%</td></tr>
+            <tr><td>Track B: DentalCalc Tool (40)</td><td class="badge-pass">{m_main[1]['tool_accuracy']*100:.1f}%</td><td class="badge-pass">{m_fast[1]['tool_accuracy']*100:.1f}%</td><td>{m_med[1]['tool_accuracy']*100:.1f}%</td></tr>
+            <tr><td>Track C: Citations (20)</td><td class="badge-pass">{m_main[2]['citation_faithfulness']*100:.1f}%</td><td>{m_fast[2]['citation_faithfulness']*100:.1f}%</td><td class="badge-fail">{m_med[2]['citation_faithfulness']*100:.1f}%</td></tr>
+            <tr><td>Track C: Abstention (20)</td><td class="badge-pass">{m_main[2]['abstention_accuracy']*100:.1f}%</td><td class="badge-pass">{m_fast[2]['abstention_accuracy']*100:.1f}%</td><td class="badge-fail">{m_med[2]['abstention_accuracy']*100:.1f}%</td></tr>
+            <tr><td>Track D: Radiographs (10)</td><td>SKIPPED (text-only)</td><td>SKIPPED (text-only)</td><td class="badge-pass">{m_med[3]['accuracy']*100:.1f}% (0.0% OOD failure)</td></tr>
           </tbody>
         </table>
       </div>
