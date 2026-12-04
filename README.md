@@ -154,7 +154,9 @@ To evaluate rapidly iterating clinical models (`MedGemma 2 E4B / 26B MoE` throug
 2. **Track A (`DentalAgentEHR`):** In-memory SQLite longitudinal EHR with 50 synthetic adversarial cases (IV zoledronic acid/denosumab MRONJ traps, prosthetic valve AHA prophylaxis traps, INR 4.2 warfarin traps, HbA1c/BP crisis traps, and healthy negative controls).
 3. **Track B (`DentalCalc-Bench`):** 40 deterministic dental pharmacology calculations comparing raw free-text API outputs against sandboxed Python dose calculators (pediatric 2% lidocaine, 4% articaine, `0.04 mg` cardiac epinephrine cap, renal CrCl amoxicillin dosing).
 4. **Track C (`Grounded Oral-Systemic Guideline Citations`):** Citation faithfulness and hallucination scoring across 20 cases against supplied AHA, AAOMS MRONJ, and ADA passages, including 5 unanswerable abstention traps.
-5. **Track D (`Panoramic X-Ray OOD Vision Check`):** Multimodal base64 image-API harness on tiny synthetic CC0 dental X-ray phantom fixtures and non-dental negative controls, reporting `OOD_FAILURE` honestly when text-only or general medical vision APIs fail out-of-distribution.
+5. **Track D (`Panoramic X-Ray OOD Vision Check`):** Multimodal base64 image-API harness on 10 real open-access CC-BY / CC0 radiographs (`dentassist_bench/data/radiographs/manifest.json`: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls, all `width >= 668px`). Text-only endpoints are marked `SKIPPED_TEXT_ONLY_MODEL` honestly without synthetic scores.
+
+See [PROTOCOL.md](PROTOCOL.md) for pre-registered scoring definitions and provenance rules (`run_id`, `timestamp_utc`, `live_http_calls_made > 0`, `dataset_sha256`).
 
 ```bash
 pytest -v

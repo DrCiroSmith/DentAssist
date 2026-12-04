@@ -83,6 +83,8 @@ class ClinicalModelAdapter(ABC):
 
     def __init__(self, spec: ModelSpec) -> None:
         self.spec = spec
+        self.live_http_calls: int = 0
+        self.latencies_ms: list[float] = []
 
     @abstractmethod
     def generate_text(

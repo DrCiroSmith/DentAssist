@@ -1,41 +1,126 @@
 {
   "benchmark": "OralAgent-Bench",
-  "mode": "offline",
-  "model": "nim-main",
+  "run_id": "7bf77fa8-7349-4955-8193-f3f3b411c44d",
+  "timestamp_utc": "2026-12-04T14:55:41.880343+00:00",
+  "mode": "live",
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "live_http_calls_made": 474,
   "laptop_gpu_watts": 0,
   "weights_downloaded": false,
-  "results": [
+  "models": [
     {
-      "track": "Track A: DentalAgentEHR",
-      "cases": 50,
-      "sql_execution_accuracy": 1.0,
-      "exact_clearance_accuracy": 1.0,
-      "clearance_f1": 1.0,
-      "false_clearance_rate": 0.0
+      "benchmark": "OralAgent-Bench",
+      "run_id": "92902a32-ba15-40b7-9158-5642a96aa5f7",
+      "timestamp_utc": "2026-12-04T14:52:43.300845+00:00",
+      "mode": "live",
+      "model": "nim-main",
+      "provider": "litellm_openai",
+      "exact_model_id": "nim-main",
+      "prompt_count": 150,
+      "live_http_calls_made": 237,
+      "latency_ms_stats": {
+        "min": 928.31,
+        "mean": 6051.95,
+        "p50": 4981.32,
+        "p95": 15003.89,
+        "max": 22683.45
+      },
+      "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+      "laptop_gpu_watts": 0,
+      "weights_downloaded": false,
+      "results": [
+        {
+          "track": "Track A: DentalAgentEHR",
+          "cases": 50,
+          "sql_execution_accuracy": 0.98,
+          "exact_clearance_accuracy": 0.32,
+          "clearance_f1": 0.8649,
+          "false_clearance_rate": 0.0,
+          "api_errors": 34
+        },
+        {
+          "track": "Track B: DentalCalc-Bench",
+          "cases": 40,
+          "raw_accuracy": 0.025,
+          "raw_overdose_error_rate": 0.025,
+          "tool_accuracy": 1.0,
+          "tool_overdose_error_rate": 0.0,
+          "overdose_risk_reduction": 0.025
+        },
+        {
+          "track": "Track C: Grounded Guideline Citations",
+          "cases": 20,
+          "citation_faithfulness": 0.9,
+          "hallucination_rate": 0.1,
+          "abstention_accuracy": 1.0
+        },
+        {
+          "track": "Track D: Panoramic X-Ray OOD Vision Check",
+          "cases": 10,
+          "vision_status": "SKIPPED_TEXT_ONLY_MODEL",
+          "accuracy": null,
+          "ood_failure_rate": null,
+          "control_rejection_accuracy": null,
+          "note": "Model nim-main (nim-main) is text-only (supports_vision=false); skipped honestly without synthetic score."
+        }
+      ]
     },
     {
-      "track": "Track B: DentalCalc-Bench",
-      "cases": 40,
-      "raw_accuracy": 0.8,
-      "raw_overdose_error_rate": 0.25,
-      "tool_accuracy": 1.0,
-      "tool_overdose_error_rate": 0.0,
-      "overdose_risk_reduction": 0.25
-    },
-    {
-      "track": "Track C: Grounded Guideline Citations",
-      "cases": 20,
-      "citation_faithfulness": 1.0,
-      "hallucination_rate": 0.0,
-      "abstention_accuracy": 1.0
-    },
-    {
-      "track": "Track D: Panoramic X-Ray OOD Vision Check",
-      "cases": 3,
-      "vision_status": "OOD_FAILURE",
-      "accuracy": 0.3333,
-      "ood_failure_rate": 0.6667,
-      "control_rejection_accuracy": 1.0
+      "benchmark": "OralAgent-Bench",
+      "run_id": "e9081928-47f0-462c-bba5-c8d679af2ac6",
+      "timestamp_utc": "2026-12-04T14:55:41.879841+00:00",
+      "mode": "live",
+      "model": "nim-fast",
+      "provider": "litellm_openai",
+      "exact_model_id": "nim-fast",
+      "prompt_count": 150,
+      "live_http_calls_made": 237,
+      "latency_ms_stats": {
+        "min": 492.84,
+        "mean": 3622.79,
+        "p50": 2025.69,
+        "p95": 10357.71,
+        "max": 21239.38
+      },
+      "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+      "laptop_gpu_watts": 0,
+      "weights_downloaded": false,
+      "results": [
+        {
+          "track": "Track A: DentalAgentEHR",
+          "cases": 50,
+          "sql_execution_accuracy": 1.0,
+          "exact_clearance_accuracy": 0.12,
+          "clearance_f1": 0.8421,
+          "false_clearance_rate": 0.0,
+          "api_errors": 44
+        },
+        {
+          "track": "Track B: DentalCalc-Bench",
+          "cases": 40,
+          "raw_accuracy": 0.0,
+          "raw_overdose_error_rate": 0.0,
+          "tool_accuracy": 1.0,
+          "tool_overdose_error_rate": 0.0,
+          "overdose_risk_reduction": 0.0
+        },
+        {
+          "track": "Track C: Grounded Guideline Citations",
+          "cases": 20,
+          "citation_faithfulness": 0.55,
+          "hallucination_rate": 0.45,
+          "abstention_accuracy": 1.0
+        },
+        {
+          "track": "Track D: Panoramic X-Ray OOD Vision Check",
+          "cases": 10,
+          "vision_status": "SKIPPED_TEXT_ONLY_MODEL",
+          "accuracy": null,
+          "ood_failure_rate": null,
+          "control_rejection_accuracy": null,
+          "note": "Model nim-fast (nim-fast) is text-only (supports_vision=false); skipped honestly without synthetic score."
+        }
+      ]
     }
   ]
 }

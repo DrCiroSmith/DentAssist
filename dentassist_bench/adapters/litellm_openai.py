@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -35,6 +36,7 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
         http_client: httpx.Client | None = None,
     ) -> None:
         super().__init__(spec)
+        self._metrics_lock = threading.Lock()
         self.base_url = (spec.base_url or "http://127.0.0.1:4000/v1").rstrip("/")
         if http_client is not None:
             self._client = http_client
@@ -43,7 +45,7 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
             # Bypass system HTTP proxy for local LiteLLM loopback traffic.
             trust_env = not _is_loopback_url(self.base_url)
             self._client = httpx.Client(
-                timeout=spec.timeout_seconds,
+                timeout=min(spec.timeout_seconds, 30.0),
                 trust_env=trust_env,
             )
             self._owns_client = True
@@ -62,6 +64,9 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
         t0 = time.perf_counter()
         resp = self._client.post(url, headers=self._headers(), json=payload)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        with self._metrics_lock:
+            self.live_http_calls += 1
+            self.latencies_ms.append(elapsed_ms)
         resp.raise_for_status()
         return resp.json(), elapsed_ms
 

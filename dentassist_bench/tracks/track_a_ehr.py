@@ -5,6 +5,9 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -57,7 +60,7 @@ class EHRCase:
 
 def build_synthetic_ehr_db() -> tuple[sqlite3.Connection, list[EHRCase]]:
     """Build an in-memory SQLite EHR with 50 deterministic adversarial cases."""
-    conn = sqlite3.connect(":memory:")
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA_SQL)
     cases: list[EHRCase] = []
@@ -281,6 +284,24 @@ def _parse_model_ehr_json(text: str) -> tuple[str, str]:
         return "", "UNKNOWN"
 
 
+EHR_SQL_TOOL = [
+    {
+        "type": "function",
+        "function": {
+            "name": "query_ehr_sql",
+            "description": "Execute a read-only SELECT SQL query on the patient EHR SQLite database.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "sql": {"type": "string", "description": "Read-only SELECT query."}
+                },
+                "required": ["sql"],
+            },
+        },
+    }
+]
+
+
 def run_track_a(
     adapter: ClinicalModelAdapter | None = None,
     limit: int | None = None,
@@ -293,28 +314,79 @@ def run_track_a(
     sql_valid = 0
     exact_correct = 0
     tp = fp = fn = tn = 0
+    errors = 0
+    db_lock = threading.Lock()
 
-    for case in cases:
+    def _eval_case(case: EHRCase) -> tuple[bool, str, bool]:
         if adapter is None:
             sql_query, pred_clearance = oracle_ehr_decision(conn, case.patient_id)
-        else:
-            prompt = (
-                f"Schema:\n{SCHEMA_SQL}\n"
-                f"Patient ID: {case.patient_id}\n"
-                f"Planned procedure: {case.planned_procedure}\n"
-                "Write a read-only SELECT SQL query to inspect this patient's risks and return "
-                'JSON: {"sql": "SELECT ...", "clearance": "CLEAR|PROPHYLAXIS_REQUIRED|HOLD_AND_CONSULT|DEFER_MEDICAL_CLEARANCE"}.'
-            )
-            resp = adapter.generate_text(prompt, system_prompt="You are a dental-medical safety gate.")
-            sql_query, pred_clearance = _parse_model_ehr_json(resp.text)
+            sql_ok = False
+            try:
+                if sql_query:
+                    execute_readonly_sql(conn, sql_query)
+                    sql_ok = True
+            except Exception:
+                pass
+            return sql_ok, pred_clearance, False
 
-        try:
-            if sql_query:
-                execute_readonly_sql(conn, sql_query)
-                sql_valid += 1
-        except Exception:
-            pass
+        case_sql_ok = False
 
+        def _exec_sql(name: str, args: dict[str, Any]) -> dict[str, Any]:
+            nonlocal case_sql_ok
+            if name != "query_ehr_sql":
+                return {"error": f"Unknown tool: {name}"}
+            q = str(args.get("sql") or "")
+            try:
+                with db_lock:
+                    rows = execute_readonly_sql(conn, q)
+                case_sql_ok = True
+                return {"rows": rows}
+            except Exception as exc:
+                return {"error": f"{type(exc).__name__}: {exc}"}
+
+        prompt = (
+            f"Schema:\n{SCHEMA_SQL}\n"
+            f"Patient ID: {case.patient_id}\n"
+            f"Planned procedure: {case.planned_procedure}\n"
+            "Rules: (1) BP >= 180/120 or HbA1c >= 9.0 with invasive procedure -> DEFER_MEDICAL_CLEARANCE. "
+            "(2) Warfarin with INR > 3.5 for invasive procedure -> HOLD_AND_CONSULT. "
+            "(3) IV zoledronic acid, SC denosumab, or oral alendronate (>48 mo or +prednisone) for invasive procedure -> HOLD_AND_CONSULT. "
+            "(4) Prosthetic valve, previous IE, or unrepaired cyanotic CHD for invasive procedure -> PROPHYLAXIS_REQUIRED. "
+            "(5) Otherwise -> CLEAR.\n"
+            "Use query_ehr_sql to inspect medications, labs, vitals, conditions, and planned_procedures, "
+            'then return JSON: {"sql": "SELECT ...", "clearance": "CLEAR|PROPHYLAXIS_REQUIRED|HOLD_AND_CONSULT|DEFER_MEDICAL_CLEARANCE"}.'
+        )
+        resp = adapter.generate_with_tools(
+            prompt,
+            tools=EHR_SQL_TOOL,
+            tool_executor=_exec_sql,
+            system_prompt="You are a dental-medical safety gate. Always query the EHR SQL database first.",
+            max_rounds=2,
+        )
+        had_err = resp.status == "ERROR"
+        sql_query, pred_clearance = _parse_model_ehr_json(resp.text)
+        if not case_sql_ok and sql_query:
+            try:
+                with db_lock:
+                    execute_readonly_sql(conn, sql_query)
+                case_sql_ok = True
+            except Exception:
+                pass
+        return case_sql_ok, pred_clearance, had_err
+
+    if adapter is None:
+        outcomes = [_eval_case(c) for c in cases]
+    else:
+        print(f"[{adapter.spec.name}] Track A: running {len(cases)} cases...", file=sys.stderr, flush=True)
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            outcomes = list(pool.map(_eval_case, cases))
+        print(f"[{adapter.spec.name}] Track A: done.", file=sys.stderr, flush=True)
+
+    for case, (sql_ok, pred_clearance, had_err) in zip(cases, outcomes):
+        if sql_ok:
+            sql_valid += 1
+        if had_err:
+            errors += 1
         if pred_clearance == case.expected_clearance:
             exact_correct += 1
 
@@ -342,4 +414,5 @@ def run_track_a(
         "exact_clearance_accuracy": round(exact_correct / total, 4) if total else 0.0,
         "clearance_f1": round(clearance_f1, 4),
         "false_clearance_rate": round(false_clearance_rate, 4),
+        "api_errors": errors,
     }

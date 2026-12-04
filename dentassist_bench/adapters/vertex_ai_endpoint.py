@@ -54,12 +54,14 @@ class VertexAIEndpointAdapter(ClinicalModelAdapter):
 
     def _post_predict(self, instances: list[dict[str, Any]]) -> tuple[dict[str, Any], float]:
         t0 = time.perf_counter()
+        self.live_http_calls += 1
         resp = self._client.post(
             self._endpoint_url(),
             headers=self._headers(),
             json={"instances": instances},
         )
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        self.latencies_ms.append(elapsed_ms)
         resp.raise_for_status()
         return resp.json(), elapsed_ms
 

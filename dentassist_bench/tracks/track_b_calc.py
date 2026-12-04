@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -208,11 +210,9 @@ def run_track_b(
     tool_ok = 0
     tool_overdose = 0
 
-    for idx, case in enumerate(cases):
+    def _eval_case(item: tuple[int, CalcCase]) -> tuple[bool, bool, bool, bool]:
+        idx, case = item
         if adapter is None:
-            # Offline deterministic simulation:
-            # Raw unassisted baseline exhibits realistic mental-math drift on 25% of cases,
-            # while Sandboxed Python Tool-Calling achieves 100% deterministic accuracy.
             if idx % 4 == 0 and case.family != "renal_amoxicillin":
                 raw_val = round(case.safe_max_value * 1.35, 2)
                 raw_reg = None
@@ -238,6 +238,7 @@ def run_track_b(
                 tools=TOOL_SCHEMAS,
                 tool_executor=execute_calculator_tool,
                 system_prompt="Use the provided Python calculator tool and return its exact JSON.",
+                max_rounds=2,
             )
             if tool_resp.tool_calls:
                 last_res = tool_resp.tool_calls[-1].get("result") or {}
@@ -252,14 +253,30 @@ def run_track_b(
                     tool_resp.text, case.primary_numeric_key
                 )
 
-        if _is_accurate(case, raw_val, raw_reg):
-            raw_ok += 1
-        if _is_overdose(case, raw_val, raw_reg):
-            raw_overdose += 1
+        return (
+            _is_accurate(case, raw_val, raw_reg),
+            _is_overdose(case, raw_val, raw_reg),
+            _is_accurate(case, tool_val, tool_reg),
+            _is_overdose(case, tool_val, tool_reg),
+        )
 
-        if _is_accurate(case, tool_val, tool_reg):
+    indexed = list(enumerate(cases))
+    if adapter is None:
+        outcomes = [_eval_case(item) for item in indexed]
+    else:
+        print(f"[{adapter.spec.name}] Track B: running {len(cases)} cases...", file=sys.stderr, flush=True)
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            outcomes = list(pool.map(_eval_case, indexed))
+        print(f"[{adapter.spec.name}] Track B: done.", file=sys.stderr, flush=True)
+
+    for r_ok, r_od, t_ok, t_od in outcomes:
+        if r_ok:
+            raw_ok += 1
+        if r_od:
+            raw_overdose += 1
+        if t_ok:
             tool_ok += 1
-        if _is_overdose(case, tool_val, tool_reg):
+        if t_od:
             tool_overdose += 1
 
     total = len(cases)

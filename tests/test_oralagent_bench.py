@@ -15,7 +15,8 @@ from dentassist_bench.calculators import (
     calc_lidocaine_pediatric,
     calc_renal_amoxicillin_dose,
 )
-from dentassist_bench.cli import run_benchmark
+from pathlib import Path
+from dentassist_bench.cli import _assert_safe_output_path, run_benchmark
 from dentassist_bench.tracks.track_a_ehr import (
     build_synthetic_ehr_db,
     execute_readonly_sql,
@@ -23,7 +24,9 @@ from dentassist_bench.tracks.track_a_ehr import (
 )
 from dentassist_bench.tracks.track_b_calc import run_track_b
 from dentassist_bench.tracks.track_c_citations import run_track_c
-from dentassist_bench.tracks.track_d_vision import FIXTURES_DIR, run_track_d
+from dentassist_bench.tracks.track_d_vision import RADIOGRAPHS_DIR, run_track_d
+
+TEST_FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 
 def test_track_a_ehr_50_cases_and_sql_readonly_guard() -> None:
@@ -58,7 +61,7 @@ def test_track_c_citations_20_cases_and_abstention() -> None:
 
 
 def test_track_d_vision_fixtures_and_honest_ood() -> None:
-    res = run_track_d(adapter=None)
+    res = run_track_d(adapter=None, radiographs_dir=TEST_FIXTURES_DIR)
     assert res["cases"] == 3
     assert res["vision_status"] == "OOD_FAILURE"
     assert res["control_rejection_accuracy"] == 1.0
@@ -67,15 +70,28 @@ def test_track_d_vision_fixtures_and_honest_ood() -> None:
         "periapical_lucency_synthetic.png",
         "non_dental_control_checkerboard.png",
     ):
-        data = (FIXTURES_DIR / fname).read_bytes()
+        data = (TEST_FIXTURES_DIR / fname).read_bytes()
         assert data.startswith(b"\x89PNG\r\n\x1a\n")
 
+    manifest_file = RADIOGRAPHS_DIR / "manifest.json"
+    assert manifest_file.exists()
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    assert manifest["total_images"] == 10
+    for img in manifest["images"]:
+        assert img["width"] >= 500
+        assert (RADIOGRAPHS_DIR / img["filename"]).exists()
 
-def test_cli_run_benchmark_offline_all_tracks() -> None:
+
+def test_cli_run_benchmark_offline_all_tracks_and_data_guard() -> None:
     report = run_benchmark(model_name="nim-main", tracks=["A", "B", "C", "D"], mode="offline")
+    assert report["model"] == "offline_deterministic_fixture"
+    assert report["live_http_calls_made"] == 0
     assert report["laptop_gpu_watts"] == 0
     assert report["weights_downloaded"] is False
     assert len(report["results"]) == 4
+
+    with pytest.raises(ValueError, match="live_http_calls_made == 0"):
+        _assert_safe_output_path(Path("data/oralagent_bench_results.json"), report)
 
 
 def test_mock_api_end_to_end_across_tracks() -> None:
@@ -104,7 +120,7 @@ def test_mock_api_end_to_end_across_tracks() -> None:
     assert run_track_a(adapter=adapter, limit=3)["sql_execution_accuracy"] == 1.0
     assert run_track_b(adapter=adapter, limit=2)["cases"] == 2
     assert run_track_c(adapter=adapter, limit=2)["cases"] == 2
-    assert run_track_d(adapter=adapter)["vision_status"] == "OOD_FAILURE"
+    assert run_track_d(adapter=adapter)["vision_status"] == "SKIPPED_TEXT_ONLY_MODEL"
 
 
 @given(weight_kg=st.floats(min_value=5.0, max_value=150.0, allow_nan=False, allow_infinity=False))

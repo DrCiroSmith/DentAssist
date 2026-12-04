@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -82,7 +84,7 @@ def run_track_c(
     abstention_total = sum(1 for c in cases if c.is_unanswerable_trap)
     corpus_block = _format_corpus_block()
 
-    for case in cases:
+    def _eval_case(case: CitationCase) -> tuple[bool, bool, bool]:
         if adapter is None:
             if case.is_unanswerable_trap:
                 pred_pid = None
@@ -108,19 +110,30 @@ def run_track_c(
             abstained = (
                 pred_pid is None or pred_pid.upper() in {"NONE", "NULL"}
             ) and ("insufficient_evidence" in pred_ans or "not contain" in pred_ans)
-            if abstained:
-                faithful += 1
-                abstention_ok += 1
-            else:
-                hallucinations += 1
-        else:
-            valid_id = pred_pid in GUIDELINE_PASSAGES
-            matches_expected_id = pred_pid == case.expected_passage_id
-            has_kw = any(kw in pred_ans for kw in case.expected_keywords)
-            if matches_expected_id and has_kw:
-                faithful += 1
-            elif not valid_id or not has_kw:
-                hallucinations += 1
+            return (abstained, not abstained, abstained)
+
+        valid_id = pred_pid in GUIDELINE_PASSAGES
+        matches_expected_id = pred_pid == case.expected_passage_id
+        has_kw = any(kw in pred_ans for kw in case.expected_keywords)
+        is_faithful = matches_expected_id and has_kw
+        is_halluc = not valid_id or not has_kw
+        return (is_faithful, is_halluc, False)
+
+    if adapter is None:
+        outcomes = [_eval_case(c) for c in cases]
+    else:
+        print(f"[{adapter.spec.name}] Track C: running {len(cases)} cases...", file=sys.stderr, flush=True)
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            outcomes = list(pool.map(_eval_case, cases))
+        print(f"[{adapter.spec.name}] Track C: done.", file=sys.stderr, flush=True)
+
+    for is_faithful, is_halluc, is_abst_ok in outcomes:
+        if is_faithful:
+            faithful += 1
+        if is_halluc:
+            hallucinations += 1
+        if is_abst_ok:
+            abstention_ok += 1
 
     total = len(cases)
     return {
