@@ -45,8 +45,9 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
             # Bypass system HTTP proxy for local LiteLLM loopback traffic.
             trust_env = not _is_loopback_url(self.base_url)
             self._client = httpx.Client(
-                timeout=min(spec.timeout_seconds, 30.0),
+                timeout=spec.timeout_seconds,
                 trust_env=trust_env,
+                follow_redirects=True,
             )
             self._owns_client = True
 

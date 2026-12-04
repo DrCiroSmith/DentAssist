@@ -34,13 +34,14 @@ models:
     notes: High-reasoning cloud NVIDIA NIM route via LiteLLM proxy.
 
   medgemma-2-e4b:
-    adapter: hf_inference_api
-    model_id: google/medgemma-2-e4b-it
-    base_url: https://router.huggingface.co/v1/chat/completions
-    api_key_env: HF_TOKEN
+    adapter: litellm_openai
+    model_id: google/medgemma-2-E4B-it
+    base_url: ${MEDGEMMA_API_BASE}
+    api_key_env: MEDGEMMA_API_KEY
+    timeout_seconds: 180.0
     supports_tools: true
     supports_vision: true
-    notes: MedGemma 2 E4B multimodal via Hugging Face Inference API.
+    notes: MedGemma 2 E4B multimodal via OpenAI-compatible HTTPS endpoint (e.g. ephemeral Modal L4).
 
   medgemma-2-26b-moe:
     adapter: hf_inference_api

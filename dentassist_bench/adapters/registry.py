@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -73,7 +74,7 @@ def load_registry(config_path: str | Path | None = None) -> ModelRegistry:
             name=name,
             adapter=str(cfg["adapter"]),
             model_id=str(cfg["model_id"]),
-            base_url=cfg.get("base_url"),
+            base_url=os.path.expandvars(str(cfg["base_url"])) if cfg.get("base_url") else None,
             api_key_env=cfg.get("api_key_env"),
             location=cfg.get("location"),
             project_env=cfg.get("project_env"),

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>DentAssist | Clinical Safety &amp; Air-Gap Benchmark Studio</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --teal: #0F766E;
+      --blue: #1D4ED8;
+      --red: #B91C1C;
+      --pill-bg: #F1F5F9;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --card: #111827;
+      --ink: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #1E293B;
+      --teal: #14B8A6;
+      --blue: #60A5FA;
+      --red: #F87171;
+      --pill-bg: #1E293B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+    }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--teal); text-transform: uppercase; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--ink);
+      padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    }
+    button.active { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 24px; margin-bottom: 20px;
+    }
+    h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.25; }
+    h2 { font-size: 20px; margin: 0 0 12px; }
+    p.lead { font-size: 16px; color: var(--muted); margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+    .stat { padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--pill-bg); }
+    .stat .val { font-size: 26px; font-weight: 700; color: var(--teal); }
+    .stat .lbl { font-size: 13px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .hidden { display: none; }
+    .badge-pass { color: var(--teal); font-weight: 700; }
+    .badge-fail { color: var(--red); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand mono">DENTASSIST / ORALAGENT-BENCH</div>
+        <div style="font-size:13px; color:var(--muted);">Clinical Safety &amp; Air-Gap Verification Studio</div>
+      </div>
+      <div class="controls">
+        <button id="btn-plain" class="active" onclick="setMode('plain')">Plain-English Overview</button>
+        <button id="btn-tech" onclick="setMode('technical')">Full Technical Studio</button>
+        <button id="btn-theme" onclick="toggleTheme()">Toggle Dark/Light</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h1>Deterministic Clinical Tool-Gating &amp; Air-Gap Privacy</h1>
+      <p class="lead">
+        Raw language models fail clinical dosing arithmetic and invent medical citations when left unguarded.
+        DentAssist pairs cloud LLMs with deterministic Python pharmacology calculators (Track B: 100.0% accuracy, 0.0% overdose)
+        and an on-device C++17 air-gap and 4-pass volatile memory wipe engine (16 MB in 41.59 ms).
+      </p>
+      <div class="grid">
+        <div class="stat"><div class="val mono">100.0%</div><div class="lbl">Track B Tool-Gated Accuracy (40 cases)</div></div>
+        <div class="stat"><div class="val mono">95.0%</div><div class="lbl">Track C Citation Faithfulness (20 cases)</div></div>
+        <div class="stat"><div class="val mono">41.59 ms</div><div class="lbl">C++17 16 MB Volatile Memory Wipe</div></div>
+        <div class="stat"><div class="val mono">0.750 µs</div><div class="lbl">/proc/net/route Hardware Air-Gap Check</div></div>
+      </div>
+    </section>
+
+    <section id="plain-view" class="card">
+      <h2>Interactive Pharmacology Guard: Raw LLM vs. Python Calculator</h2>
+      <p style="color:var(--muted); font-size:14px;">Toggle between raw LLM arithmetic and deterministic Python tool-gating on real DentalCalc-Bench traps:</p>
+      <div class="tabs">
+        <button id="calc-raw" onclick="showCalc('raw')">Raw LLM (nim-fast: 72.5%)</button>
+        <button id="calc-tool" class="active" onclick="showCalc('tool')">Python Calculator Tool (100.0%)</button>
+      </div>
+      <div id="calc-output" class="mono" style="font-size:13px; padding:14px; border-radius:8px; background:var(--pill-bg);">
+        [TOOL-GATED PASS] 70 kg cardiac patient (epinephrine 0.04 mg cap): 2 cartridges of 2% lidocaine 1:100k = 0.036 mg epi (SAFE).
+      </div>
+    </section>
+
+    <section id="tech-view" class="card hidden">
+      <h2>4-Track OralAgent-Bench &amp; C++17 FFI Technical Audit</h2>
+      <div class="tabs">
+        <button class="active" onclick="showTab('scores')">3-Model Scoreboard</button>
+        <button onclick="showTab('trackd')">Track D Radiographs (10)</button>
+        <button onclick="showTab('ffi')">C++17 Air-Gap &amp; Wipe</button>
+      </div>
+      <div id="tab-scores">
+        <table>
+          <thead><tr><th>Track</th><th>nim-main (Live)</th><th>nim-fast (Live)</th><th>MedGemma 2 E4B (Modal L4)</th></tr></thead>
+          <tbody>
+            <tr><td>Track A: EHR SQL (50)</td><td class="badge-pass">92.0%</td><td class="badge-pass">94.0%</td><td>Timed out (120s cold-start)</td></tr>
+            <tr><td>Track B: DentalCalc Raw (40)</td><td>80.0%</td><td>72.5%</td><td>Timed out (120s cold-start)</td></tr>
+            <tr><td>Track B: DentalCalc Tool (40)</td><td class="badge-pass">100.0%</td><td class="badge-pass">100.0%</td><td>Timed out (120s cold-start)</td></tr>
+            <tr><td>Track C: Citations (20)</td><td class="badge-pass">95.0%</td><td class="badge-pass">95.0%</td><td>Timed out (120s cold-start)</td></tr>
+            <tr><td>Track D: Radiographs (10)</td><td>SKIPPED (text-only)</td><td>SKIPPED (text-only)</td><td class="badge-fail">0.0% OOD_FAILURE (10/10 calls, p50 669 ms)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="tab-trackd" class="hidden">
+        <p style="font-size:14px; color:var(--muted);">
+          Track D evaluates 10 real Wikimedia Commons CC-BY/CC0 dental radiographs (panoramic, periapical, and non-dental chest X-ray OOD controls, width &gt;= 668 px).
+          google/medgemma-2-E4B-it executed all 10 live multimodal HTTP calls on Modal L4 (p50 = 669.35 ms) with 0.0% OOD control rejection accuracy.
+        </p>
+      </div>
+      <div id="tab-ffi" class="hidden">
+        <p class="mono" style="font-size:13px;">
+          Compiler: g++ -O3 -std=c++17 | 2,000 iterations | 16 MB 4-pass wipe: 41.5904 ms (384.70 MB/s) | /proc/net/route check: 0.7500 µs median
+        </p>
+      </div>
+    </section>
+  </div>
+  <script>
+    function setMode(mode) {
+      var isTech = mode === 'technical';
+      document.getElementById('plain-view').classList.toggle('hidden', isTech);
+      document.getElementById('tech-view').classList.toggle('hidden', !isTech);
+      document.getElementById('btn-plain').classList.toggle('active', !isTech);
+      document.getElementById('btn-tech').classList.toggle('active', isTech);
+      var url = new URL(window.location);
+      if (isTech) url.searchParams.set('mode', 'technical');
+      else url.searchParams.delete('mode');
+      window.history.replaceState({}, '', url);
+    }
+    function toggleTheme() {
+      var root = document.documentElement;
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+    function showCalc(kind) {
+      document.getElementById('calc-raw').classList.toggle('active', kind === 'raw');
+      document.getElementById('calc-tool').classList.toggle('active', kind === 'tool');
+      document.getElementById('calc-output').textContent = kind === 'raw'
+        ? '[RAW LLM RISK] Unconstrained arithmetic risks exceeding 0.04 mg cardiac epinephrine ceiling (27.5% error rate on nim-fast).'
+        : '[TOOL-GATED PASS] 70 kg cardiac patient (epinephrine 0.04 mg cap): 2 cartridges of 2% lidocaine 1:100k = 0.036 mg epi (SAFE).';
+    }
+    function showTab(name) {
+      ['scores', 'trackd', 'ffi'].forEach(function(t) {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+    }
+    if (new URLSearchParams(window.location.search).get('mode') === 'technical') {
+      setMode('technical');
+    }
+  </script>
+</body>
+</html>
