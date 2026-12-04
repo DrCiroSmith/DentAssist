@@ -51,10 +51,14 @@ def _decode_image_url(url: str):
     if url.startswith("data:image/"):
         _, b64_data = url.split(",", 1)
         raw = base64.b64decode(b64_data)
-        return Image.open(io.BytesIO(raw)).convert("RGB")
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+        img.thumbnail((1024, 1024))
+        return img
     resp = httpx.get(url, follow_redirects=True, timeout=30.0)
     resp.raise_for_status()
-    return Image.open(io.BytesIO(resp.content)).convert("RGB")
+    img = Image.open(io.BytesIO(resp.content)).convert("RGB")
+    img.thumbnail((1024, 1024))
+    return img
 
 
 def _convert_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -103,10 +107,10 @@ def _convert_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str, A
 
 
 @app.cls(
-    gpu="L4",
+    gpu="A100",
     scaledown_window=60,
     min_containers=0,
-    max_containers=6,
+    max_containers=4,
     timeout=900,
     image=image,
     volumes={"/root/.cache/huggingface": hf_cache},

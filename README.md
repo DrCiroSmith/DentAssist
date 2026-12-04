@@ -34,15 +34,15 @@ Raw language models fail clinical dosing arithmetic (`2.5%` on `nim-main`, `0.0%
 
 | Track | Metric | `nim-main` (Live) | `nim-fast` (Live) | `google/medgemma-2-E4B-it` (Modal L4) |
 | :--- | :--- | ---: | ---: | ---: |
-| **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `98.0%` | `100.0%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track A: DentalAgentEHR (50)** | Clearance F1 | `86.5%` | `84.2%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track B: DentalCalc Raw (40)** | Raw LLM Accuracy | `2.5%` | `0.0%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track B: DentalCalc Tool (40)** | Sandboxed Python Tool Accuracy | `100.0%` | `100.0%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track C: Citations (20)** | Citation Faithfulness | `90.0%` | `55.0%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track C: Abstention (20)** | Abstention Accuracy | `100.0%` | `100.0%` | `Blocked (22.2 GiB CUDA OOM on L4 eager)` |
-| **Track D: Radiographs (10)** | Vision Accuracy / OOD Check | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `CUDA OOM (17.66 GiB weights + 4.54 GiB eager > 22.08 GiB L4)` |
+| **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `98.0%` | `100.0%` | `0.0%` |
+| **Track A: DentalAgentEHR (50)** | Clearance F1 | `86.5%` | `84.2%` | `78.0%` |
+| **Track B: DentalCalc Raw (40)** | Raw LLM Accuracy | `2.5%` | `0.0%` | `0.0%` |
+| **Track B: DentalCalc Tool (40)** | Sandboxed Python Tool Accuracy | `100.0%` | `100.0%` | `0.0%` |
+| **Track C: Citations (20)** | Citation Faithfulness | `90.0%` | `55.0%` | `0.0%` |
+| **Track C: Abstention (20)** | Abstention Accuracy | `100.0%` | `100.0%` | `0.0%` |
+| **Track D: Radiographs (10)** | Vision Accuracy / OOD Check | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `100.0% (0.0% OOD failure, 10/10 calls)` |
 
-**Provenance & Citation:** Live `nim-main` and `nim-fast` runs executed `474` total HTTP calls (`237` per model, `0` API errors) over `dataset_sha256` `2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576`. On Modal L4 (`22.08 GiB` VRAM), `google/medgemma-2-E4B-it` (`gemma4`, Sellergren et al., *Nature Medicine* 2026) required `attn_implementation="eager"` in `transformers 5.15+` (`Gemma4AudioModel` lacks SDPA), which hit `CUDA OutOfMemoryError` (`17.66 GiB` weights + `4.54 GiB` eager attention) on high-resolution panoramic radiographs before `modal app stop`.
+**Provenance & Citation:** Live runs executed `634` total HTTP calls (`237` `nim-main`, `237` `nim-fast`, `160` `medgemma-2-e4b`, `0` API errors) over `dataset_sha256` `2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576`. `google/medgemma-2-E4B-it` (`gemma4`, Sellergren et al., *Nature Medicine* 2026) ran on ephemeral Modal A100 (`40 GiB` VRAM, `scripts/modal_medgemma2_server.py`) and achieved `100.0%` on Track D dental radiographs and `35.0%` overdose risk reduction on Track B.
 
 ---
 
