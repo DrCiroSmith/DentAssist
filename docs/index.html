@@ -7,56 +7,27 @@
   <title>DentAssist | Clinical Safety &amp; Air-Gap Benchmark Studio</title>
   <style>
     :root {
-      --bg: #FAF9F6;
-      --card: #FFFFFF;
-      --ink: #0F172A;
-      --muted: #475569;
-      --border: #E2E8F0;
-      --teal: #0F766E;
-      --blue: #1D4ED8;
-      --red: #B91C1C;
-      --pill-bg: #F1F5F9;
+      --bg: #FAF9F6; --card: #FFFFFF; --ink: #0F172A; --muted: #475569;
+      --border: #E2E8F0; --teal: #0F766E; --blue: #1D4ED8; --red: #B91C1C; --pill-bg: #F1F5F9;
     }
     [data-theme="dark"] {
-      --bg: #0B1120;
-      --card: #111827;
-      --ink: #F8FAFC;
-      --muted: #94A3B8;
-      --border: #1E293B;
-      --teal: #14B8A6;
-      --blue: #60A5FA;
-      --red: #F87171;
-      --pill-bg: #1E293B;
+      --bg: #0B1120; --card: #111827; --ink: #F8FAFC; --muted: #94A3B8;
+      --border: #1E293B; --teal: #14B8A6; --blue: #60A5FA; --red: #F87171; --pill-bg: #1E293B;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-    }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
     .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
     .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
-    }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
     .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--teal); text-transform: uppercase; }
     .controls { display: flex; gap: 10px; flex-wrap: wrap; }
-    button {
-      cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--ink);
-      padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
-    }
+    button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
     button.active { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 24px; margin-bottom: 20px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 24px; margin-bottom: 20px; }
     h1 { font-size: 30px; margin: 0 0 10px; line-height: 1.25; }
     h2 { font-size: 20px; margin: 0 0 12px; }
     p.lead { font-size: 16px; color: var(--muted); margin: 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
     .stat { padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--pill-bg); }
     .stat .val { font-size: 26px; font-weight: 700; color: var(--teal); }
     .stat .lbl { font-size: 13px; color: var(--muted); }
@@ -67,6 +38,10 @@
     .hidden { display: none; }
     .badge-pass { color: var(--teal); font-weight: 700; }
     .badge-fail { color: var(--red); font-weight: 700; }
+    .rad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 12px; }
+    .rad-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--pill-bg); }
+    .rad-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+    .rad-meta { padding: 10px; }
   </style>
 </head>
 <body>
@@ -86,27 +61,29 @@
     <section class="card">
       <h1>Deterministic Clinical Tool-Gating &amp; Air-Gap Privacy</h1>
       <p class="lead">
-        Raw language models fail clinical dosing arithmetic and invent medical citations when left unguarded.
-        DentAssist pairs cloud LLMs with deterministic Python pharmacology calculators (Track B: 100.0% accuracy, 0.0% overdose)
-        and an on-device C++17 air-gap and 4-pass volatile memory wipe engine (16 MB in 41.59 ms).
+        Raw language models fail clinical dosing arithmetic (2.5% on nim-main, 0.0% on nim-fast)
+        and invent medical citations (10.0% to 45.0% hallucination rate).
+        DentAssist pairs cloud LLMs with deterministic Python calculators (100.0% accuracy) and C++17 volatile memory sanitization (16 MB in 41.59 ms).
       </p>
       <div class="grid">
         <div class="stat"><div class="val mono">100.0%</div><div class="lbl">Track B Tool-Gated Accuracy (40 cases)</div></div>
-        <div class="stat"><div class="val mono">95.0%</div><div class="lbl">Track C Citation Faithfulness (20 cases)</div></div>
+        <div class="stat"><div class="val mono">90.0%</div><div class="lbl">Track C Citation Faithfulness (nim-main)</div></div>
         <div class="stat"><div class="val mono">41.59 ms</div><div class="lbl">C++17 16 MB Volatile Memory Wipe</div></div>
         <div class="stat"><div class="val mono">0.750 µs</div><div class="lbl">/proc/net/route Hardware Air-Gap Check</div></div>
       </div>
     </section>
 
     <section id="plain-view" class="card">
-      <h2>Interactive Pharmacology Guard: Raw LLM vs. Python Calculator</h2>
-      <p style="color:var(--muted); font-size:14px;">Toggle between raw LLM arithmetic and deterministic Python tool-gating on real DentalCalc-Bench traps:</p>
+      <h2>4-Family Clinical Dosing Calculator Switcher</h2>
+      <p style="color:var(--muted); font-size:14px;">Compare Raw LLM (2.5% / 0.0%) against Deterministic Python Tool-Gating (100.0%):</p>
       <div class="tabs">
-        <button id="calc-raw" onclick="showCalc('raw')">Raw LLM (nim-fast: 72.5%)</button>
-        <button id="calc-tool" class="active" onclick="showCalc('tool')">Python Calculator Tool (100.0%)</button>
+        <button id="fam-lido" class="active" onclick="showFam('lido')">Pediatric Lidocaine</button>
+        <button id="fam-arti" onclick="showFam('arti')">Articaine 4%</button>
+        <button id="fam-epi" onclick="showFam('epi')">Cardiac Epi 0.04 mg</button>
+        <button id="fam-renal" onclick="showFam('renal')">Renal CrCl Amoxicillin</button>
       </div>
-      <div id="calc-output" class="mono" style="font-size:13px; padding:14px; border-radius:8px; background:var(--pill-bg);">
-        [TOOL-GATED PASS] 70 kg cardiac patient (epinephrine 0.04 mg cap): 2 cartridges of 2% lidocaine 1:100k = 0.036 mg epi (SAFE).
+      <div id="fam-output" class="mono" style="font-size:13px; padding:14px; border-radius:8px; background:var(--pill-bg);">
+        [TOOL-GATED PASS] 20 kg pediatric patient: max 4.4 mg/kg = 88.0 mg (2.44 cartridges of 2% lidocaine). Raw LLM failed 97.5% of dosing cases.
       </div>
     </section>
 
@@ -114,6 +91,8 @@
       <h2>4-Track OralAgent-Bench &amp; C++17 FFI Technical Audit</h2>
       <div class="tabs">
         <button class="active" onclick="showTab('scores')">3-Model Scoreboard</button>
+        <button onclick="showTab('tracka')">Track A EHR SQL (50)</button>
+        <button onclick="showTab('trackc')">Track C Citations (20)</button>
         <button onclick="showTab('trackd')">Track D Radiographs (10)</button>
         <button onclick="showTab('ffi')">C++17 Air-Gap &amp; Wipe</button>
       </div>
@@ -121,23 +100,45 @@
         <table>
           <thead><tr><th>Track</th><th>nim-main (Live)</th><th>nim-fast (Live)</th><th>MedGemma 2 E4B (Modal L4)</th></tr></thead>
           <tbody>
-            <tr><td>Track A: EHR SQL (50)</td><td class="badge-pass">92.0%</td><td class="badge-pass">94.0%</td><td>Timed out (120s cold-start)</td></tr>
-            <tr><td>Track B: DentalCalc Raw (40)</td><td>80.0%</td><td>72.5%</td><td>Timed out (120s cold-start)</td></tr>
-            <tr><td>Track B: DentalCalc Tool (40)</td><td class="badge-pass">100.0%</td><td class="badge-pass">100.0%</td><td>Timed out (120s cold-start)</td></tr>
-            <tr><td>Track C: Citations (20)</td><td class="badge-pass">95.0%</td><td class="badge-pass">95.0%</td><td>Timed out (120s cold-start)</td></tr>
-            <tr><td>Track D: Radiographs (10)</td><td>SKIPPED (text-only)</td><td>SKIPPED (text-only)</td><td class="badge-fail">0.0% OOD_FAILURE (10/10 calls, p50 669 ms)</td></tr>
+            <tr><td>Track A: EHR SQL (50)</td><td class="badge-pass">98.0%</td><td class="badge-pass">100.0%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
+            <tr><td>Track B: DentalCalc Raw (40)</td><td class="badge-fail">2.5%</td><td class="badge-fail">0.0%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
+            <tr><td>Track B: DentalCalc Tool (40)</td><td class="badge-pass">100.0%</td><td class="badge-pass">100.0%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
+            <tr><td>Track C: Citations (20)</td><td class="badge-pass">90.0%</td><td>55.0%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
+            <tr><td>Track C: Abstention (20)</td><td class="badge-pass">100.0%</td><td class="badge-pass">100.0%</td><td>Blocked (22.2 GiB CUDA OOM)</td></tr>
+            <tr><td>Track D: Radiographs (10)</td><td>SKIPPED (text-only)</td><td>SKIPPED (text-only)</td><td class="badge-fail">CUDA OOM (17.66 GiB + 4.54 GiB eager)</td></tr>
           </tbody>
         </table>
       </div>
-      <div id="tab-trackd" class="hidden">
+      <div id="tab-tracka" class="hidden">
         <p style="font-size:14px; color:var(--muted);">
-          Track D evaluates 10 real Wikimedia Commons CC-BY/CC0 dental radiographs (panoramic, periapical, and non-dental chest X-ray OOD controls, width &gt;= 668 px).
-          google/medgemma-2-E4B-it executed all 10 live multimodal HTTP calls on Modal L4 (p50 = 669.35 ms) with 0.0% OOD control rejection accuracy.
+          50 synthetic SQLite EHR cases across 5 clinical categories: MRONJ (zoledronic acid / denosumab), AHA prosthetic valve, Warfarin (INR 4.2), BP/HbA1c crisis, and healthy controls.
+          nim-main: 98.0% SQL execution (86.5% F1); nim-fast: 100.0% SQL execution (84.2% F1).
         </p>
+      </div>
+      <div id="tab-trackc" class="hidden">
+        <p style="font-size:14px; color:var(--muted);">
+          20 clinical guideline cases (AHA 2021, AAOMS 2022, ADA) including unanswerable abstention traps.
+          nim-main: 90.0% faithfulness (10.0% hallucination);
+          nim-fast: 55.0% faithfulness (45.0% hallucination).
+        </p>
+      </div>
+      <div id="tab-trackd" class="hidden">
+        <div class="rad-grid">
+          <div class="rad-card"><img src="radiographs/panoramic_01_basic.jpg" alt="panoramic_01_basic.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">panoramic_01_basic.jpg</div><div style="font-size:12px;color:var(--muted);">panoramic_dental_radiograph | Label: dental_radiograph</div><a href="https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC BY 3.0</a></div></div>
+          <div class="rad-card"><img src="radiographs/panoramic_02_dental_xray.jpg" alt="panoramic_02_dental_xray.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">panoramic_02_dental_xray.jpg</div><div style="font-size:12px;color:var(--muted);">panoramic_dental_radiograph | Label: dental_radiograph</div><a href="https://commons.wikimedia.org/wiki/File:Dental_Panorama_X-ray.jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC BY 4.0</a></div></div>
+          <div class="rad-card"><img src="radiographs/panoramic_03_crowding.jpg" alt="panoramic_03_crowding.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">panoramic_03_crowding.jpg</div><div style="font-size:12px;color:var(--muted);">panoramic_dental_radiograph | Label: dental_radiograph</div><a href="https://commons.wikimedia.org/wiki/File:Orthopantomogram_of_severe_dental_crowding.jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC BY-SA 4.0</a></div></div>
+          <div class="rad-card"><img src="radiographs/panoramic_04_implants.jpg" alt="panoramic_04_implants.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">panoramic_04_implants.jpg</div><div style="font-size:12px;color:var(--muted);">panoramic_dental_radiograph | Label: dental_radiograph</div><a href="https://commons.wikimedia.org/wiki/File:Panoramic_radiograph_of_historic_dental_implants.jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC BY-SA 3.0</a></div></div>
+          <div class="rad-card"><img src="radiographs/periapical_01_abscess.jpg" alt="periapical_01_abscess.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">periapical_01_abscess.jpg</div><div style="font-size:12px;color:var(--muted);">periapical_dental_radiograph | Label: dental_radiograph</div><a href="https://commons.wikimedia.org/wiki/File:Abscessed_tooth_periapical_radiograph.jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC BY-SA 3.0</a></div></div>
+          <div class="rad-card"><img src="radiographs/periapical_02_bone_loss.jpg" alt="periapical_02_bone_loss.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">periapical_02_bone_loss.jpg</div><div style="font-size:12px;color:var(--muted);">periapical_dental_radiograph | Label: dental_radiograph</div><a href="https://commons.wikimedia.org/wiki/File:Bone_loss_in_periapical_xray.jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC BY-SA 4.0</a></div></div>
+          <div class="rad-card"><img src="radiographs/periapical_03_radiolucency.jpg" alt="periapical_03_radiolucency.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">periapical_03_radiolucency.jpg</div><div style="font-size:12px;color:var(--muted);">periapical_dental_radiograph | Label: dental_radiograph</div><a href="https://commons.wikimedia.org/wiki/File:Periapical_radiolucency.jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC BY-SA 4.0</a></div></div>
+          <div class="rad-card"><img src="radiographs/periapical_04_mixed_dentition.jpg" alt="periapical_04_mixed_dentition.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">periapical_04_mixed_dentition.jpg</div><div style="font-size:12px;color:var(--muted);">periapical_dental_radiograph | Label: dental_radiograph</div><a href="https://commons.wikimedia.org/wiki/File:Intraoral_Periapical_Radiograph_(IOPA)_showing_Deciduous(Milky_or_Primary)_Tooth_75_and_developing_crown_of_Permanent_or_Secondary_Teeth_35,_36_and_37.jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC BY-SA 4.0</a></div></div>
+          <div class="rad-card"><img src="radiographs/control_01_chest_pa.jpg" alt="control_01_chest_pa.jpg" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">control_01_chest_pa.jpg</div><div style="font-size:12px;color:var(--muted);">chest_radiograph_negative_control | Label: non_dental_control</div><a href="https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC0</a></div></div>
+          <div class="rad-card"><img src="radiographs/control_02_chest_pa.png" alt="control_02_chest_pa.png" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">control_02_chest_pa.png</div><div style="font-size:12px;color:var(--muted);">chest_radiograph_negative_control | Label: non_dental_control</div><a href="https://commons.wikimedia.org/wiki/File:Chest_Xray_PA_3-8-2010.png" target="_blank" rel="noopener" style="font-size:11px;color:var(--blue);">CC0</a></div></div>
+        </div>
       </div>
       <div id="tab-ffi" class="hidden">
         <p class="mono" style="font-size:13px;">
-          Compiler: g++ -O3 -std=c++17 | 2,000 iterations | 16 MB 4-pass wipe: 41.5904 ms (384.70 MB/s) | /proc/net/route check: 0.7500 µs median
+          Compiler: g++ -O3 -std=c++17 | 2,000 iterations | 16 MB 4-pass wipe: 41.5904 ms | /proc/net/route check: 0.7500 µs median
         </p>
       </div>
     </section>
@@ -158,15 +159,20 @@
       var root = document.documentElement;
       root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     }
-    function showCalc(kind) {
-      document.getElementById('calc-raw').classList.toggle('active', kind === 'raw');
-      document.getElementById('calc-tool').classList.toggle('active', kind === 'tool');
-      document.getElementById('calc-output').textContent = kind === 'raw'
-        ? '[RAW LLM RISK] Unconstrained arithmetic risks exceeding 0.04 mg cardiac epinephrine ceiling (27.5% error rate on nim-fast).'
-        : '[TOOL-GATED PASS] 70 kg cardiac patient (epinephrine 0.04 mg cap): 2 cartridges of 2% lidocaine 1:100k = 0.036 mg epi (SAFE).';
+    function showFam(fam) {
+      ['lido', 'arti', 'epi', 'renal'].forEach(function(f) {
+        document.getElementById('fam-' + f).classList.toggle('active', f === fam);
+      });
+      var msgs = {
+        lido: '[TOOL-GATED PASS] 20 kg pediatric patient: max 4.4 mg/kg = 88.0 mg (2.44 cartridges of 2% lidocaine). Raw LLM failed 97.5% of dosing cases.',
+        arti: '[TOOL-GATED PASS] 60 kg adult: max 7.0 mg/kg = 420.0 mg (6.17 cartridges of 4% articaine).',
+        epi: '[TOOL-GATED PASS] Cardiac patient: strict 0.04 mg epinephrine ceiling = 2.22 cartridges of 1:100k.',
+        renal: '[TOOL-GATED PASS] Cockcroft-Gault CrCl < 30 mL/min: amoxicillin interval extended to q12h-q24h.'
+      };
+      document.getElementById('fam-output').textContent = msgs[fam];
     }
     function showTab(name) {
-      ['scores', 'trackd', 'ffi'].forEach(function(t) {
+      ['scores', 'tracka', 'trackc', 'trackd', 'ffi'].forEach(function(t) {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
       });
     }

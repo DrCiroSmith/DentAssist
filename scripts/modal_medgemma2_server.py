@@ -141,8 +141,9 @@ class MedGemma2Server:
 
     @modal.asgi_app()
     def web(self):
+        import traceback
         import torch
-        from fastapi import FastAPI
+        from fastapi import FastAPI, HTTPException
 
         api = FastAPI(title="DentAssist MedGemma 2 E4B OpenAI Server")
 
@@ -156,53 +157,63 @@ class MedGemma2Server:
         @api.post("/v1/chat/completions")
         def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
             t0 = time.perf_counter()
-            messages = _convert_openai_messages(req.get("messages", []))
-            tools = req.get("tools")
-            max_tokens = int(req.get("max_tokens", 220))
+            try:
+                messages = _convert_openai_messages(req.get("messages", []))
+                tools = req.get("tools")
+                max_tokens = int(req.get("max_tokens", 220))
 
-            if tools:
-                tool_desc = json.dumps(tools)
-                messages.insert(
-                    0,
-                    {
-                        "role": "system",
-                        "content": [
-                            {
-                                "type": "text",
-                                "text": (
-                                    "You have access to these tools. If a tool is needed, respond ONLY "
-                                    f"with JSON {{\"name\": \"<tool>\", \"arguments\": {{...}}}}: {tool_desc}"
-                                ),
-                            }
-                        ],
-                    },
-                )
+                if tools:
+                    tool_desc = json.dumps(tools)
+                    messages.insert(
+                        0,
+                        {
+                            "role": "system",
+                            "content": [
+                                {
+                                    "type": "text",
+                                    "text": (
+                                        "You have access to these tools. If a tool is needed, respond ONLY "
+                                        f"with JSON {{\"name\": \"<tool>\", \"arguments\": {{...}}}}: {tool_desc}"
+                                    ),
+                                }
+                            ],
+                        },
+                    )
 
-            with self._gpu_lock:
-                inputs = self.processor.apply_chat_template(
-                    messages,
-                    add_generation_prompt=True,
-                    tokenize=True,
-                    return_dict=True,
-                    return_tensors="pt",
-                    enable_thinking=False,
-                ).to(self.model.device)
+                with self._gpu_lock:
+                    raw_inputs = self.processor.apply_chat_template(
+                        messages,
+                        add_generation_prompt=True,
+                        tokenize=True,
+                        return_dict=True,
+                        return_tensors="pt",
+                        enable_thinking=False,
+                    )
+                    inputs = {
+                        k: v.to(self.model.device, dtype=torch.bfloat16)
+                        if torch.is_floating_point(v)
+                        else v.to(self.model.device)
+                        for k, v in raw_inputs.items()
+                    }
 
-                input_len = inputs["input_ids"].shape[-1]
-                max_new = min(int(max_tokens or 220), 220)
-                gen_kwargs: dict[str, Any] = {
-                    "max_new_tokens": max_new,
-                    "do_sample": False,
-                    "use_cache": True,
-                }
-                if self.stop_token_ids:
-                    gen_kwargs["eos_token_id"] = self.stop_token_ids
+                    input_len = inputs["input_ids"].shape[-1]
+                    max_new = min(int(max_tokens or 220), 220)
+                    gen_kwargs: dict[str, Any] = {
+                        "max_new_tokens": max_new,
+                        "do_sample": False,
+                        "use_cache": True,
+                    }
+                    if self.stop_token_ids:
+                        gen_kwargs["eos_token_id"] = self.stop_token_ids
 
-                with torch.inference_mode():
-                    output_ids = self.model.generate(**inputs, **gen_kwargs)
+                    with torch.inference_mode():
+                        output_ids = self.model.generate(**inputs, **gen_kwargs)
 
-                generated = output_ids[0][input_len:]
-                raw_text = self.processor.decode(generated, skip_special_tokens=True)
+                    generated = output_ids[0][input_len:]
+                    raw_text = self.processor.decode(generated, skip_special_tokens=True)
+            except Exception as exc:
+                traceback.print_exc()
+                raise HTTPException(status_code=500, detail=repr(exc)) from exc
             clean_text = _strip_thoughts(raw_text)
 
             message_obj: dict[str, Any] = {"role": "assistant", "content": clean_text}

@@ -7,7 +7,7 @@
 <rect width="1200" height="440" fill="#0B1120" rx="12"/>
 <rect x="24" y="24" width="1152" height="392" rx="10" fill="#111827" stroke="#1E293B" stroke-width="1.5"/>
 <text x="48" y="64" class="sans" font-size="20" font-weight="700" fill="#F8FAFC">OralAgent-Bench Live Cloud Results (nim-main vs nim-fast)</text>
-<text x="48" y="88" class="mono" font-size="12" fill="#94A3B8">Track D Radiographs: nim-main/nim-fast skipped (text-only); MedGemma 2 E4B live: 0.0% OOD_FAILURE (10/10 calls, p50 669 ms)</text>
+<text x="48" y="88" class="mono" font-size="12" fill="#94A3B8">Track D Radiographs: nim-main/nim-fast skipped (text-only); MedGemma 2 E4B Modal L4 hit 22.2 GiB CUDA OOM on eager attention</text>
 <rect x="860" y="50" width="14" height="14" rx="3" fill="#14B8A6"/>
 <text x="882" y="62" class="sans" font-size="13" fill="#F8FAFC">nim-main</text>
 <rect x="980" y="50" width="14" height="14" rx="3" fill="#60A5FA"/>
