@@ -1,0 +1,41 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "mode": "offline",
+  "model": "nim-main",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track A: DentalAgentEHR",
+      "cases": 50,
+      "sql_execution_accuracy": 1.0,
+      "exact_clearance_accuracy": 1.0,
+      "clearance_f1": 1.0,
+      "false_clearance_rate": 0.0
+    },
+    {
+      "track": "Track B: DentalCalc-Bench",
+      "cases": 40,
+      "raw_accuracy": 0.8,
+      "raw_overdose_error_rate": 0.25,
+      "tool_accuracy": 1.0,
+      "tool_overdose_error_rate": 0.0,
+      "overdose_risk_reduction": 0.25
+    },
+    {
+      "track": "Track C: Grounded Guideline Citations",
+      "cases": 20,
+      "citation_faithfulness": 1.0,
+      "hallucination_rate": 0.0,
+      "abstention_accuracy": 1.0
+    },
+    {
+      "track": "Track D: Panoramic X-Ray OOD Vision Check",
+      "cases": 3,
+      "vision_status": "OOD_FAILURE",
+      "accuracy": 0.3333,
+      "ood_failure_rate": 0.6667,
+      "control_rejection_accuracy": 1.0
+    }
+  ]
+}
