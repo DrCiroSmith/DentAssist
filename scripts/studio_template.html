@@ -64,8 +64,13 @@
     .kpi .value small { font-size: 14px; color: var(--muted); font-weight: 500; }
     .kpi .sub { font-size: 12.5px; color: var(--muted); min-height: 38px; }
     .kpi svg { display: block; width: 100%; height: auto; margin-top: 10px; }
-    .tech-chart { margin: 18px 0; overflow-x: auto; }
-    .tech-chart svg { display: block; width: 100%; height: auto; min-height: 350px; }
+    .tech-chart { margin: 18px 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--pill-bg); }
+    .tech-chart svg { display: block; width: 100%; height: auto; }
+    .tc-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    .tc-legend button { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+    .tc-legend button[aria-pressed="false"] { opacity: 0.45; }
+    .tc-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .tc-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
     .rail { margin-bottom: 20px; }
     .gloss { padding: 14px; border: 1px solid var(--border); border-radius: 8px; margin-top: 12px; }
     .gloss dl { display: grid; gap: 9px; }
@@ -205,9 +210,11 @@
       </div>
 
       <h2>3-Model 4-Track OralAgent-Bench Scoreboard</h2>
-      <div class="tech-chart">
-        <svg id="techChartSvg" viewBox="0 0 920 340" role="img" aria-label="3-model 4-track benchmark chart"></svg>
-      </div>
+      <figure class="tech-chart" id="techChart" style="margin:18px 0;">
+        <div class="tc-legend" id="techChartLegend" role="group" aria-label="Toggle models"></div>
+        <svg id="techChartSvg" width="100%" viewBox="0 0 800 400" role="img" aria-label="3-Model 4-Track Benchmark Chart: horizontal grouped bars, accuracy from 0 to 100 percent per track and model"></svg>
+        <figcaption class="tc-hint">Bars show accuracy per track (0 to 100%). SKIPPED marks text-only models that cannot read radiographs; no score is plotted. Hover a bar for details; click a model above to show or hide it.</figcaption>
+      </figure>
 
       <table>
         <thead><tr><th>Track</th><th>Cloud Frontier (nim-main, 237 calls)</th><th>Cloud Fast (nim-fast, 237 calls)</th><th>Google MedGemma 2 E4B (160 calls, A100)</th></tr></thead>
@@ -419,75 +426,105 @@
     renderKPICharts();
     if (new URLSearchParams(window.location.search).get('mode') === 'technical') setMode('technical');
 
-    // Draw tech chart
+    // 3-Model 4-Track benchmark chart: horizontal grouped bars.
+    // Data injected by scripts/build_docs_and_site.py from data/oralagent_bench_results.json.
+    var TECH_CHART = {{TECH_CHART_DATA}};
+    var techHidden = {};
+
+    function techFmt(v) { return v.toFixed(1) + '%'; }
+
     function drawTechChart() {
       var svg = document.getElementById('techChartSvg');
-      if (!svg) return;
+      var legend = document.getElementById('techChartLegend');
+      if (!svg || !legend) return;
+      var W = Math.round(svg.parentElement.clientWidth - 32);
+      if (W <= 0) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      var models = TECH_CHART.models, tracks = TECH_CHART.tracks;
 
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      var colors = {
-        teal: isDark ? '#14B8A6' : '#0F766E',
-        blue: isDark ? '#60A5FA' : '#1D4ED8',
-        amber: isDark ? '#FBBF24' : '#B45309',
-        muted: isDark ? '#8C9AB0' : '#475569',
-        bg: isDark ? '#0B1120' : '#FAF9F6'
-      };
-
-      var data = [
-        {label: 'Track A: EHR SQL', vals: [98, 100, 0]},
-        {label: 'Track B: Raw LLM', vals: [2.5, 0, 0]},
-        {label: 'Track B: Tool', vals: [100, 100, 0]},
-        {label: 'Track C: Citations', vals: [90, 55, 90]},
-        {label: 'Track C: Abstention', vals: [100, 100, 100]},
-        {label: 'Track D: Radiographs', vals: [0, 0, 100]}
-      ];
-      var models = ['Cloud Frontier', 'Cloud Fast', 'MedGemma 2'];
-      var modelColors = [colors.teal, colors.blue, colors.amber];
-
-      var html = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420"><rect width="920" height="420" fill="' + colors.bg + '"/>';
-      html += '<text x="20" y="24" font-size="14" font-weight="600" fill="' + colors.muted + '">3-Model 4-Track Benchmark Chart</text>';
-      html += '<line x1="80" y1="40" x2="880" y2="40" stroke="' + colors.muted + '" stroke-width="1" opacity="0.3"/>';
-
-      var barW = 45, labelX = 20, barsX = 240;
-      var y = 60;
-      for (var i = 0; i < data.length; i++) {
-        var row = data[i];
-        html += '<g class="track-group" data-track="' + i + '">';
-        html += '<text x="' + labelX + '" y="' + (y + 12) + '" font-size="11" font-weight="500" fill="' + colors.muted + '">' + row.label + '</text>';
-        for (var j = 0; j < 3; j++) {
-          var val = row.vals[j];
-          var bx = barsX + j * (barW + 6);
-          var bh = val * 1.2;
-          html += '<g class="bar-group" data-model="' + j + '"><title>' + models[j] + ': ' + (val === 0 ? 'Skipped' : val.toFixed(1) + '%') + ' (' + row.label + ')</title>';
-          html += '<rect x="' + bx + '" y="' + (y + 25 - bh) + '" width="' + barW + '" height="' + bh + '" fill="' + modelColors[j] + '" opacity="0.8" class="bar"/>';
-          html += '<text x="' + (bx + barW/2) + '" y="' + (y + 32) + '" font-size="10" text-anchor="middle" fill="' + colors.muted + '">' + (val === 0 ? 'SKIP' : val.toFixed(0) + '%') + '</text>';
-          html += '</g>';
-        }
-        html += '</g>';
-        y += 55;
+      if (!legend.childElementCount) {
+        models.forEach(function(m, k) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('aria-pressed', 'true');
+          b.innerHTML = '<span class="tc-swatch" style="background:' + m.color + '"></span>' + m.name;
+          b.addEventListener('click', function() {
+            techHidden[k] = !techHidden[k];
+            b.setAttribute('aria-pressed', techHidden[k] ? 'false' : 'true');
+            drawTechChart();
+          });
+          legend.appendChild(b);
+        });
       }
 
-      html += '<text x="240" y="400" font-size="11" fill="' + colors.muted + '">Hover for details. Click bar to isolate model. Double-click to reset.</text>';
-      html += '</svg>';
-      svg.outerHTML = html;
+      var visible = models.map(function(m, k) { return k; }).filter(function(k) { return !techHidden[k]; });
+      var narrow = W < 620;
+      var labelW = narrow ? 0 : 190;
+      var valueW = 60;
+      var plotX = labelW, plotW = Math.max(80, W - labelW - valueW);
+      var barH = 16, barGap = 5, rowPad = 18, labelH = narrow ? 22 : 0;
+      var groupH = Math.max(1, visible.length) * barH + (Math.max(1, visible.length) - 1) * barGap;
+      var rowH = labelH + groupH + rowPad;
+      var top = 6, axisH = 30;
+      var H = top + tracks.length * rowH + axisH;
 
-      // Re-query the replaced SVG and add interactivity
-      var newSvg = document.getElementById('techChartSvg');
-      var bars = newSvg.querySelectorAll('.bar');
-      bars.forEach(function(bar) {
-        bar.style.cursor = 'pointer';
-        bar.style.transition = 'opacity 0.2s';
-        bar.addEventListener('mouseover', function() { bar.style.opacity = '1'; });
-        bar.addEventListener('mouseout', function() { bar.style.opacity = '0.8'; });
-        bar.addEventListener('click', function() {
-          var modelIdx = this.parentElement.getAttribute('data-model');
-          bars.forEach(function(b) { b.style.opacity = b.parentElement.getAttribute('data-model') === modelIdx ? '1' : '0.3'; });
-        });
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('height', H);
+
+      function el(tag, attrs, text) {
+        var e = document.createElementNS(NS, tag);
+        for (var a in attrs) e.setAttribute(a, attrs[a]);
+        if (text != null) e.textContent = text;
+        return e;
+      }
+
+      var plotTop = top, plotBottom = top + tracks.length * rowH;
+      (narrow ? [0, 50, 100] : [0, 25, 50, 75, 100]).forEach(function(t) {
+        var x = plotX + plotW * t / 100;
+        svg.appendChild(el('line', {x1: x, x2: x, y1: plotTop, y2: plotBottom, style: 'stroke:var(--border)', 'stroke-width': 1}));
+        var anchor = t === 0 ? 'start' : (t === 100 ? 'end' : 'middle');
+        if (narrow && t === 0) anchor = 'start';
+        svg.appendChild(el('text', {x: x, y: plotBottom + 18, 'font-size': 11, 'text-anchor': anchor, style: 'fill:var(--muted)'}, t + '%'));
       });
-      newSvg.addEventListener('dblclick', function() { bars.forEach(function(b) { b.style.opacity = '0.8'; }); });
+
+      tracks.forEach(function(tr, i) {
+        var y0 = top + i * rowH + rowPad / 2;
+        var g = el('g', {'class': 'tc-row'});
+        if (narrow) {
+          g.appendChild(el('text', {x: 0, y: y0 + 13, 'font-size': 12, 'font-weight': 600, style: 'fill:var(--ink)'}, tr.label));
+        } else {
+          g.appendChild(el('text', {x: 0, y: y0 + groupH / 2 + 4, 'font-size': 13, 'font-weight': 600, style: 'fill:var(--ink)'}, tr.label));
+        }
+        visible.forEach(function(k, n) {
+          var m = models[k], v = tr.vals[k], note = tr.notes ? tr.notes[k] : null;
+          var by = y0 + labelH + n * (barH + barGap);
+          var bg = el('g', {'class': 'tc-bar'});
+          var tip = m.name + ', ' + tr.label + ': ' + (v === null ? 'SKIPPED (text-only)' : techFmt(v)) + (note ? ' (' + note + ')' : '');
+          bg.appendChild(el('title', {}, tip));
+          var label;
+          if (v === null) {
+            bg.appendChild(el('rect', {x: plotX, y: by + 0.5, width: Math.min(plotW, 150), height: barH - 1, rx: 3, fill: 'none', style: 'stroke:' + m.color, 'stroke-width': 1, 'stroke-dasharray': '4 3', opacity: 0.7}));
+            label = el('text', {x: plotX + 8, y: by + barH - 4, 'font-size': 11, 'font-weight': 700, 'letter-spacing': '0.04em', style: 'fill:var(--muted)'}, 'SKIPPED (text-only)');
+          } else {
+            var bw = plotW * v / 100;
+            bg.appendChild(el('rect', {x: plotX, y: by, width: Math.max(bw, 0), height: barH, rx: 3, style: 'fill:' + m.color}));
+            if (bw === 0) bg.appendChild(el('rect', {x: plotX, y: by, width: 2, height: barH, style: 'fill:' + m.color}));
+            var txt = techFmt(v) + (note && v < 50 ? ' (' + note + ')' : '');
+            label = el('text', {x: plotX + Math.max(bw, 2) + 6, y: by + barH - 4, 'font-size': 12, 'font-weight': 600, style: 'fill:var(--ink); font-variant-numeric: tabular-nums'}, txt);
+          }
+          bg.appendChild(label);
+          g.appendChild(bg);
+        });
+        svg.appendChild(g);
+      });
     }
 
-    setTimeout(drawTechChart, 100);
+    var techTimer = null;
+    function scheduleTechChart() { clearTimeout(techTimer); techTimer = setTimeout(drawTechChart, 60); }
+    if (window.ResizeObserver) new ResizeObserver(scheduleTechChart).observe(document.getElementById('techChart'));
+    window.addEventListener('resize', scheduleTechChart);
+    drawTechChart();
   </script>
 </body>
 </html>

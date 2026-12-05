@@ -55,6 +55,35 @@ def generate_rad_grid() -> str:
     return html
 
 
+def tech_chart_data(oral: dict) -> dict:
+    """Chart rows for the technical view, taken directly from the benchmark JSON."""
+    by = {m["model"]: m["results"] for m in oral["models"]}
+    order = [("nim-main", "Cloud Frontier", "teal"), ("nim-fast", "Cloud Fast", "blue"), ("medgemma-2-e4b", "MedGemma 2 E4B", "amber")]
+
+    def pct(v):
+        return None if v is None else round(v * 100, 1)
+
+    def row(label, track_idx, key, notes=None):
+        return {
+            "label": label,
+            "vals": [pct(by[mid][track_idx].get(key)) for mid, _, _ in order],
+            "notes": notes or [None, None, None],
+        }
+
+    med = by["medgemma-2-e4b"]
+    return {
+        "models": [{"id": mid, "name": name, "color": f"var(--{color})"} for mid, name, color in order],
+        "tracks": [
+            row("Track A: EHR SQL", 0, "sql_execution_accuracy", [None, None, f"{pct(med[0]['clearance_f1']):.1f}% F1"]),
+            row("Track B: Raw", 1, "raw_accuracy"),
+            row("Track B: Tool", 1, "tool_accuracy", [None, None, f"{pct(med[1]['overdose_risk_reduction']):.1f}% risk reduction"]),
+            row("Track C: Citations", 2, "citation_faithfulness"),
+            row("Track C: Abstention", 2, "abstention_accuracy"),
+            row("Track D: Radiographs", 3, "accuracy", [None, None, f"{pct(med[3]['ood_failure_rate']):.1f}% OOD failure"]),
+        ],
+    }
+
+
 def render_readme(oral: dict, ffi: dict) -> str:
     models = {m["model"]: m for m in oral["models"]}
     m_main = models["nim-main"]["results"]
@@ -151,6 +180,9 @@ def build() -> None:
     # Inject radiograph grid
     rad_grid = generate_rad_grid()
     template = template.replace("{{RAD_GRID}}", rad_grid)
+
+    # Inject benchmark chart data (single source: data/oralagent_bench_results.json)
+    template = template.replace("{{TECH_CHART_DATA}}", json.dumps(tech_chart_data(oral_data)))
 
     # Write final HTML
     (root / "docs" / "index.html").write_text(template)
