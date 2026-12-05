@@ -454,30 +454,30 @@
       var models = ['Cloud Frontier', 'Cloud Fast', 'MedGemma 2'];
       var modelColors = [colors.teal, colors.blue, colors.amber];
 
-      var html = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340"><rect width="920" height="340" fill="' + colors.bg + '"/>';
+      var html = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420"><rect width="920" height="420" fill="' + colors.bg + '"/>';
       html += '<text x="20" y="24" font-size="14" font-weight="600" fill="' + colors.muted + '">3-Model 4-Track Benchmark Chart</text>';
       html += '<line x1="80" y1="40" x2="880" y2="40" stroke="' + colors.muted + '" stroke-width="1" opacity="0.3"/>';
 
-      var barW = 50, groupGap = 15, labelX = 20, barsX = 100;
-      var y = 70;
+      var barW = 45, labelX = 20, barsX = 240;
+      var y = 60;
       for (var i = 0; i < data.length; i++) {
         var row = data[i];
         html += '<g class="track-group" data-track="' + i + '">';
-        html += '<text x="' + labelX + '" y="' + (y + 15) + '" font-size="12" font-weight="500" fill="' + colors.muted + '">' + row.label + '</text>';
+        html += '<text x="' + labelX + '" y="' + (y + 12) + '" font-size="11" font-weight="500" fill="' + colors.muted + '">' + row.label + '</text>';
         for (var j = 0; j < 3; j++) {
           var val = row.vals[j];
-          var bx = barsX + j * (barW + 8);
-          var bh = val * 1.5;
+          var bx = barsX + j * (barW + 6);
+          var bh = val * 1.2;
           html += '<g class="bar-group" data-model="' + j + '"><title>' + models[j] + ': ' + (val === 0 ? 'Skipped' : val.toFixed(1) + '%') + ' (' + row.label + ')</title>';
-          html += '<rect x="' + bx + '" y="' + (y + 40 - bh) + '" width="' + barW + '" height="' + bh + '" fill="' + modelColors[j] + '" opacity="0.8" class="bar"/>';
-          html += '<text x="' + (bx + barW/2) + '" y="' + (y + 50) + '" font-size="11" text-anchor="middle" fill="' + colors.muted + '">' + (val === 0 ? 'SKIP' : val.toFixed(0) + '%') + '</text>';
+          html += '<rect x="' + bx + '" y="' + (y + 25 - bh) + '" width="' + barW + '" height="' + bh + '" fill="' + modelColors[j] + '" opacity="0.8" class="bar"/>';
+          html += '<text x="' + (bx + barW/2) + '" y="' + (y + 32) + '" font-size="10" text-anchor="middle" fill="' + colors.muted + '">' + (val === 0 ? 'SKIP' : val.toFixed(0) + '%') + '</text>';
           html += '</g>';
         }
         html += '</g>';
-        y += 50;
+        y += 55;
       }
 
-      html += '<text x="100" y="320" font-size="12" fill="' + colors.muted + '">Hover for details. Click to highlight model.</text>';
+      html += '<text x="240" y="400" font-size="11" fill="' + colors.muted + '">Hover for details. Click bar to isolate model. Double-click to reset.</text>';
       html += '</svg>';
       svg.outerHTML = html;
 
