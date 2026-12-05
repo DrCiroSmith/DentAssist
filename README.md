@@ -17,7 +17,7 @@
 
 ## The Dental Operatory Problem & Architecture
 
-Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight/cardiac-capped anesthetic math, guideline citations, and radiograph triage on an air-gapped operatory tablet without sending HIPAA-protected charts or X-rays to public cloud chatbots. Raw language models fail clinical dosing arithmetic (`2.5%` on `nim-main`, `0.0%` on `nim-fast`) and invent medical citations (`10.0%` to `45.0%` hallucination rate). `DentAssist` pairs deterministic Python pharmacology calculators (`100.0%` accuracy, `0.0%` overdose) with an on-device C++17 air-gap and volatile-memory sanitization engine (`libmlc_bridge.so`).
+Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight/cardiac-capped anesthetic math, guideline citations, and radiograph triage on an air-gapped operatory tablet without sending HIPAA-protected charts or X-rays to public cloud chatbots. Raw language models fail clinical dosing arithmetic (`2.5%` on `Cloud Frontier (nim-main)`, `0.0%` on `Cloud Fast (nim-fast)`) and invent medical citations (`10.0%` to `45.0%` hallucination rate). `DentAssist` pairs deterministic Python pharmacology calculators (`100.0%` accuracy, `0.0%` overdose) with an on-device C++17 air-gap and volatile-memory sanitization engine (`libmlc_bridge.so`).
 
 * **Open the Chairside Operatory HUD & Patient View:** [drcirosmith.github.io/DentAssist](https://drcirosmith.github.io/DentAssist/)
 * **Open the Full Technical & Popperian Audit:** [drcirosmith.github.io/DentAssist/?mode=technical](https://drcirosmith.github.io/DentAssist/?mode=technical)
@@ -35,13 +35,7 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 ## 1. `OralAgent-Bench` Live 4-Track Results
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/fig1_oralagent_4track_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/fig1_oralagent_4track_light.svg">
-  <img alt="OralAgent-Bench 4-Track Results" src="assets/fig1_oralagent_4track_light.svg" width="100%">
-</picture>
-
-| Track | Metric | `nim-main` (237 calls) | `nim-fast` (237 calls) | `google/medgemma-2-E4B-it` (160 calls, Modal A100) |
+| Track | Metric | `Cloud Frontier (nim-main, 237 calls)` | `Cloud Fast (nim-fast, 237 calls)` | `Google MedGemma 2 E4B (160 calls, Modal A100)` |
 | :--- | :--- | ---: | ---: | ---: |
 | **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `98.0%` | `100.0%` | `0.0%` |
 | **Track A: DentalAgentEHR (50)** | Clearance F1 | `86.5%` | `84.2%` | `78.0%` |
@@ -57,17 +51,17 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 ## 2. On-Device C++17 Air-Gap & Memory Sanitization Architecture
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/fig2_architecture_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/fig2_architecture_light.svg">
-  <img alt="DentAssist Two-Tier Architecture" src="assets/fig2_architecture_light.svg" width="100%">
-</picture>
-
 Measured C++17 FFI benchmarks (`g++ -O3 -std=c++17`, `2,000` iterations, [data/ffi_benchmark_results.json](data/ffi_benchmark_results.json)):
 
 | Primitive | Measured Result |
 | :--- | :--- |
 | `/proc/net/route` Hardware Air-Gap Check | `0.750 µs` median (`0.877 µs` mean) |
 | 4-Pass Volatile Memory Wipe (16 MB) | `41.59 ms` mean (`384.70 MB/s`) |
-| FFI Init / Teardown Overhead | `0.031 µs` / `0.042 µs` mean |
-| Token Callback Dispatch | `32.39M tokens/s` |
+
+---
+
+## 3. Popperian Falsification Protocol
+
+Track A (`78.0%` F1 on `50` cases): The `0.0%` SQL execution reflects OpenAI JSON `tool_calls` schema mismatch (native Gemma 4 `<|tool_call>` parser `_parse_gemma_tool_calls` was subsequently added in `litellm_openai.py` and verified `100%` on live Track B smoke calibration). The `78.0%` Clearance F1 on that pre-calibration run is an artifact of unparsed `"UNKNOWN"` responses defaulting to unsafe (`!= "CLEAR"`).
+
+Track D (`N=10` Wikimedia CC radiographs: `4` panoramic, `4` periapical, `2` PA chest X-ray negative controls) is a **modality and out-of-distribution upload sanity gate**, NOT a clinical diagnostic sensitivity study. The `10/10` accuracy reflects expert human design of the gold-standard labels, not scaled clinical validation.

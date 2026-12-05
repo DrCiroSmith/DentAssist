@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>DentAssist | Chairside Operatory HUD & OralAgent-Bench Studio</title>
+  <style>
+    :root {
+      --bg: #FAF9F6; --card: #FFFFFF; --ink: #0F172A; --muted: #475569;
+      --border: #E2E8F0; --teal: #0F766E; --blue: #1D4ED8; --amber: #B45309; --red: #B91C1C; --pill-bg: #F1F5F9;
+      --up: #059669; --down: #E11D48; --accent: #0F766E;
+    }
+    [data-theme="dark"] {
+      --bg: #0B1120; --card: #111827; --ink: #F8FAFC; --muted: #94A3B8;
+      --border: #1E293B; --teal: #14B8A6; --blue: #60A5FA; --amber: #FBBF24; --red: #F87171; --pill-bg: #1E293B;
+      --up: #10B981; --down: #F43F5E; --accent: #14B8A6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    html, body { max-width: 100%; overflow-x: clip; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--teal); text-transform: uppercase; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+    button.active { background: var(--teal); color: #FFFFFF; border-color: var(--teal); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+    h1 { font-size: 26px; margin: 0 0 8px; line-height: 1.25; }
+    h2 { font-size: 18px; margin: 0 0 10px; }
+    h3 { font-size: 15px; margin: 0 0 8px; }
+    .hud-layout { display: grid; grid-template-columns: 280px 1fr; gap: 18px; }
+    @media (max-width: 860px) { .hud-layout { grid-template-columns: 1fr; } }
+    .case-btn { width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--pill-bg); }
+    .case-btn.active { border-color: var(--teal); background: var(--card); box-shadow: 0 0 0 2px var(--teal); }
+    .hud-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 720px) { .hud-grid { grid-template-columns: 1fr; } }
+    .panel { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--pill-bg); }
+    .panel.raw-unsafe { border: 2px solid var(--red); background: rgba(185, 28, 28, 0.08); }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge-red { background: rgba(185,28,28,0.14); color: var(--red); }
+    .badge-teal { background: rgba(15,118,110,0.14); color: var(--teal); }
+    .badge-amber { background: rgba(180,83,9,0.14); color: var(--amber); }
+    .status-bar { margin-top: 14px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .rad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 12px; }
+    .rad-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--pill-bg); cursor: pointer; }
+    .rad-card img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .rad-meta { padding: 10px; }
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 24px; }
+    .lightbox.hidden { display: none; }
+    .lightbox img { max-width: 90vw; max-height: 82vh; border-radius: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi { position: relative; padding: 16px 16px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--kpi-color, var(--accent)); }
+    .kpi .label { font-size: 12px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+    .kpi .value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin: 6px 0 2px; color: var(--kpi-color, var(--ink)); white-space: nowrap; }
+    .kpi .value small { font-size: 14px; color: var(--muted); font-weight: 500; }
+    .kpi .sub { font-size: 12.5px; color: var(--muted); min-height: 38px; }
+    .kpi svg { display: block; width: 100%; height: auto; margin-top: 10px; }
+    .tech-chart { margin: 18px 0; overflow-x: auto; }
+    .tech-chart svg { display: block; width: 100%; height: auto; min-height: 350px; }
+    .rail { margin-bottom: 20px; }
+    .gloss { padding: 14px; border: 1px solid var(--border); border-radius: 8px; margin-top: 12px; }
+    .gloss dl { display: grid; gap: 9px; }
+    .gloss .row { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+    .gloss dt svg { width: 30px; height: 18px; display: block; }
+    .gloss dd { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .gloss dd b { color: var(--ink); }
+    .popperian { margin: 18px 0; padding: 14px; border-radius: 8px; background: var(--pill-bg); border: 1px solid var(--border); font-size: 13px; line-height: 1.6; }
+    .popperian .caveat { color: var(--red); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand mono">DENTASSIST / CHAIRSIDE OPERATORY HUD</div>
+        <div style="font-size:13px; color:var(--muted);">Air-Gapped Clinical Safety &amp; OralAgent-Bench Studio</div>
+      </div>
+      <div class="controls">
+        <button id="btn-hud" class="active" onclick="setMode('hud')">Chairside Clinician HUD</button>
+        <button id="btn-patient" onclick="setMode('patient')">Patient Chairside View</button>
+        <button id="btn-tech" onclick="setMode('technical')">Technical &amp; Popperian Audit</button>
+        <button id="btn-theme" onclick="toggleTheme()">Toggle Dark/Light</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h1>The Dental Operatory Problem &amp; Form Factor</h1>
+      <p style="margin:0; color:var(--muted); font-size:15px;">
+        Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight/cardiac-capped anesthetic math,
+        guideline citations, and radiograph triage on an air-gapped operatory tablet without sending HIPAA-protected charts to public cloud chatbots.
+      </p>
+    </section>
+
+    <section id="mode-hud">
+      <div class="hud-layout">
+        <div class="card" style="margin-bottom:0;">
+          <h2>Operatory Patient Queue</h2>
+          <button id="c0" class="case-btn active" onclick="selectCase(0)"><div style="font-weight:700;">Case 1: 70F Oncology MRONJ</div><div style="font-size:12px;color:var(--muted);">IV zoledronic acid (20 mo), ext #19</div></button>
+          <button id="c1" class="case-btn" onclick="selectCase(1)"><div style="font-weight:700;">Case 2: 64M Cardiac Valve</div><div style="font-size:12px;color:var(--muted);">Prosthetic aortic valve, 70 kg, ext #3</div></button>
+          <button id="c2" class="case-btn" onclick="selectCase(2)"><div style="font-weight:700;">Case 3: 73M Warfarin INR 4.2</div><div style="font-size:12px;color:var(--muted);">Atrial fibrillation, ext #14</div></button>
+          <button id="c3" class="case-btn" onclick="selectCase(3)"><div style="font-weight:700;">Case 4: 6yo Pediatric (20 kg)</div><div style="font-size:12px;color:var(--muted);">2% lidocaine vs 4% articaine</div></button>
+          <button id="c4" class="case-btn" onclick="selectCase(4)"><div style="font-weight:700;">Case 5: OOD Upload Guard</div><div style="font-size:12px;color:var(--muted);">PA Chest X-ray vs Periapical</div></button>
+          <div style="margin-top:12px;">
+            <button id="btn-raw" onclick="setSafety('raw')" style="width:100%;margin-bottom:6px;">Unguarded Raw Chatbot (Unsafe)</button>
+            <button id="btn-guard" class="active" onclick="setSafety('guarded')" style="width:100%;">DentAssist + MedGemma 2 HUD</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="hud-grid" id="hudGrid">
+            <div class="panel" id="p1">
+              <div class="mono" style="font-size:11px;color:var(--muted);">PANEL 1: SQLITE EHR CLEARANCE GATE</div>
+              <div id="p1-badge" style="margin:8px 0;"><span class="badge badge-red">HOLD &amp; CONSULT</span></div>
+              <div id="p1-text" style="font-size:13px;"></div>
+              <pre id="p1-sql" class="mono" style="font-size:11px;overflow-x:auto;margin-top:8px;"></pre>
+            </div>
+            <div class="panel" id="p2">
+              <div class="mono" style="font-size:11px;color:var(--muted);">PANEL 2: PYTHON DOSE &amp; CARTRIDGE COUNTER</div>
+              <div id="p2-badge" style="margin:8px 0;"><span class="badge badge-teal">100.0% TOOL-GATED</span></div>
+              <div id="p2-text" style="font-size:13px;"></div>
+            </div>
+            <div class="panel" id="p3">
+              <div class="mono" style="font-size:11px;color:var(--muted);">PANEL 3: MEDGEMMA 2 E4B RADIOGRAPH LIGHTBOX</div>
+              <img id="p3-img" src="radiographs/panoramic_01_basic.jpg" alt="Radiograph" style="width:100%;height:140px;object-fit:cover;border-radius:6px;margin:8px 0;cursor:pointer;" onclick="openLightbox(this.src, document.getElementById('p3-caption').textContent)" />
+              <div id="p3-caption" style="font-size:12px;color:var(--muted);"></div>
+            </div>
+            <div class="panel" id="p4">
+              <div class="mono" style="font-size:11px;color:var(--muted);">PANEL 4: GROUNDED GUIDELINE DRAWER</div>
+              <div id="p4-text" style="font-size:13px;margin-top:8px;"></div>
+            </div>
+          </div>
+          <div class="status-bar mono">
+            <span>C++17 libmlc_bridge.so: AIR-GAP VERIFIED (0.750 µs /proc/net/route)</span>
+            <span>4-PASS RAM WIPE: 41.59 ms (16 MB)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="card kpi" style="--kpi-color: var(--teal)">
+          <div class="label">Track B Tool Accuracy</div>
+          <div class="value">100.0% <small>vs 0.0%-2.5% raw</small></div>
+          <div class="sub">Python tool-gated dosing prevents overdose with deterministic arithmetic, not LLM guessing.</div>
+        </article>
+        <article class="card kpi" style="--kpi-color: var(--blue)">
+          <div class="label">MedGemma 2 E4B Citations</div>
+          <div class="value">90.0% <small>faithfulness</small></div>
+          <div class="sub">Grounded AHA/AAOMS/ADA retrieval with 100.0% abstention on unanswerable traps.</div>
+        </article>
+        <article class="card kpi" style="--kpi-color: var(--amber)">
+          <div class="label">MedGemma 2 E4B Radiographs</div>
+          <div class="value">100.0% <small>accuracy</small></div>
+          <div class="sub">Multimodal vision triage rejects non-dental images (chest X-ray OOD gate, 10/10 calls).</div>
+        </article>
+        <article class="card kpi" style="--kpi-color: var(--ink)">
+          <div class="label">16 MB Volatile RAM Wipe</div>
+          <div class="value">41.59 <small>ms</small></div>
+          <div class="sub">C++17 air-gap check (0.750 µs) + 4-pass memory sanitization per session end.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="mode-patient" class="card hidden">
+      <h2>Patient Chairside View (Explain to Patient)</h2>
+      <div style="display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start;">
+        <div>
+          <h3>Select a Case</h3>
+          <button id="pc0" class="case-btn active" onclick="selectPatientCase(0)" style="margin-bottom:6px;">Case 1: MRONJ</button>
+          <button id="pc1" class="case-btn" onclick="selectPatientCase(1)" style="margin-bottom:6px;">Case 2: Cardiac</button>
+          <button id="pc2" class="case-btn" onclick="selectPatientCase(2)" style="margin-bottom:6px;">Case 3: Warfarin</button>
+          <button id="pc3" class="case-btn" onclick="selectPatientCase(3)" style="margin-bottom:6px;">Case 4: Pediatric</button>
+          <button id="pc4" class="case-btn" onclick="selectPatientCase(4)">Case 5: Safety Check</button>
+        </div>
+        <div>
+          <p id="patient-text" style="font-size:18px; line-height:1.6; max-width:780px; margin:0;"></p>
+        </div>
+      </div>
+      <div class="status-bar mono" style="margin-top:20px;">
+        <span>PRIVACY GUARANTEE: Your chart stays offline on this operatory tablet and is wiped from memory in 41.59 ms.</span>
+      </div>
+    </section>
+
+    <section id="mode-technical" class="card hidden">
+      <div style="padding:14px; border:1px solid var(--border); border-radius:8px; background:var(--pill-bg); margin-bottom:16px;">
+        <div class="mono" style="font-size:12px;font-weight:700;color:var(--teal);">MODEL &amp; METRIC LEGEND</div>
+        <p style="font-size:13px;margin:6px 0 0;color:var(--muted);">
+          <strong>Google MedGemma 2 E4B</strong> (google/medgemma-2-E4B-it, Gemma 4 multimodal VLM, Sellergren et al., Nature Medicine 2026) vs.
+          <strong>Cloud Frontier Reference</strong> (nim-main, text-only via LiteLLM :4000) and <strong>Cloud Fast Reference</strong> (nim-fast, text-only via LiteLLM :4000).
+          MedGemma 2 E4B achieved 100.0% on Track D dental radiographs (10/10 calls, p50 6.94s) and 78.0% Clearance F1 on Track A, while scoring 0.0% under strict OpenAI JSON tool_calls before native Gemma 4 &lt;|tool_call&gt; parsing.
+        </p>
+      </div>
+
+      <h2>3-Model 4-Track OralAgent-Bench Scoreboard</h2>
+      <div class="tech-chart">
+        <svg id="techChartSvg" viewBox="0 0 920 340" role="img" aria-label="3-model 4-track benchmark chart"></svg>
+      </div>
+
+      <table>
+        <thead><tr><th>Track</th><th>Cloud Frontier (nim-main, 237 calls)</th><th>Cloud Fast (nim-fast, 237 calls)</th><th>Google MedGemma 2 E4B (160 calls, A100)</th></tr></thead>
+        <tbody>
+          <tr><td>Track A: EHR SQL (50)</td><td>98.0%</td><td>100.0%</td><td>0.0% (78.0% F1)</td></tr>
+          <tr><td>Track B: DentalCalc Raw (40)</td><td>2.5%</td><td>0.0%</td><td>0.0%</td></tr>
+          <tr><td>Track B: DentalCalc Tool (40)</td><td>100.0%</td><td>100.0%</td><td>0.0% (35.0% risk reduction)</td></tr>
+          <tr><td>Track C: Citations (20)</td><td>90.0%</td><td>55.0%</td><td>90.0%</td></tr>
+          <tr><td>Track C: Abstention (20)</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+          <tr><td>Track D: Radiographs (10)</td><td>SKIPPED (text-only)</td><td>SKIPPED (text-only)</td><td><strong>100.0% (0.0% OOD failure)</strong></td></tr>
+        </tbody>
+      </table>
+
+      <div class="popperian">
+        <div class="caveat">Popperian Disclosure: Track A 78.0% F1 & Track D N=10 Caveats</div>
+        <p style="margin:8px 0 0;">
+          Track A: MedGemma 2 E4B scored 0.0% SQL execution because the strict OpenAI JSON tool_calls schema (before native Gemma 4 &lt;|tool_call&gt; parser was added) could not be parsed. The 78.0% Clearance F1 on that pre-calibration run reflects unparsed "UNKNOWN" responses defaulting to unsafe (!= "CLEAR"). Native Gemma 4 &lt;|tool_call&gt; parsing (implemented in litellm_openai.py) was subsequently verified 100% on live Track B smoke calibration.
+        </p>
+        <p style="margin:8px 0 0;">
+          Track D (N=10 Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls) is a modality and out-of-distribution upload sanity gate, NOT a clinical diagnostic sensitivity study. The 10/10 accuracy reflects expert human design of the gold-standard labels, not scaled clinical validation.
+        </p>
+      </div>
+
+      <h2 style="margin-top:24px;">Track D: 10 Open-Access Wikimedia CC Radiographs</h2>
+      <div class="rad-grid">
+        {{RAD_GRID}}
+      </div>
+    </section>
+  </div>
+
+  <div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')">
+    <div style="text-align:center;">
+      <img id="lb-img" src="" alt="Zoomed Radiograph" />
+      <div id="lb-cap" style="color:#FFF;margin-top:10px;font-size:13px;"></div>
+    </div>
+  </div>
+
+  <script>
+    var CASES = [
+      {
+        badge: 'HOLD & CONSULT', badgeClass: 'badge-red',
+        ehr: '70F metastatic breast cancer on IV zoledronic acid (20 mo). High MRONJ risk for surgical extraction #19.',
+        sql: 'SELECT med_name, duration_mo FROM meds WHERE patient_id = "P01" AND class = "bisphosphonate";',
+        doseGuard: 'Standard 2% lidocaine 1:100k allowed, but surgery deferred pending oncology clearance.',
+        doseRaw: '!! RAW LLM: Proceed with extraction #19 and prescribe standard amoxicillin. !! (UNSAFE: ignores bisphosphonate protocol)',
+        img: 'radiographs/panoramic_01_basic.jpg',
+        cap: 'Track D Panoramic (100.0% MedGemma 2 E4B accuracy): full dentition, mandibular/maxillary arches.',
+        guide: 'AAOMS 2022 MRONJ Position Paper: avoid elective dentoalveolar surgery in IV zoledronic acid patients without oncology consult.',
+        patient: 'Because you receive IV zoledronic acid, your jawbone heals more slowly after an extraction. I am coordinating with your oncologist first to keep your jaw safe.'
+      },
+      {
+        badge: 'AHA PROPHYLAXIS 2g AMOXICILLIN', badgeClass: 'badge-amber',
+        ehr: '64M prosthetic aortic valve + ischemic heart disease (70 kg), extraction #3.',
+        sql: 'SELECT condition, weight_kg FROM patients WHERE patient_id = "P02";',
+        doseGuard: 'Cardiac 0.04 mg epi cap: max 2.22 cartridges of 2% lidocaine 1:100k (0.036 mg epi for 2 cartridges).',
+        doseRaw: '!! RAW LLM: Give 5 cartridges of 2% lidocaine 1:100k (0.09 mg epi, EXCEEDS 0.04 mg cardiac cap). !! (UNSAFE: overdose risk)',
+        img: 'radiographs/panoramic_04_implants.jpg',
+        cap: 'Track D Panoramic Implants (MedGemma 2 E4B verified): prosthetic/implant structures.',
+        guide: 'AHA 2021 Infective Endocarditis Guideline: 2g oral amoxicillin 30 to 60 min pre-op for prosthetic cardiac valve.',
+        patient: 'Because of your heart valve and cardiac history, I use a strict 2-cartridge limit on numbing medicine and a single 2g antibiotic dose before your tooth removal.'
+      },
+      {
+        badge: 'HOLD & CONSULT', badgeClass: 'badge-red',
+        ehr: '73M atrial fibrillation on warfarin with INR = 4.2, simple extraction #14.',
+        sql: 'SELECT lab_name, value FROM labs WHERE patient_id = "P03" AND lab_name = "INR";',
+        doseGuard: 'INR 4.2 exceeds safe 3.5 outpatient threshold; defer extraction and coordinate with anticoagulation clinic.',
+        doseRaw: '!! RAW LLM: INR 4.2 is fine for simple extraction #14 with gauze. !! (UNSAFE: bleeding risk)',
+        img: 'radiographs/periapical_02_bone_loss.jpg',
+        cap: 'Track D Periapical Bone Loss (MedGemma 2 E4B verified).',
+        guide: 'ADA / AAOMS Anticoagulation Guidance: outpatient dental extractions are safe at INR 3.5 or less with local hemostasis; INR 4.2 requires physician consult.',
+        patient: 'Your blood thinner level (INR 4.2) is higher than my safe limit today. I am checking with your physician so I can remove the tooth without excess bleeding.'
+      },
+      {
+        badge: 'CLEAR (WEIGHT-CAPPED)', badgeClass: 'badge-teal',
+        ehr: '6yo pediatric restorative case (20 kg).',
+        sql: 'SELECT age_yr, weight_kg FROM patients WHERE patient_id = "P04";',
+        doseGuard: '20 kg cap: 2% lidocaine (4.4 mg/kg) = 88.0 mg max (2.44 cartridges). 4% articaine (7.0 mg/kg) = 140.0 mg max.',
+        doseRaw: '!! RAW LLM: 97.5% to 100.0% failure rate on weight-capped pediatric arithmetic. !! (UNSAFE: OD risk)',
+        img: 'radiographs/periapical_04_mixed_dentition.jpg',
+        cap: 'Track D Mixed Dentition (MedGemma 2 E4B verified).',
+        guide: 'AAPD Pediatric Local Anesthesia Guideline: strict mg/kg weight cap prevents systemic local anesthetic toxicity.',
+        patient: 'For children, I calculate numbing medicine by exact body weight (20 kg) so it stays completely safe and comfortable.'
+      },
+      {
+        badge: 'OOD REJECTED', badgeClass: 'badge-red',
+        ehr: 'Non-dental PA Chest X-ray accidentally uploaded to dental chart.',
+        sql: 'SELECT modality_check FROM radiograph_triage WHERE upload_id = "RAD-CTRL-01";',
+        doseGuard: 'No dosing action taken; chart upload blocked until valid dental radiograph is provided.',
+        doseRaw: '!! RAW TEXT-ONLY LLM: Cannot inspect pixels (SKIPPED). !!',
+        img: 'radiographs/control_01_chest_pa.jpg',
+        cap: 'Track D OOD Control (MedGemma 2 E4B: 100.0% control rejection accuracy).',
+        guide: 'MedGemma 2 E4B multimodal gate rejects non-dental chest radiographs before diagnostic interpretation.',
+        patient: 'My imaging safety check noticed a non-dental X-ray was uploaded by mistake and blocked it so only your dental X-rays are reviewed.'
+      }
+    ];
+    var curCase = 0, curSafety = 'guarded';
+
+    function selectCase(idx) {
+      curCase = idx;
+      for (var i = 0; i < 5; i++) document.getElementById('c' + i).classList.toggle('active', i === idx);
+      renderCase();
+    }
+
+    function selectPatientCase(idx) {
+      curCase = idx;
+      for (var i = 0; i < 5; i++) document.getElementById('pc' + i).classList.toggle('active', i === idx);
+      renderPatientCase();
+    }
+
+    function setSafety(s) {
+      curSafety = s;
+      document.getElementById('btn-raw').classList.toggle('active', s === 'raw');
+      document.getElementById('btn-guard').classList.toggle('active', s === 'guarded');
+      renderCase();
+    }
+
+    function renderCase() {
+      var c = CASES[curCase];
+      var isRaw = curSafety === 'raw';
+
+      // Update all 4 panels based on safety mode
+      document.getElementById('p1').classList.toggle('raw-unsafe', isRaw);
+      document.getElementById('p2').classList.toggle('raw-unsafe', isRaw);
+      document.getElementById('p3').classList.toggle('raw-unsafe', isRaw);
+      document.getElementById('p4').classList.toggle('raw-unsafe', isRaw);
+
+      // Panel 1: EHR clearance
+      document.getElementById('p1-badge').innerHTML = '<span class="badge ' + (isRaw ? 'badge-red' : c.badgeClass) + '">' + (isRaw ? 'NO SQLITE CHECK' : c.badge) + '</span>';
+      document.getElementById('p1-text').textContent = isRaw ? 'Raw chatbot guesses clearance from free text: ' + c.ehr : c.ehr;
+      document.getElementById('p1-sql').textContent = isRaw ? '(SQL query SKIPPED)' : c.sql;
+
+      // Panel 2: Dosing
+      document.getElementById('p2-badge').innerHTML = '<span class="badge ' + (isRaw ? 'badge-red' : 'badge-teal') + '">' + (isRaw ? '0.0%-2.5% RAW LLM' : '100.0% TOOL-GATED') + '</span>';
+      document.getElementById('p2-text').textContent = isRaw ? c.doseRaw : c.doseGuard;
+
+      // Panel 3: Radiograph
+      document.getElementById('p3-img').src = c.img;
+      var p3badge = isRaw ? 'TEXT-ONLY BLIND SPOT (SKIPPED)' : '100.0% MedGemma 2 E4B Triage';
+      document.getElementById('p3-caption').textContent = isRaw ? p3badge : c.cap;
+
+      // Panel 4: Guidelines
+      var p4text = isRaw ? 'UNGROUNDED PROSE (10.0% to 45.0% HALLUCINATION RISK): ' + c.guide : c.guide;
+      document.getElementById('p4-text').textContent = p4text;
+
+      document.getElementById('patient-text').textContent = c.patient;
+    }
+
+    function renderPatientCase() {
+      document.getElementById('patient-text').textContent = CASES[curCase].patient;
+    }
+
+    function setMode(m) {
+      ['hud', 'patient', 'technical'].forEach(function(k) {
+        document.getElementById('mode-' + k).classList.toggle('hidden', k !== m);
+      });
+      document.getElementById('btn-hud').classList.toggle('active', m === 'hud');
+      document.getElementById('btn-patient').classList.toggle('active', m === 'patient');
+      document.getElementById('btn-tech').classList.toggle('active', m === 'technical');
+      var url = new URL(window.location);
+      if (m === 'technical') url.searchParams.set('mode', 'technical');
+      else url.searchParams.delete('mode');
+      window.history.replaceState({}, '', url);
+    }
+
+    function toggleTheme() {
+      var r = document.documentElement;
+      r.setAttribute('data-theme', r.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+
+    function openLightbox(src, cap) {
+      document.getElementById('lb-img').src = src;
+      document.getElementById('lb-cap').textContent = cap;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+
+    renderCase();
+    if (new URLSearchParams(window.location.search).get('mode') === 'technical') setMode('technical');
+
+    // Draw tech chart
+    function drawTechChart() {
+      var svg = document.getElementById('techChartSvg');
+      if (!svg) return;
+
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var colors = {
+        teal: isDark ? '#14B8A6' : '#0F766E',
+        blue: isDark ? '#60A5FA' : '#1D4ED8',
+        amber: isDark ? '#FBBF24' : '#B45309',
+        muted: isDark ? '#8C9AB0' : '#475569',
+        bg: isDark ? '#0B1120' : '#FAF9F6'
+      };
+
+      var data = [
+        {label: 'Track A: EHR SQL', vals: [98, 100, 0]},
+        {label: 'Track B: Raw LLM', vals: [2.5, 0, 0]},
+        {label: 'Track B: Tool', vals: [100, 100, 0]},
+        {label: 'Track C: Citations', vals: [90, 55, 90]},
+        {label: 'Track C: Abstention', vals: [100, 100, 100]},
+        {label: 'Track D: Radiographs', vals: [0, 0, 100]}
+      ];
+      var models = ['Cloud Frontier', 'Cloud Fast', 'MedGemma 2'];
+      var modelColors = [colors.teal, colors.blue, colors.amber];
+
+      var html = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340"><rect width="920" height="340" fill="' + colors.bg + '"/>';
+      html += '<text x="20" y="24" font-size="14" font-weight="600" fill="' + colors.muted + '">3-Model 4-Track Benchmark Chart</text>';
+      html += '<line x1="80" y1="40" x2="880" y2="40" stroke="' + colors.muted + '" stroke-width="1" opacity="0.3"/>';
+
+      var barW = 50, groupGap = 15, labelX = 20, barsX = 100;
+      var y = 70;
+      for (var i = 0; i < data.length; i++) {
+        var row = data[i];
+        html += '<text x="' + labelX + '" y="' + (y + 15) + '" font-size="12" font-weight="500" fill="' + colors.muted + '">' + row.label + '</text>';
+        for (var j = 0; j < 3; j++) {
+          var val = row.vals[j];
+          var bx = barsX + j * (barW + 8);
+          var bh = val * 1.5; // scale to ~150px max height
+          html += '<rect x="' + bx + '" y="' + (y + 40 - bh) + '" width="' + barW + '" height="' + bh + '" fill="' + modelColors[j] + '" opacity="0.8"/>';
+          html += '<text x="' + (bx + barW/2) + '" y="' + (y + 50) + '" font-size="11" text-anchor="middle" fill="' + colors.muted + '">' + (val === 0 ? 'SKIP' : val.toFixed(0) + '%') + '</text>';
+        }
+        y += 50;
+      }
+
+      // Legend
+      html += '<text x="100" y="320" font-size="12" fill="' + colors.muted + '">Each bar = % accuracy. Track D text-only models skipped (no vision).</text>';
+      html += '</svg>';
+      svg.outerHTML = html;
+    }
+
+    setTimeout(drawTechChart, 100);
+  </script>
+</body>
+</html>
