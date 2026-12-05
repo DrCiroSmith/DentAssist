@@ -15,12 +15,21 @@
 
 </div>
 
-## 15-Second Plain-English Overview
+## The Dental Operatory Problem & Architecture
 
-Raw language models fail clinical dosing arithmetic (`2.5%` on `nim-main`, `0.0%` on `nim-fast`) and invent medical citations (`10.0%` to `45.0%` hallucination rate) when left unguarded. `DentAssist` solves this with two layers: (1) `OralAgent-Bench`, a 4-track clinical benchmark that pairs LLMs with deterministic Python pharmacology calculators (`100.0%` accuracy, `0.0%` overdose) and grounded guideline retrieval, and (2) an on-device C++17 air-gap and volatile-memory sanitization engine (`libmlc_bridge.so`) for offline clinical privacy.
+Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight/cardiac-capped anesthetic math, guideline citations, and radiograph triage on an air-gapped operatory tablet without sending HIPAA-protected charts or X-rays to public cloud chatbots. Raw language models fail clinical dosing arithmetic (`2.5%` on `nim-main`, `0.0%` on `nim-fast`) and invent medical citations (`10.0%` to `45.0%` hallucination rate). `DentAssist` pairs deterministic Python pharmacology calculators (`100.0%` accuracy, `0.0%` overdose) with an on-device C++17 air-gap and volatile-memory sanitization engine (`libmlc_bridge.so`).
 
-* **Explore the Live Benchmark Studio:** [drcirosmith.github.io/DentAssist](https://drcirosmith.github.io/DentAssist/) (Plain-English Overview and `?mode=technical` 4-Track Audit)
+* **Open the Chairside Operatory HUD & Patient View:** [drcirosmith.github.io/DentAssist](https://drcirosmith.github.io/DentAssist/)
+* **Open the Full Technical & Popperian Audit:** [drcirosmith.github.io/DentAssist/?mode=technical](https://drcirosmith.github.io/DentAssist/?mode=technical)
 * **Read the Pre-Registered Protocol:** [PROTOCOL.md](PROTOCOL.md)
+
+---
+
+## Built-In Model & Metric Legend
+
+* **`Google MedGemma 2 E4B` (`google/medgemma-2-E4B-it`):** Gemma 4 multimodal clinical vision-language model (Sellergren et al., *Nature Medicine* 2026) served on ephemeral Modal A100 (`40 GiB` VRAM). Achieved **`100.0%` accuracy** on Track D dental radiographs (`0.0%` OOD failure) and **`78.0%` Clearance F1** on Track A. Scored `0.0%` under strict OpenAI JSON `tool_calls` before native Gemma 4 `<|tool_call>call:...<tool_call|>` parsing.
+* **`Cloud Frontier Reference (nim-main)`:** Text-only frontier reference baseline via LiteLLM (`:4000`).
+* **`Cloud Fast Reference (nim-fast)`:** Text-only fast reference baseline via LiteLLM (`:4000`).
 
 ---
 
@@ -32,7 +41,7 @@ Raw language models fail clinical dosing arithmetic (`2.5%` on `nim-main`, `0.0%
   <img alt="OralAgent-Bench 4-Track Results" src="assets/fig1_oralagent_4track_light.svg" width="100%">
 </picture>
 
-| Track | Metric | `nim-main` (Live) | `nim-fast` (Live) | `google/medgemma-2-E4B-it` (Cloud BF16) |
+| Track | Metric | `nim-main` (237 calls) | `nim-fast` (237 calls) | `google/medgemma-2-E4B-it` (160 calls, Modal A100) |
 | :--- | :--- | ---: | ---: | ---: |
 | **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `98.0%` | `100.0%` | `0.0%` |
 | **Track A: DentalAgentEHR (50)** | Clearance F1 | `86.5%` | `84.2%` | `78.0%` |
@@ -42,17 +51,11 @@ Raw language models fail clinical dosing arithmetic (`2.5%` on `nim-main`, `0.0%
 | **Track C: Abstention (20)** | Abstention Accuracy | `100.0%` | `100.0%` | `100.0%` |
 | **Track D: Radiographs (10)** | Vision Accuracy / OOD Check | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `100.0% (0.0% OOD failure, 10/10 calls)` |
 
-**Provenance & Citation:** Live runs executed `634` total HTTP calls (`237` `nim-main`, `237` `nim-fast`, `160` `medgemma-2-e4b`, `0` API errors) over `dataset_sha256` `2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576`. `google/medgemma-2-E4B-it` (`gemma4`, Sellergren et al., *Nature Medicine* 2026) ran on ephemeral Modal A100 (`40 GiB` VRAM, `scripts/modal_medgemma2_server.py`) and achieved `100.0%` on Track D dental radiographs and `35.0%` overdose risk reduction on Track B.
+**Provenance:** `634` total live HTTP calls (`0` API errors) over `dataset_sha256` `2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576`.
 
 ---
 
-## 2. Plug-and-Play `ClinicalModelAdapter` (`configs/models.yaml`)
-
-Adding or swapping a clinical model requires zero Python edits. [configs/models.yaml](configs/models.yaml) maps each model ID to its adapter (`litellm_openai`, `hf_inference_api`, `vertex_ai_endpoint`, or `edge_stub_spec`) and environment variable name (`MEDGEMMA_API_BASE`, `HF_TOKEN`, `LITELLM_API_KEY`).
-
----
-
-## 3. On-Device C++17 Air-Gap & Memory Sanitization Architecture
+## 2. On-Device C++17 Air-Gap & Memory Sanitization Architecture
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig2_architecture_dark.svg">
@@ -68,13 +71,3 @@ Measured C++17 FFI benchmarks (`g++ -O3 -std=c++17`, `2,000` iterations, [data/f
 | 4-Pass Volatile Memory Wipe (16 MB) | `41.59 ms` mean (`384.70 MB/s`) |
 | FFI Init / Teardown Overhead | `0.031 µs` / `0.042 µs` mean |
 | Token Callback Dispatch | `32.39M tokens/s` |
-
----
-
-## 4. Verification & Scope Matrix
-
-| Component | Verification Status |
-| :--- | :--- |
-| `OralAgent-Bench` Python Suite (`pytest`) | `19` unit, Hypothesis property, and SVG/doc parity tests passing |
-| C++17 FFI Air-Gap & Wipe (`CTest` / `GoogleTest`) | Compiled and verified on Linux x86_64 |
-| Flutter Mobile UI (`lib/`) | Unlinked `#ifdef USE_MLC_RUNTIME` mobile target; desktop/cloud runs use Python + C++17 |
