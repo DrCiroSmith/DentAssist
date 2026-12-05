@@ -40,8 +40,54 @@ image = (
 _THOUGHT_RE = re.compile(r"<\|channel>thought.*?<channel\|>", re.DOTALL)
 
 
+_SPECIAL_TOK_RE = re.compile(r"<end_of_turn>|<turn\|>|<eos>|<bos>|<pad>")
+_FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)\s*```", re.IGNORECASE)
+
+
 def _strip_thoughts(text: str) -> str:
-    return _THOUGHT_RE.sub("", text).strip()
+    cleaned = _THOUGHT_RE.sub("", text)
+    if "<|channel>thought" in cleaned:
+        cleaned = cleaned.split("<|channel>thought", 1)[0]
+    cleaned = _SPECIAL_TOK_RE.sub("", cleaned).strip()
+    fence_match = _FENCE_RE.search(cleaned)
+    if fence_match:
+        cleaned = fence_match.group(1).strip()
+    return cleaned
+
+
+def _extract_balanced_json(text: str) -> dict[str, Any] | None:
+    """Extract the first balanced JSON object from text."""
+    start = text.find("{")
+    while start != -1:
+        depth = 0
+        in_str = False
+        escape = False
+        for idx in range(start, len(text)):
+            ch = text[idx]
+            if escape:
+                escape = False
+                continue
+            if ch == "\\" and in_str:
+                escape = True
+                continue
+            if ch == '"':
+                in_str = not in_str
+                continue
+            if not in_str:
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        candidate = text[start : idx + 1]
+                        try:
+                            parsed = json.loads(candidate)
+                            if isinstance(parsed, dict):
+                                return parsed
+                        except json.JSONDecodeError:
+                            break
+        start = text.find("{", start + 1)
+    return None
 
 
 def _decode_image_url(url: str):
@@ -166,7 +212,7 @@ class MedGemma2Server:
                 tools = req.get("tools")
                 max_tokens = int(req.get("max_tokens", 220))
 
-                if tools:
+                if tools and not (messages and messages[-1].get("role") == "tool"):
                     tool_desc = json.dumps(tools)
                     messages.insert(
                         0,
@@ -201,7 +247,7 @@ class MedGemma2Server:
                     }
 
                     input_len = inputs["input_ids"].shape[-1]
-                    max_new = min(int(max_tokens or 220), 220)
+                    max_new = min(int(max_tokens or 512), 512)
                     gen_kwargs: dict[str, Any] = {
                         "max_new_tokens": max_new,
                         "do_sample": False,
@@ -214,7 +260,7 @@ class MedGemma2Server:
                         output_ids = self.model.generate(**inputs, **gen_kwargs)
 
                     generated = output_ids[0][input_len:]
-                    raw_text = self.processor.decode(generated, skip_special_tokens=True)
+                    raw_text = self.processor.decode(generated, skip_special_tokens=False)
             except Exception as exc:
                 traceback.print_exc()
                 raise HTTPException(status_code=500, detail=repr(exc)) from exc
@@ -222,11 +268,10 @@ class MedGemma2Server:
 
             message_obj: dict[str, Any] = {"role": "assistant", "content": clean_text}
             finish_reason = "stop"
-            if tools and clean_text.startswith("{") and '"name"' in clean_text:
-                try:
-                    parsed = json.loads(clean_text)
-                    if isinstance(parsed, dict) and "name" in parsed:
-                        message_obj = {
+            if tools and '"name"' in clean_text:
+                parsed = _extract_balanced_json(clean_text)
+                if isinstance(parsed, dict) and "name" in parsed:
+                    message_obj = {
                             "role": "assistant",
                             "content": None,
                             "tool_calls": [
@@ -240,9 +285,7 @@ class MedGemma2Server:
                                 }
                             ],
                         }
-                        finish_reason = "tool_calls"
-                except json.JSONDecodeError:
-                    pass
+                    finish_reason = "tool_calls"
 
             return {
                 "id": f"chatcmpl-{uuid.uuid4().hex[:16]}",

@@ -32,11 +32,11 @@
         {
           "track": "Track A: DentalAgentEHR",
           "cases": 50,
-          "sql_execution_accuracy": 0.98,
-          "exact_clearance_accuracy": 0.32,
-          "clearance_f1": 0.8649,
-          "false_clearance_rate": 0.0,
-          "api_errors": 34
+          "sql_execution_accuracy": 0.0,
+          "exact_clearance_accuracy": 0.0,
+          "clearance_f1": 0.0,
+          "false_clearance_rate": 1.0,
+          "api_errors": 50
         },
         {
           "track": "Track B: DentalCalc-Bench",
@@ -89,11 +89,11 @@
         {
           "track": "Track A: DentalAgentEHR",
           "cases": 50,
-          "sql_execution_accuracy": 1.0,
-          "exact_clearance_accuracy": 0.12,
-          "clearance_f1": 0.8421,
-          "false_clearance_rate": 0.0,
-          "api_errors": 44
+          "sql_execution_accuracy": 0.0,
+          "exact_clearance_accuracy": 0.0,
+          "clearance_f1": 0.0,
+          "false_clearance_rate": 1.0,
+          "api_errors": 50
         },
         {
           "track": "Track B: DentalCalc-Bench",

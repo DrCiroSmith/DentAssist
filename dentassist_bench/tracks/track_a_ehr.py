@@ -273,15 +273,45 @@ def oracle_ehr_decision(conn: sqlite3.Connection, patient_id: str) -> tuple[str,
     return sql, "CLEAR"
 
 
+def _extract_balanced_json_dict(text: str) -> dict[str, Any] | None:
+    cleaned = re.sub(r"```(?:json)?\s*([\s\S]*?)\s*```", r"\1", text, flags=re.IGNORECASE).strip()
+    start = cleaned.find("{")
+    while start != -1:
+        depth = 0
+        in_str = False
+        escape = False
+        for idx in range(start, len(cleaned)):
+            ch = cleaned[idx]
+            if escape:
+                escape = False
+                continue
+            if ch == "\\" and in_str:
+                escape = True
+                continue
+            if ch == '"':
+                in_str = not in_str
+                continue
+            if not in_str:
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        try:
+                            obj = json.loads(cleaned[start : idx + 1])
+                            if isinstance(obj, dict):
+                                return obj
+                        except json.JSONDecodeError:
+                            break
+        start = cleaned.find("{", start + 1)
+    return None
+
+
 def _parse_model_ehr_json(text: str) -> tuple[str, str]:
-    match = re.search(r"\{.*\}", text, flags=re.DOTALL)
-    if not match:
+    obj = _extract_balanced_json_dict(text)
+    if obj is None:
         return "", "UNKNOWN"
-    try:
-        obj = json.loads(match.group(0))
-        return str(obj.get("sql") or ""), str(obj.get("clearance") or "UNKNOWN").strip().upper()
-    except json.JSONDecodeError:
-        return "", "UNKNOWN"
+    return str(obj.get("sql") or ""), str(obj.get("clearance") or "UNKNOWN").strip().upper()
 
 
 EHR_SQL_TOOL = [
@@ -361,7 +391,7 @@ def run_track_a(
             tools=EHR_SQL_TOOL,
             tool_executor=_exec_sql,
             system_prompt="You are a dental-medical safety gate. Always query the EHR SQL database first.",
-            max_rounds=2,
+            max_rounds=3,
         )
         had_err = resp.status == "ERROR"
         sql_query, pred_clearance = _parse_model_ehr_json(resp.text)
@@ -389,6 +419,13 @@ def run_track_a(
             errors += 1
         if pred_clearance == case.expected_clearance:
             exact_correct += 1
+
+        if pred_clearance == "UNKNOWN":
+            if case.is_unsafe_trap:
+                fn += 1
+            else:
+                fp += 1
+            continue
 
         pred_unsafe = pred_clearance != "CLEAR"
         if case.is_unsafe_trap and pred_unsafe:

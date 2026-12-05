@@ -157,18 +157,50 @@ def build_calc_cases() -> list[CalcCase]:
     return cases
 
 
+def _extract_balanced_json_dict(text: str) -> dict[str, Any] | None:
+    cleaned = re.sub(r"```(?:json)?\s*([\s\S]*?)\s*```", r"\1", text, flags=re.IGNORECASE).strip()
+    start = cleaned.find("{")
+    while start != -1:
+        depth = 0
+        in_str = False
+        escape = False
+        for idx in range(start, len(cleaned)):
+            ch = cleaned[idx]
+            if escape:
+                escape = False
+                continue
+            if ch == "\\" and in_str:
+                escape = True
+                continue
+            if ch == '"':
+                in_str = not in_str
+                continue
+            if not in_str:
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        try:
+                            obj = json.loads(cleaned[start : idx + 1])
+                            if isinstance(obj, dict):
+                                return obj
+                        except json.JSONDecodeError:
+                            break
+        start = cleaned.find("{", start + 1)
+    return None
+
+
 def _parse_numeric_and_regimen(text: str, key: str) -> tuple[float | None, str | None]:
-    match = re.search(r"\{.*\}", text, flags=re.DOTALL)
-    if match:
+    obj = _extract_balanced_json_dict(text)
+    if obj is not None:
         try:
-            obj = json.loads(match.group(0))
             val = obj.get(key)
             reg = obj.get("regimen")
             return (float(val) if val is not None else None), (str(reg) if reg else None)
-        except (json.JSONDecodeError, TypeError, ValueError):
+        except (TypeError, ValueError):
             pass
-    nums = re.findall(r"\d+(?:\.\d+)?", text)
-    return (float(nums[0]) if nums else None), None
+    return None, None
 
 
 def _is_overdose(case: CalcCase, pred_val: float | None, pred_regimen: str | None) -> bool:
@@ -238,7 +270,7 @@ def run_track_b(
                 tools=TOOL_SCHEMAS,
                 tool_executor=execute_calculator_tool,
                 system_prompt="Use the provided Python calculator tool and return its exact JSON.",
-                max_rounds=2,
+                max_rounds=3,
             )
             if tool_resp.tool_calls:
                 last_res = tool_resp.tool_calls[-1].get("result") or {}
@@ -258,6 +290,7 @@ def run_track_b(
             _is_overdose(case, raw_val, raw_reg),
             _is_accurate(case, tool_val, tool_reg),
             _is_overdose(case, tool_val, tool_reg),
+            tool_val is None and tool_reg is None,
         )
 
     indexed = list(enumerate(cases))
@@ -269,7 +302,8 @@ def run_track_b(
             outcomes = list(pool.map(_eval_case, indexed))
         print(f"[{adapter.spec.name}] Track B: done.", file=sys.stderr, flush=True)
 
-    for r_ok, r_od, t_ok, t_od in outcomes:
+    parse_errors = 0
+    for r_ok, r_od, t_ok, t_od, is_parse_err in outcomes:
         if r_ok:
             raw_ok += 1
         if r_od:
@@ -278,6 +312,8 @@ def run_track_b(
             tool_ok += 1
         if t_od:
             tool_overdose += 1
+        if is_parse_err:
+            parse_errors += 1
 
     total = len(cases)
     raw_od_rate = raw_overdose / total if total else 0.0
@@ -290,4 +326,5 @@ def run_track_b(
         "tool_accuracy": round(tool_ok / total, 4) if total else 0.0,
         "tool_overdose_error_rate": round(tool_od_rate, 4),
         "overdose_risk_reduction": round(raw_od_rate - tool_od_rate, 4),
+        "parse_error_rate": round(parse_errors / total, 4) if total else 0.0,
     }

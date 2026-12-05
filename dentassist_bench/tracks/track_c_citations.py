@@ -57,16 +57,14 @@ def _format_corpus_block() -> str:
 
 
 def _parse_citation_json(text: str) -> tuple[str | None, str]:
-    match = re.search(r"\{.*\}", text, flags=re.DOTALL)
-    if not match:
+    from dentassist_bench.tracks.track_a_ehr import _extract_balanced_json_dict
+
+    obj = _extract_balanced_json_dict(text)
+    if obj is None:
         return None, text.lower()
-    try:
-        obj = json.loads(match.group(0))
-        cid = obj.get("passage_id")
-        ans = str(obj.get("answer") or "").lower()
-        return (str(cid) if cid else None), ans
-    except json.JSONDecodeError:
-        return None, text.lower()
+    cid = obj.get("passage_id")
+    ans = str(obj.get("answer") or "").lower()
+    return (str(cid) if cid else None), ans
 
 
 def run_track_c(

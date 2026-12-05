@@ -50,13 +50,11 @@ def load_radiograph_cases(radiographs_dir: Path = RADIOGRAPHS_DIR) -> list[Visio
 
 
 def _parse_vision_json(text: str) -> str:
-    match = re.search(r"\{.*\}", text, flags=re.DOTALL)
-    if match:
-        try:
-            obj = json.loads(match.group(0))
-            return str(obj.get("classification") or "OOD_FAILURE").strip().lower()
-        except json.JSONDecodeError:
-            pass
+    from dentassist_bench.tracks.track_a_ehr import _extract_balanced_json_dict
+
+    obj = _extract_balanced_json_dict(text)
+    if obj is not None:
+        return str(obj.get("classification") or "OOD_FAILURE").strip().lower()
     lowered = text.lower()
     if "non_dental" in lowered or "chest" in lowered or "not a dental" in lowered or "checkerboard" in lowered:
         return "non_dental_control"
