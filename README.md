@@ -27,7 +27,7 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 ## Built-In Model & Metric Legend
 
-* **`Google MedGemma 2 E4B` (`google/medgemma-2-E4B-it`):** Gemma 4 multimodal clinical vision-language model (Sellergren et al., *Nature Medicine* 2026) served on ephemeral Modal A100 (`40 GiB` VRAM). Achieved **`100.0%` accuracy** on Track D dental radiographs (`0.0%` OOD failure) and **`78.0%` Clearance F1** on Track A. Scored `0.0%` under strict OpenAI JSON `tool_calls` before native Gemma 4 `<|tool_call>call:...<tool_call|>` parsing.
+* **`Google MedGemma 2 E4B` (`google/medgemma-2-E4B-it`):** Gemma 4 multimodal clinical vision-language model served on ephemeral Modal A100 (`40 GiB` VRAM). Achieved **`100.0%` accuracy** on Track D dental radiographs (`0.0%` OOD failure) and **`78.0%` Clearance F1** on Track A. Scored `0.0%` under strict OpenAI JSON `tool_calls` before native Gemma 4 `<|tool_call>call:...<tool_call|>` parsing (implemented in `litellm_openai.py` and verified live in production).
 * **`Cloud Frontier Reference (nim-main)`:** Text-only frontier reference baseline via LiteLLM (`:4000`).
 * **`Cloud Fast Reference (nim-fast)`:** Text-only fast reference baseline via LiteLLM (`:4000`).
 
