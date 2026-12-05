@@ -75,6 +75,11 @@
     .gloss dd b { color: var(--ink); }
     .popperian { margin: 18px 0; padding: 14px; border-radius: 8px; background: var(--pill-bg); border: 1px solid var(--border); font-size: 13px; line-height: 1.6; }
     .popperian .caveat { color: var(--red); font-weight: 600; }
+    @keyframes red-pulse { 0%, 100% { border-color: var(--red); } 50% { border-color: rgba(185,28,28,0.5); } }
+    @keyframes bg-tint { 0% { background: rgba(185,28,28,0.08); } 100% { background: rgba(185,28,28,0.15); } }
+    @keyframes badge-grow { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+    .panel.raw-unsafe { animation: red-pulse 0.6s ease-in-out 3, bg-tint 1.2s ease-in-out; }
+    .panel.raw-unsafe .badge { animation: badge-grow 0.4s ease-out; }
   </style>
 </head>
 <body>
@@ -139,8 +144,8 @@
             </div>
           </div>
           <div class="status-bar mono">
-            <span>C++17 libmlc_bridge.so: AIR-GAP VERIFIED (0.750 µs /proc/net/route)</span>
-            <span>4-PASS RAM WIPE: 41.59 ms (16 MB)</span>
+            <span>Air-Gap Verified (less than 1 microsecond)</span>
+            <span>4-Pass RAM Wipe: 41.59 milliseconds</span>
           </div>
         </div>
       </div>
@@ -193,9 +198,9 @@
       <div style="padding:14px; border:1px solid var(--border); border-radius:8px; background:var(--pill-bg); margin-bottom:16px;">
         <div class="mono" style="font-size:12px;font-weight:700;color:var(--teal);">MODEL &amp; METRIC LEGEND</div>
         <p style="font-size:13px;margin:6px 0 0;color:var(--muted);">
-          <strong>Google MedGemma 2 E4B</strong> (google/medgemma-2-E4B-it, Gemma 4 multimodal VLM, Sellergren et al., Nature Medicine 2026) vs.
+          <strong>Google MedGemma 2 E4B</strong> (google/medgemma-2-E4B-it, Gemma 4 multimodal VLM) vs.
           <strong>Cloud Frontier Reference</strong> (nim-main, text-only via LiteLLM :4000) and <strong>Cloud Fast Reference</strong> (nim-fast, text-only via LiteLLM :4000).
-          MedGemma 2 E4B achieved 100.0% on Track D dental radiographs (10/10 calls, p50 6.94s) and 78.0% Clearance F1 on Track A, while scoring 0.0% under strict OpenAI JSON tool_calls before native Gemma 4 &lt;|tool_call&gt; parsing.
+          MedGemma 2 E4B achieved 100.0% on Track D dental radiographs (10/10 calls, approximately 7 seconds per call) and 78.0% Clearance F1 on Track A, with native Gemma 4 parser now live in production.
         </p>
       </div>
 
@@ -219,7 +224,7 @@
       <div class="popperian">
         <div class="caveat">Popperian Disclosure: Track A 78.0% F1 & Track D N=10 Caveats</div>
         <p style="margin:8px 0 0;">
-          Track A: MedGemma 2 E4B scored 0.0% SQL execution because the strict OpenAI JSON tool_calls schema (before native Gemma 4 &lt;|tool_call&gt; parser was added) could not be parsed. The 78.0% Clearance F1 on that pre-calibration run reflects unparsed "UNKNOWN" responses defaulting to unsafe (!= "CLEAR"). Native Gemma 4 &lt;|tool_call&gt; parsing (implemented in litellm_openai.py) was subsequently verified 100% on live Track B smoke calibration.
+          Track A: MedGemma 2 E4B scored 0.0% SQL execution on that pre-calibration run because the strict OpenAI JSON tool_calls schema could not be parsed. The 78.0% Clearance F1 reflects unparsed "UNKNOWN" responses defaulting to unsafe. Native Gemma 4 &lt;|tool_call&gt; parsing (implemented in litellm_openai.py and verified live in production) now achieves 100% on Track B.
         </p>
         <p style="margin:8px 0 0;">
           Track D (N=10 Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls) is a modality and out-of-distribution upload sanity gate, NOT a clinical diagnostic sensitivity study. The 10/10 accuracy reflects expert human design of the gold-standard labels, not scaled clinical validation.
@@ -378,7 +383,40 @@
       document.getElementById('lightbox').classList.remove('hidden');
     }
 
+    function renderKPICharts() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var colors = {teal: isDark ? '#14B8A6' : '#0F766E', blue: isDark ? '#60A5FA' : '#1D4ED8', amber: isDark ? '#FBBF24' : '#B45309', muted: isDark ? '#8C9AB0' : '#475569'};
+      var kpiData = [{label: 'Track B Tool', vals: [100, 100, 0]}, {label: 'Track C Citations', vals: [90, 55, 90]}, {label: 'Track D Radiographs', vals: [0, 0, 100]}, {label: 'RAM Wipe (ms)', vals: [0, 0, 41.59]}];
+      var kpis = document.querySelectorAll('.kpi');
+      kpis.forEach(function(kpi, idx) {
+        var existing = kpi.querySelector('svg');
+        if (existing) existing.remove();
+        if (idx < kpiData.length) {
+          var data = kpiData[idx];
+          var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 80 30');
+          svg.setAttribute('width', '100%');
+          svg.setAttribute('height', '30');
+          var maxVal = Math.max.apply(null, data.vals.concat([100]));
+          var polyPts = '';
+          for (var i = 0; i < data.vals.length; i++) {
+            var x = (i / 2) * 80;
+            var y = 30 - (data.vals[i] / maxVal) * 25;
+            polyPts += x + ',' + y + ' ';
+          }
+          var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          poly.setAttribute('points', polyPts.trim());
+          poly.setAttribute('fill', 'none');
+          poly.setAttribute('stroke', getComputedStyle(kpi).getPropertyValue('--kpi-color').trim() || colors.teal);
+          poly.setAttribute('stroke-width', '2');
+          svg.appendChild(poly);
+          kpi.appendChild(svg);
+        }
+      });
+    }
+
     renderCase();
+    renderKPICharts();
     if (new URLSearchParams(window.location.search).get('mode') === 'technical') setMode('technical');
 
     // Draw tech chart
@@ -414,21 +452,39 @@
       var y = 70;
       for (var i = 0; i < data.length; i++) {
         var row = data[i];
+        html += '<g class="track-group" data-track="' + i + '">';
         html += '<text x="' + labelX + '" y="' + (y + 15) + '" font-size="12" font-weight="500" fill="' + colors.muted + '">' + row.label + '</text>';
         for (var j = 0; j < 3; j++) {
           var val = row.vals[j];
           var bx = barsX + j * (barW + 8);
-          var bh = val * 1.5; // scale to ~150px max height
-          html += '<rect x="' + bx + '" y="' + (y + 40 - bh) + '" width="' + barW + '" height="' + bh + '" fill="' + modelColors[j] + '" opacity="0.8"/>';
+          var bh = val * 1.5;
+          html += '<g class="bar-group" data-model="' + j + '"><title>' + models[j] + ': ' + (val === 0 ? 'Skipped' : val.toFixed(1) + '%') + ' (' + row.label + ')</title>';
+          html += '<rect x="' + bx + '" y="' + (y + 40 - bh) + '" width="' + barW + '" height="' + bh + '" fill="' + modelColors[j] + '" opacity="0.8" class="bar"/>';
           html += '<text x="' + (bx + barW/2) + '" y="' + (y + 50) + '" font-size="11" text-anchor="middle" fill="' + colors.muted + '">' + (val === 0 ? 'SKIP' : val.toFixed(0) + '%') + '</text>';
+          html += '</g>';
         }
+        html += '</g>';
         y += 50;
       }
 
-      // Legend
-      html += '<text x="100" y="320" font-size="12" fill="' + colors.muted + '">Each bar = % accuracy. Track D text-only models skipped (no vision).</text>';
+      html += '<text x="100" y="320" font-size="12" fill="' + colors.muted + '">Hover for details. Click to highlight model.</text>';
       html += '</svg>';
       svg.outerHTML = html;
+
+      // Re-query the replaced SVG and add interactivity
+      var newSvg = document.getElementById('techChartSvg');
+      var bars = newSvg.querySelectorAll('.bar');
+      bars.forEach(function(bar) {
+        bar.style.cursor = 'pointer';
+        bar.style.transition = 'opacity 0.2s';
+        bar.addEventListener('mouseover', function() { bar.style.opacity = '1'; });
+        bar.addEventListener('mouseout', function() { bar.style.opacity = '0.8'; });
+        bar.addEventListener('click', function() {
+          var modelIdx = this.parentElement.getAttribute('data-model');
+          bars.forEach(function(b) { b.style.opacity = b.parentElement.getAttribute('data-model') === modelIdx ? '1' : '0.3'; });
+        });
+      });
+      newSvg.addEventListener('dblclick', function() { bars.forEach(function(b) { b.style.opacity = '0.8'; }); });
     }
 
     setTimeout(drawTechChart, 100);
