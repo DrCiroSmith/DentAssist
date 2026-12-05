@@ -1,0 +1,556 @@
+"""Generate and AST-validate Kaggle 2x T4 and Colab 1x T4 NF4 tunnel notebooks."""
+
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+import shutil
+
+
+def _md_cell(source: str) -> dict:
+    return {
+        "cell_type": "markdown",
+        "metadata": {},
+        "source": [line + "\n" for line in source.splitlines()],
+    }
+
+
+def _code_cell(source: str) -> dict:
+    ast.parse(source)
+    return {
+        "cell_type": "code",
+        "execution_count": None,
+        "metadata": {},
+        "outputs": [],
+        "source": [line + "\n" for line in source.splitlines()],
+    }
+
+
+def _notebook(cells: list[dict]) -> dict:
+    return {
+        "cells": cells,
+        "metadata": {
+            "kernelspec": {
+                "display_name": "Python 3",
+                "language": "python",
+                "name": "python3",
+            },
+            "language_info": {
+                "name": "python",
+                "version": "3.12.0",
+            },
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
+
+
+SERVER_CELL = '''import base64
+import io
+import json
+import re
+import threading
+import time
+import uuid
+from typing import Any
+
+import torch
+from fastapi import FastAPI, HTTPException
+from PIL import Image
+
+_THOUGHT_RE = re.compile(r"<\\|channel>thought.*?<channel\\|>", re.DOTALL)
+_SPECIAL_TOK_RE = re.compile(r"<end_of_turn>|<turn\\|>|<eos>|<bos>|<pad>")
+_FENCE_RE = re.compile(r"```(?:json)?\\s*([\\s\\S]*?)\\s*```", re.IGNORECASE)
+_GPU_LOCK = threading.Lock()
+
+
+def _strip_thoughts(text: str) -> str:
+    cleaned = _THOUGHT_RE.sub("", text)
+    if "<|channel>thought" in cleaned:
+        cleaned = cleaned.split("<|channel>thought", 1)[0]
+    cleaned = _SPECIAL_TOK_RE.sub("", cleaned).strip()
+    fence_match = _FENCE_RE.search(cleaned)
+    if fence_match:
+        cleaned = fence_match.group(1).strip()
+    return cleaned
+
+
+def _extract_balanced_json(text: str) -> dict[str, Any] | None:
+    start = text.find("{")
+    while start != -1:
+        depth = 0
+        in_str = False
+        escape = False
+        for idx in range(start, len(text)):
+            ch = text[idx]
+            if escape:
+                escape = False
+                continue
+            if ch == "\\\\" and in_str:
+                escape = True
+                continue
+            if ch == '"':
+                in_str = not in_str
+                continue
+            if not in_str:
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        try:
+                            parsed = json.loads(text[start : idx + 1])
+                            if isinstance(parsed, dict):
+                                return parsed
+                        except json.JSONDecodeError:
+                            break
+        start = text.find("{", start + 1)
+    return None
+
+
+def _decode_image_url(url: str) -> Image.Image:
+    import httpx
+
+    if url.startswith("data:image/"):
+        _, b64_data = url.split(",", 1)
+        raw = base64.b64decode(b64_data)
+        img = Image.open(io.BytesIO(raw)).convert("RGB")
+    else:
+        resp = httpx.get(url, follow_redirects=True, timeout=30.0)
+        resp.raise_for_status()
+        img = Image.open(io.BytesIO(resp.content)).convert("RGB")
+    img.thumbnail((1024, 1024))
+    return img
+
+
+def _convert_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    converted = []
+    for msg in messages:
+        role = msg.get("role", "user")
+        if role == "tool":
+            role = "user"
+        content = msg.get("content")
+        if isinstance(content, str):
+            parts = [{"type": "text", "text": content}]
+        elif isinstance(content, list):
+            images = []
+            texts = []
+            for item in content:
+                if item.get("type") == "image_url":
+                    url = item.get("image_url", {}).get("url", "")
+                    if url:
+                        images.append({"type": "image", "image": _decode_image_url(url)})
+                elif item.get("type") == "text":
+                    texts.append({"type": "text", "text": item.get("text", "")})
+            parts = images + texts
+        else:
+            parts = [{"type": "text", "text": ""}]
+        converted.append({"role": role, "content": parts})
+    return converted
+
+
+api = FastAPI(title="DentAssist & OralCell Unified OpenAI Server")
+
+
+@api.get("/v1/models")
+def list_models() -> dict[str, Any]:
+    return {
+        "object": "list",
+        "data": [
+            {
+                "id": ACTIVE_MODEL,
+                "object": "model",
+                "owned_by": "google",
+                "quantization": QUANTIZATION_MODE,
+            }
+        ],
+    }
+
+
+@api.post("/v1/chat/completions")
+def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    try:
+        raw_messages = req.get("messages", [])
+        last_is_tool = bool(raw_messages and raw_messages[-1].get("role") == "tool")
+        messages = _convert_openai_messages(raw_messages)
+        tools = req.get("tools")
+        max_tokens = min(int(req.get("max_tokens", 512) or 512), 512)
+
+        if tools and not last_is_tool:
+            tool_desc = json.dumps(tools)
+            messages.insert(
+                0,
+                {
+                    "role": "system",
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": (
+                                "You have access to these tools. If a tool is needed, respond ONLY "
+                                f"with JSON {{\\"name\\": \\"<tool>\\", \\"arguments\\": {{...}}}}: {tool_desc}"
+                            ),
+                        }
+                    ],
+                },
+            )
+
+        with _GPU_LOCK:
+            raw_inputs = processor.apply_chat_template(
+                messages,
+                add_generation_prompt=True,
+                tokenize=True,
+                return_dict=True,
+                return_tensors="pt",
+                enable_thinking=False,
+            )
+            inputs = {
+                k: v.to(model.device, dtype=torch.bfloat16)
+                if torch.is_floating_point(v)
+                else v.to(model.device)
+                for k, v in raw_inputs.items()
+            }
+            input_len = inputs["input_ids"].shape[-1]
+            gen_kwargs: dict[str, Any] = {
+                "max_new_tokens": max_tokens,
+                "do_sample": False,
+                "use_cache": True,
+            }
+            if stop_token_ids:
+                gen_kwargs["eos_token_id"] = stop_token_ids
+            with torch.inference_mode():
+                output_ids = model.generate(**inputs, **gen_kwargs)
+            generated = output_ids[0][input_len:]
+            raw_text = processor.decode(generated, skip_special_tokens=False)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=repr(exc)) from exc
+
+    clean_text = _strip_thoughts(raw_text)
+    message_obj: dict[str, Any] = {"role": "assistant", "content": clean_text}
+    finish_reason = "stop"
+    if tools and '"name"' in clean_text:
+        parsed = _extract_balanced_json(clean_text)
+        if isinstance(parsed, dict) and "name" in parsed:
+            message_obj = {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": f"call_{uuid.uuid4().hex[:12]}",
+                        "type": "function",
+                        "function": {
+                            "name": parsed["name"],
+                            "arguments": json.dumps(parsed.get("arguments", {})),
+                        },
+                    }
+                ],
+            }
+            finish_reason = "tool_calls"
+
+    dt = time.perf_counter() - t0
+    print(f"POST /v1/chat/completions {dt:.2f}s", flush=True)
+    return {
+        "id": f"chatcmpl-{uuid.uuid4().hex[:16]}",
+        "object": "chat.completion",
+        "created": int(time.time()),
+        "model": ACTIVE_MODEL,
+        "choices": [{"index": 0, "message": message_obj, "finish_reason": finish_reason}],
+        "usage": {"prompt_tokens": int(input_len), "completion_tokens": int(len(generated))},
+    }
+
+
+@api.post("/v1/completions")
+def completions(req: dict[str, Any]) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    try:
+        raw_prompt = req.get("prompt", "")
+        prompts = raw_prompt if isinstance(raw_prompt, list) else [str(raw_prompt)]
+        max_tokens = int(req.get("max_tokens", 1024) or 1024)
+        temperature = float(req.get("temperature", 0.0) or 0.0)
+        top_p = float(req.get("top_p", 1.0) or 1.0)
+        stop = req.get("stop")
+
+        choices = []
+        total_prompt_tokens = 0
+        total_completion_tokens = 0
+
+        with _GPU_LOCK:
+            for idx, p_text in enumerate(prompts):
+                inputs = tokenizer(p_text, return_tensors="pt").to(model.device)
+                p_len = int(inputs["input_ids"].shape[1])
+                total_prompt_tokens += p_len
+                do_sample = temperature > 0.0
+                gen_kwargs: dict[str, Any] = {
+                    "max_new_tokens": max_tokens,
+                    "do_sample": do_sample,
+                    "pad_token_id": tokenizer.eos_token_id,
+                }
+                if do_sample:
+                    gen_kwargs["temperature"] = temperature
+                    gen_kwargs["top_p"] = top_p
+                with torch.inference_mode():
+                    out_ids = model.generate(**inputs, **gen_kwargs)
+                new_ids = out_ids[0, p_len:]
+                total_completion_tokens += int(new_ids.shape[0])
+                text = tokenizer.decode(new_ids, skip_special_tokens=False)
+                if stop:
+                    for s_seq in stop:
+                        if s_seq and s_seq in text:
+                            text = text.split(s_seq, 1)[0]
+                choices.append(
+                    {
+                        "text": text,
+                        "index": idx,
+                        "logprobs": None,
+                        "finish_reason": "stop",
+                    }
+                )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=repr(exc)) from exc
+
+    dt = time.perf_counter() - t0
+    print(f"POST /v1/completions {dt:.2f}s", flush=True)
+    return {
+        "id": f"cmpl-{uuid.uuid4().hex[:12]}",
+        "object": "text_completion",
+        "created": int(time.time()),
+        "model": ACTIVE_MODEL,
+        "choices": choices,
+        "usage": {
+            "prompt_tokens": total_prompt_tokens,
+            "completion_tokens": total_completion_tokens,
+            "total_tokens": total_prompt_tokens + total_completion_tokens,
+        },
+    }
+'''
+
+TUNNEL_CELL = '''import re
+import subprocess
+import threading
+import time
+
+import httpx
+import uvicorn
+
+def _run_uvicorn() -> None:
+    uvicorn.run(api, host="127.0.0.1", port=8000, log_level="warning")
+
+server_thread = threading.Thread(target=_run_uvicorn, daemon=True)
+server_thread.start()
+
+for _ in range(30):
+    try:
+        r0 = httpx.get("http://127.0.0.1:8000/v1/models", timeout=5.0)
+        if r0.status_code == 200:
+            print("Local /v1/models OK:", r0.json())
+            break
+    except Exception:
+        time.sleep(1.0)
+
+r1 = httpx.post(
+    "http://127.0.0.1:8000/v1/completions",
+    json={"model": ACTIVE_MODEL, "prompt": "Test", "max_tokens": 1, "temperature": 0.0},
+    timeout=60.0,
+)
+print("Local 1-token self-test:", r1.status_code, r1.json().get("usage"))
+
+proc = subprocess.Popen(
+    ["/tmp/cloudflared", "tunnel", "--url", "http://127.0.0.1:8000"],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT,
+    text=True,
+)
+
+url_found = None
+for line in proc.stdout:
+    m = re.search(r"https://[a-zA-Z0-9-]+\\.trycloudflare\\.com", line)
+    if m and not url_found:
+        url_found = m.group(0)
+        print("=" * 64)
+        print(f"READY_API_BASE={url_found}/v1")
+        print("=" * 64, flush=True)
+'''
+
+
+def build_kaggle_notebook() -> dict:
+    c1 = _md_cell(
+        """# Free Kaggle 2x T4 (32 GB VRAM) OpenAI-Compatible Cloud Server
+
+1. In Kaggle right sidebar: **Settings -> Accelerator -> GPU T4 x2** (`32 GB` total VRAM) and **Internet -> On**.
+2. In **Add-ons -> Secrets**: add `HF_TOKEN` (your read-only Hugging Face token; if omitted, Cell 2 prompts safely with `getpass`).
+3. Set `ACTIVE_MODEL = "google/medgemma-2-E4B-it"` (for `DentAssist`) or `"google/cellgemma-e4b"` (for `OralCell-Perturb-Bench`) and click **Run All** -> copy the printed `https://....trycloudflare.com/v1` URL."""
+    )
+    c2 = _code_cell(
+        '''import os
+import subprocess
+import sys
+import urllib.request
+
+ACTIVE_MODEL = "google/medgemma-2-E4B-it"
+QUANTIZATION_MODE = "bfloat16_2xt4"
+
+pkgs = ["accelerate", "fastapi", "uvicorn", "pillow", "safetensors", "httpx", "transformers>=5.15.0"]
+try:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *pkgs])
+except subprocess.CalledProcessError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "git+https://github.com/huggingface/transformers.git", *pkgs[:-1]])
+
+cf_path = "/tmp/cloudflared"
+if not os.path.exists(cf_path):
+    urllib.request.urlretrieve(
+        "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64",
+        cf_path,
+    )
+    os.chmod(cf_path, 0o755)
+print("Dependencies and cloudflared ready.")'''
+    )
+    c3 = _code_cell(
+        '''import getpass
+import os
+import torch
+from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor, AutoTokenizer
+
+hf_token = None
+try:
+    from kaggle_secrets import UserSecretsClient
+    hf_token = UserSecretsClient().get_secret("HF_TOKEN")
+except Exception:
+    pass
+
+if not hf_token:
+    hf_token = os.environ.get("HF_TOKEN") or getpass.getpass("HF_TOKEN (optional for ungated models): ")
+
+attn_impl = "eager" if "medgemma" in ACTIVE_MODEL.lower() else "sdpa"
+tokenizer = AutoTokenizer.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
+try:
+    processor = AutoProcessor.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
+except Exception:
+    processor = tokenizer
+
+model_cls = AutoModelForImageTextToText if "medgemma" in ACTIVE_MODEL.lower() else AutoModelForCausalLM
+model = model_cls.from_pretrained(
+    ACTIVE_MODEL,
+    token=hf_token or None,
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+    max_memory={0: "14GiB", 1: "14GiB"},
+    attn_implementation=attn_impl,
+)
+model.eval()
+stop_token_ids = [
+    tid for tid in [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<end_of_turn>")]
+    if isinstance(tid, int) and tid >= 0
+]
+print(f"Loaded {ACTIVE_MODEL} across 2x T4 in bfloat16 (attn={attn_impl}).")'''
+    )
+    c4 = _code_cell(SERVER_CELL)
+    c5 = _code_cell(TUNNEL_CELL)
+    return _notebook([c1, c2, c3, c4, c5])
+
+
+def build_colab_notebook() -> dict:
+    c1 = _md_cell(
+        """# Free Google Colab 1x T4 (16 GB VRAM, NF4 4-bit) Fallback Cloud Server
+
+1. In Colab: **Runtime -> Change runtime type -> T4 GPU**.
+2. In **Secrets** (key icon): add `HF_TOKEN` (if omitted, Cell 2 prompts safely with `getpass`).
+3. Set `ACTIVE_MODEL = "google/medgemma-2-E4B-it"` (for `DentAssist`) or `"google/cellgemma-e4b"` (for `OralCell-Perturb-Bench`) and click **Run All**."""
+    )
+    c2 = _code_cell(
+        '''import os
+import subprocess
+import sys
+import urllib.request
+
+ACTIVE_MODEL = "google/medgemma-2-E4B-it"
+QUANTIZATION_MODE = "nf4_4bit"
+
+pkgs = ["accelerate", "bitsandbytes>=0.45.0", "fastapi", "uvicorn", "pillow", "safetensors", "httpx", "transformers>=5.15.0"]
+try:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *pkgs])
+except subprocess.CalledProcessError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "git+https://github.com/huggingface/transformers.git", *pkgs[:-1]])
+
+cf_path = "/tmp/cloudflared"
+if not os.path.exists(cf_path):
+    urllib.request.urlretrieve(
+        "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64",
+        cf_path,
+    )
+    os.chmod(cf_path, 0o755)
+print("Dependencies and cloudflared ready.")'''
+    )
+    c3 = _code_cell(
+        '''import getpass
+import os
+import torch
+from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor, AutoTokenizer, BitsAndBytesConfig
+
+hf_token = None
+try:
+    from google.colab import userdata
+    hf_token = userdata.get("HF_TOKEN")
+except Exception:
+    pass
+
+if not hf_token:
+    hf_token = os.environ.get("HF_TOKEN") or getpass.getpass("HF_TOKEN (optional for ungated models): ")
+
+bnb_config = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_quant_type="nf4",
+    bnb_4bit_compute_dtype=torch.bfloat16,
+)
+attn_impl = "eager" if "medgemma" in ACTIVE_MODEL.lower() else "sdpa"
+tokenizer = AutoTokenizer.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
+try:
+    processor = AutoProcessor.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
+except Exception:
+    processor = tokenizer
+
+model_cls = AutoModelForImageTextToText if "medgemma" in ACTIVE_MODEL.lower() else AutoModelForCausalLM
+model = model_cls.from_pretrained(
+    ACTIVE_MODEL,
+    token=hf_token or None,
+    quantization_config=bnb_config,
+    device_map="auto",
+    attn_implementation=attn_impl,
+)
+model.eval()
+stop_token_ids = [
+    tid for tid in [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<end_of_turn>")]
+    if isinstance(tid, int) and tid >= 0
+]
+print(f"Loaded {ACTIVE_MODEL} on 1x T4 in NF4 4-bit (attn={attn_impl}).")'''
+    )
+    c4 = _code_cell(SERVER_CELL)
+    c5 = _code_cell(TUNNEL_CELL)
+    return _notebook([c1, c2, c3, c4, c5])
+
+
+def main() -> int:
+    out_dir = Path("notebooks")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    win_dir = Path("/mnt/c/dev/free_gpu_notebooks")
+    win_dir.mkdir(parents=True, exist_ok=True)
+
+    specs = [
+        ("kaggle_free_2xt4_cloud_server.ipynb", build_kaggle_notebook()),
+        ("colab_free_t4_nf4_fallback.ipynb", build_colab_notebook()),
+    ]
+    for name, nb in specs:
+        p = out_dir / name
+        p.write_text(json.dumps(nb, indent=2) + "\n", encoding="utf-8")
+        # Re-read and AST-validate every code cell
+        loaded = json.loads(p.read_text(encoding="utf-8"))
+        for cell in loaded["cells"]:
+            if cell["cell_type"] == "code":
+                ast.parse("".join(cell["source"]))
+        shutil.copy2(p, win_dir / name)
+        print(f"Validated and copied {p} -> {win_dir / name}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

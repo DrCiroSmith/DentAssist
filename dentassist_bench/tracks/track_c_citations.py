@@ -121,7 +121,7 @@ def run_track_c(
         outcomes = [_eval_case(c) for c in cases]
     else:
         print(f"[{adapter.spec.name}] Track C: running {len(cases)} cases...", file=sys.stderr, flush=True)
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=2) as pool:
             outcomes = list(pool.map(_eval_case, cases))
         print(f"[{adapter.spec.name}] Track C: done.", file=sys.stderr, flush=True)
 

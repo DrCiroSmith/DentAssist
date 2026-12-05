@@ -270,7 +270,7 @@ def run_track_b(
                 tools=TOOL_SCHEMAS,
                 tool_executor=execute_calculator_tool,
                 system_prompt="Use the provided Python calculator tool and return its exact JSON.",
-                max_rounds=3,
+                max_rounds=4,
             )
             if tool_resp.tool_calls:
                 last_res = tool_resp.tool_calls[-1].get("result") or {}
@@ -298,7 +298,7 @@ def run_track_b(
         outcomes = [_eval_case(item) for item in indexed]
     else:
         print(f"[{adapter.spec.name}] Track B: running {len(cases)} cases...", file=sys.stderr, flush=True)
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=2) as pool:
             outcomes = list(pool.map(_eval_case, indexed))
         print(f"[{adapter.spec.name}] Track B: done.", file=sys.stderr, flush=True)
 

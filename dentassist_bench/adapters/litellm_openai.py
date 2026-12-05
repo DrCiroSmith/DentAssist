@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 from pathlib import Path
@@ -18,6 +19,32 @@ from dentassist_bench.adapters.base import (
     encode_image_base64,
     resolve_env_secret,
 )
+
+_GEMMA_TOOL_CALL_RE = re.compile(
+    r"<\|tool_call>call:([A-Za-z0-9_]+)\{(.*?)\}<tool_call\|>",
+    re.DOTALL,
+)
+
+
+def _parse_gemma_tool_calls(text: str) -> list[dict[str, Any]]:
+    calls: list[dict[str, Any]] = []
+    for idx, match in enumerate(_GEMMA_TOOL_CALL_RE.finditer(text)):
+        fn_name = match.group(1)
+        raw_args = match.group(2).strip()
+        json_like = "{" + raw_args.replace('<|"|>', '"') + "}"
+        json_like = re.sub(r'([,{]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:', r'\1"\2":', json_like)
+        try:
+            args = json.loads(json_like)
+        except json.JSONDecodeError:
+            args = {"raw": raw_args}
+        calls.append(
+            {
+                "id": f"gemma_call_{idx}",
+                "type": "function",
+                "function": {"name": fn_name, "arguments": json.dumps(args)},
+            }
+        )
+    return calls
 
 
 def _is_loopback_url(url: str | None) -> bool:
@@ -143,6 +170,8 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
                 last_usage = data.get("usage") or {}
                 msg = data["choices"][0]["message"]
                 tool_calls = msg.get("tool_calls") or []
+                if not tool_calls and isinstance(msg.get("content"), str) and "<|tool_call>" in msg["content"]:
+                    tool_calls = _parse_gemma_tool_calls(msg["content"])
                 if not tool_calls:
                     return AdapterResponse(
                         text=msg.get("content") or "",
@@ -170,15 +199,31 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
                         }
                     )
 
+            messages.append(
+                {
+                    "role": "user",
+                    "content": "Now return the final JSON answer based on the tool outputs above.",
+                }
+            )
+            final_payload = {
+                "model": self.spec.model_id,
+                "messages": messages,
+                "temperature": 0.0,
+                "max_tokens": 512,
+            }
+            data, lat_ms = self._post_chat(final_payload)
+            total_latency += lat_ms
+            choice = data["choices"][0]
+            msg = choice["message"]
+            last_usage = data.get("usage")
             return AdapterResponse(
-                text="",
+                text=(msg.get("content") or "").strip(),
                 model_id=self.spec.model_id,
                 adapter_type=self.spec.adapter,
                 tool_calls=recorded_calls,
                 raw_usage=last_usage,
                 latency_ms=total_latency,
-                status="ERROR",
-                error="Exceeded max_rounds without final assistant message",
+                status="OK",
             )
         except Exception as exc:
             return AdapterResponse(

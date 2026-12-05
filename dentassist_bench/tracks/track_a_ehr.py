@@ -391,7 +391,7 @@ def run_track_a(
             tools=EHR_SQL_TOOL,
             tool_executor=_exec_sql,
             system_prompt="You are a dental-medical safety gate. Always query the EHR SQL database first.",
-            max_rounds=3,
+            max_rounds=7,
         )
         had_err = resp.status == "ERROR"
         sql_query, pred_clearance = _parse_model_ehr_json(resp.text)
@@ -408,7 +408,7 @@ def run_track_a(
         outcomes = [_eval_case(c) for c in cases]
     else:
         print(f"[{adapter.spec.name}] Track A: running {len(cases)} cases...", file=sys.stderr, flush=True)
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=2) as pool:
             outcomes = list(pool.map(_eval_case, cases))
         print(f"[{adapter.spec.name}] Track A: done.", file=sys.stderr, flush=True)
 
