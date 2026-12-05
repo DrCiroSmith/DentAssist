@@ -19,6 +19,9 @@ dependencies = [
 dev = [
     "pytest>=8.0.0",
     "hypothesis>=6.100.0",
+    # tests/test_harness_calibration.py imports scripts/modal_medgemma2_server.py,
+    # which needs the modal SDK at import time (no credentials or network needed).
+    "modal>=1.0",
 ]
 
 [project.scripts]
