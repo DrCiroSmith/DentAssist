@@ -206,7 +206,7 @@ Raw language models fail clinical dosing arithmetic (`2.5%` on `nim-main`, `0.0%
   <img alt="OralAgent-Bench 4-Track Results" src="assets/fig1_oralagent_4track_light.svg" width="100%">
 </picture>
 
-| Track | Metric | `nim-main` (Live) | `nim-fast` (Live) | `google/medgemma-2-E4B-it` (Modal L4) |
+| Track | Metric | `nim-main` (Live) | `nim-fast` (Live) | `google/medgemma-2-E4B-it` (Cloud BF16) |
 | :--- | :--- | ---: | ---: | ---: |
 | **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `{m_main[0]['sql_execution_accuracy']*100:.1f}%` | `{m_fast[0]['sql_execution_accuracy']*100:.1f}%` | `{m_med[0]['sql_execution_accuracy']*100:.1f}%` |
 | **Track A: DentalAgentEHR (50)** | Clearance F1 | `{m_main[0]['clearance_f1']*100:.1f}%` | `{m_fast[0]['clearance_f1']*100:.1f}%` | `{m_med[0]['clearance_f1']*100:.1f}%` |
@@ -379,7 +379,7 @@ def render_docs_html(oral: dict, ffi: dict, manifest: list[dict]) -> str:
       </div>
       <div id="tab-scores">
         <table>
-          <thead><tr><th>Track</th><th>nim-main (Live)</th><th>nim-fast (Live)</th><th>MedGemma 2 E4B (Modal L4)</th></tr></thead>
+          <thead><tr><th>Track</th><th>nim-main (Live)</th><th>nim-fast (Live)</th><th>MedGemma 2 E4B (Cloud BF16)</th></tr></thead>
           <tbody>
             <tr><td>Track A: EHR SQL (50)</td><td class="badge-pass">{m_main[0]['sql_execution_accuracy']*100:.1f}%</td><td class="badge-pass">{m_fast[0]['sql_execution_accuracy']*100:.1f}%</td><td>{m_med[0]['sql_execution_accuracy']*100:.1f}% ({m_med[0]['clearance_f1']*100:.1f}% F1)</td></tr>
             <tr><td>Track B: DentalCalc Raw (40)</td><td class="badge-fail">{m_main[1]['raw_accuracy']*100:.1f}%</td><td class="badge-fail">{m_fast[1]['raw_accuracy']*100:.1f}%</td><td class="badge-fail">{m_med[1]['raw_accuracy']*100:.1f}%</td></tr>

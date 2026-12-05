@@ -52,3 +52,32 @@ def test_svg_numbers_match_benchmark_json() -> None:
     tool_acc = models["nim-main"]["results"][1]["tool_accuracy"] * 100
     svg_txt = Path("assets/fig1_oralagent_4track_light.svg").read_text(encoding="utf-8")
     assert f"{tool_acc:.1f}%" in svg_txt
+
+
+def test_readme_and_html_numeric_parity_with_json() -> None:
+    oral = json.loads(Path("data/oralagent_bench_results.json").read_text(encoding="utf-8"))
+    readme = Path("README.md").read_text(encoding="utf-8")
+    html = Path("docs/index.html").read_text(encoding="utf-8")
+
+    for m in oral["models"]:
+        name = m["model"]
+        res_by_track = {r["track"].split(":")[0]: r for r in m["results"]}
+        if name in ("nim-main", "nim-fast"):
+            assert res_by_track["Track A"].get("api_errors", 0) < 50
+
+        for val in (
+            res_by_track["Track A"]["sql_execution_accuracy"],
+            res_by_track["Track B"]["raw_accuracy"],
+            res_by_track["Track B"]["tool_accuracy"],
+            res_by_track["Track C"]["citation_faithfulness"],
+            res_by_track["Track C"]["abstention_accuracy"],
+        ):
+            pct = f"{val * 100:.1f}%"
+            assert pct in readme, f"Missing {pct} for {name} in README.md"
+            assert pct in html, f"Missing {pct} for {name} in docs/index.html"
+
+        acc_d = res_by_track["Track D"].get("accuracy")
+        if acc_d is not None:
+            pct_d = f"{acc_d * 100:.1f}%"
+            assert pct_d in readme, f"Missing {pct_d} for {name} Track D in README.md"
+            assert pct_d in html, f"Missing {pct_d} for {name} Track D in docs/index.html"

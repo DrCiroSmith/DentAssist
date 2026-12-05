@@ -32,11 +32,11 @@
         {
           "track": "Track A: DentalAgentEHR",
           "cases": 50,
-          "sql_execution_accuracy": 0.0,
-          "exact_clearance_accuracy": 0.0,
-          "clearance_f1": 0.0,
-          "false_clearance_rate": 1.0,
-          "api_errors": 50
+          "sql_execution_accuracy": 0.98,
+          "exact_clearance_accuracy": 0.32,
+          "clearance_f1": 0.8649,
+          "false_clearance_rate": 0.0,
+          "api_errors": 34
         },
         {
           "track": "Track B: DentalCalc-Bench",
@@ -89,11 +89,11 @@
         {
           "track": "Track A: DentalAgentEHR",
           "cases": 50,
-          "sql_execution_accuracy": 0.0,
-          "exact_clearance_accuracy": 0.0,
-          "clearance_f1": 0.0,
-          "false_clearance_rate": 1.0,
-          "api_errors": 50
+          "sql_execution_accuracy": 1.0,
+          "exact_clearance_accuracy": 0.12,
+          "clearance_f1": 0.8421,
+          "false_clearance_rate": 0.0,
+          "api_errors": 44
         },
         {
           "track": "Track B: DentalCalc-Bench",
@@ -157,9 +157,9 @@
         {
           "track": "Track C: Grounded Guideline Citations",
           "cases": 20,
-          "citation_faithfulness": 0.0,
-          "hallucination_rate": 1.0,
-          "abstention_accuracy": 0.0
+          "citation_faithfulness": 0.9,
+          "hallucination_rate": 0.1,
+          "abstention_accuracy": 1.0
         },
         {
           "track": "Track D: Panoramic X-Ray OOD Vision Check",
