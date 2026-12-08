@@ -176,3 +176,29 @@ def test_architecture_stages_stay_inside_the_air_gap_container():
         svg = (ROOT / "assets" / f"fig2_architecture_{theme}.svg").read_text(encoding="utf-8")
         rects = [(int(x), int(w)) for x, w in re.findall(r'<rect x="(\d+)" y="112" width="(\d+)"', svg)]
         assert len(rects) == 5 and max(x + w for x, w in rects) <= 28 + 1144
+
+
+def test_no_deprecated_create_spring_calls():
+    for rel in ("docs/index.html", "scripts/studio_template.html"):
+        assert "createSpring(" not in _text(rel), f"deprecated createSpring( call in {rel}"
+
+
+def test_html_loads_no_external_assets():
+    html = _text("docs/index.html")
+    tags = re.findall(r"<(?:script|link|img)\b[^>]*>", html, re.I)
+    assert tags, "expected script, link or img tags in docs/index.html"
+    for tag in tags:
+        for url in re.findall(r"\b(?:src|href)\s*=\s*[\"']([^\"']*)", tag, re.I):
+            low = url.strip().lower()
+            assert not low.startswith(("http://", "https://", "//")), f"external asset load: {tag}"
+
+
+def test_showpiece_svgs_render_and_html_matches_fresh_render():
+    import build_docs_and_site as b
+
+    html = _text("docs/index.html")
+    for sid in ("schemSvg", "instSvg", "wipeSvg"):
+        assert len(re.findall(rf'<svg\b[^>]*\bid="{sid}"', html)) == 1, f"missing showpiece #{sid}"
+    hud_path = ROOT / "data" / "hud_transcripts.json"
+    hud = bv.load_json(hud_path) if hud_path.exists() else None
+    assert b.render_html(ROOT, _oral(), _ffi(), hud) == html

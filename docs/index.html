@@ -575,7 +575,7 @@ footer { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; color: var(
   var EASE = "outCubic";
   try { if (A && typeof A.cubicBezier === "function") EASE = A.cubicBezier(0.22, 1, 0.36, 1); } catch (e) { EASE = "outCubic"; }
   var SPRING = EASE;
-  try { if (A && typeof A.createSpring === "function") SPRING = A.createSpring({ stiffness: 120, damping: 14 }); } catch (e) { SPRING = EASE; }
+  try { if (A && typeof A.spring === "function") SPRING = A.spring({ stiffness: 120, damping: 14 }); } catch (e) { SPRING = EASE; }
   function stop(group) {
     var x = M.live[group];
     if (!x) return;
