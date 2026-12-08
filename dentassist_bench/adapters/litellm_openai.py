@@ -123,7 +123,7 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
                 text=choice.get("content") or "",
                 model_id=self.spec.model_id,
                 adapter_type=self.spec.adapter,
-                raw_usage=data.get("usage") or {},
+                raw_usage={**(data.get("usage") or {}), "finish_reason": data["choices"][0].get("finish_reason")},
                 latency_ms=latency_ms,
                 status="OK",
             )

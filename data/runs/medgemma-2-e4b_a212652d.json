@@ -1,0 +1,30 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "a212652d-f837-46c1-9d45-422d84d770ff",
+  "timestamp_utc": "2026-12-04T23:07:30.121076+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "prompt_count": 20,
+  "live_http_calls_made": 20,
+  "latency_ms_stats": {
+    "min": 15305.3,
+    "mean": 31513.29,
+    "p50": 28499.15,
+    "p95": 51039.67,
+    "max": 64072.74
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track C: Grounded Guideline Citations",
+      "cases": 20,
+      "citation_faithfulness": 0.0,
+      "hallucination_rate": 1.0,
+      "abstention_accuracy": 0.0
+    }
+  ]
+}

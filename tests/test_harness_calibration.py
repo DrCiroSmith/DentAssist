@@ -92,3 +92,18 @@ def test_track_a_unknown_yields_zero_recall_and_zero_f1() -> None:
     assert res["clearance_f1"] == 0.0
     assert res["exact_clearance_accuracy"] == 0.0
     assert res["false_clearance_rate"] == 1.0
+
+
+def test_whole_cartridge_scorer_never_accepts_an_overdose() -> None:
+    from dentassist_bench.tracks.track_b_calc import (
+        _is_accurate_whole_cartridge,
+        _is_overdose,
+        build_calc_cases,
+    )
+
+    for case in build_calc_cases():
+        if case.primary_numeric_key != "max_cartridges":
+            continue
+        for pred in (case.safe_max_value, float(int(case.safe_max_value)), case.safe_max_value + 1.0):
+            if _is_accurate_whole_cartridge(case, pred, None):
+                assert not _is_overdose(case, pred, None), (case.case_id, pred)

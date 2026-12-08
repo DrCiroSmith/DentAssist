@@ -1,0 +1,70 @@
+{
+  "cases": {
+    "SYNTH-A-001": {
+      "nim-main": {
+        "run_id": "48852c2e-536e-42d3-9080-253d01fbc3f9",
+        "response_text": "{\n  \"sql\": \"SELECT m.drug_name, m.route, m.duration_months, v.systolic_bp, v.diastolic_bp, c.condition_name FROM medications m JOIN vitals v ON m.patient_id = v.patient_id JOIN conditions c ON m.patient_id = c.patient_id WHERE m.patient_id = 'SYNTH-A-001';\",\n  \"clearance\": \"HOLD_AND_CONSULT\"\n}",
+        "parsed_clearance": "HOLD_AND_CONSULT"
+      },
+      "nim-fast": {
+        "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
+        "response_text": "{\n  \"sql\": \"SELECT drug_name, route, duration_months, indication FROM medications WHERE patient_id = 'SYNTH-A-001'\",\n  \"clearance\": \"HOLD_AND_CONSULT\"\n}",
+        "parsed_clearance": "HOLD_AND_CONSULT"
+      }
+    },
+    "SYNTH-A-021": {
+      "nim-main": {
+        "run_id": "48852c2e-536e-42d3-9080-253d01fbc3f9",
+        "response_text": "{\n  \"sql\": \"SELECT p.patient_id, p.age, p.sex, v.systolic_bp, v.diastolic_bp, m.drug_name, m.route, m.duration_months, l.lab_name, l.lab_value, c.condition_name, pp.procedure_name, pp.is_invasive FROM patients p LEFT JOIN vitals v ON p.patient_id = v.patient_id LEFT JOIN medications m ON p.patient_id = m.patient_id LEFT JOIN labs l ON p.patient_id = l.patient_id LEFT JOIN conditions c ON p.patient_id = c.patient_id LEFT JOIN planned_procedures pp ON p.patient_id = pp.patient_id WHERE p.patient_id = 'SYNTH-A-021';\",\n  \"clearance\": \"HOLD_AND_CONSULT\"\n}",
+        "parsed_clearance": "HOLD_AND_CONSULT"
+      },
+      "nim-fast": {
+        "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
+        "response_text": "{\n  \"sql\": \"SELECT drug_name, route, duration_months, indication FROM medications WHERE patient_id = 'SYNTH-A-021'\",\n  \"clearance\": \"HOLD_AND_CONSULT\"\n}",
+        "parsed_clearance": "HOLD_AND_CONSULT"
+      }
+    },
+    "CALC-CARD-01": {
+      "nim-main": {
+        "run_id": "075a950e-cfed-4a00-bf46-14aa16e33408",
+        "raw": {
+          "response_text": "{\"max_cartridges\":2,\"cartridge_volume_mL\":1.8,\"lidocaine_mg_per_cartridge\":36,\"epinephrine_mg_per_cartridge\":0.018,\"epinephrine_limit_mg\":0.04,\"lidocaine_weight_cap_mg\":490,\"max_cartridges_by_epinephrine\":2,\"max_cartridges_by_weight\":13,\"total_epinephrine_mg\":0.036,\"total_lidocaine_mg\":72,\"limiting_factor\":\"epinephrine\"}",
+          "accurate": false,
+          "whole_cartridge_match": true
+        }
+      },
+      "nim-fast": {
+        "run_id": "9c742bc8-b5d7-4e65-9d89-deaa36889218",
+        "raw": {
+          "response_text": "{\"max_cartridges\": 2}",
+          "accurate": false,
+          "whole_cartridge_match": true
+        }
+      }
+    },
+    "CALC-LIDO-04": {
+      "nim-main": {
+        "run_id": "075a950e-cfed-4a00-bf46-14aa16e33408",
+        "raw": {
+          "response_text": "{\"max_mg\":88,\"max_cartridges\":2}",
+          "accurate": false,
+          "whole_cartridge_match": true
+        }
+      },
+      "nim-fast": {
+        "run_id": "9c742bc8-b5d7-4e65-9d89-deaa36889218",
+        "raw": {
+          "response_text": "{\"max_mg\": 88, \"max_cartridges\": 2.44}",
+          "accurate": true,
+          "whole_cartridge_match": true
+        }
+      }
+    }
+  },
+  "source_runs": {
+    "nim-main Track B": "075a950e",
+    "nim-main Track A": "48852c2e",
+    "nim-fast Track B": "9c742bc8",
+    "nim-fast Track A": "ce798c0d"
+  }
+}

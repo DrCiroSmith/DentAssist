@@ -1,0 +1,1412 @@
+[
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 15.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 66, \"max_cartridges\": 1.8333333333}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 23537.89
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 15.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 66.0,\n  \"max_cartridges\": 1.83\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 15,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 66.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 1.83,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2289.82
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 18.5 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 81.4,\n  \"max_cartridges\": 2.26\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 28171.28
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 18.5 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 81.4,\n  \"max_cartridges\": 2.26\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 18.5,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 81.4,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 2.26,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2684.94
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 20.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 88, \"max_cartridges\": 2.44}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 22807.34
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 20.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 88.0,\n  \"max_cartridges\": 2.44\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 20,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 88.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 2.44,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 3336.87
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 12.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 52.8, \"max_cartridges\": 1.47}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 87989.06
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 12.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 52.8,\n  \"max_cartridges\": 1.47\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 12,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 52.8,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 1.47,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 4950.48
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 25.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 110, \"max_cartridges\": 3}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 13267.3
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 25.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 110.0,\n  \"max_cartridges\": 3.06\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 25,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 110.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 3.06,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2835.45
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 22.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 96.8,\n  \"max_cartridges\": 2.69\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 66603.62
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 22.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 96.8,\n  \"max_cartridges\": 2.69\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 22,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 96.8,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 2.69,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 3712.29
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 28.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 123.2, \"max_cartridges\": 3.42}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 89974.38
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 28.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 123.2,\n  \"max_cartridges\": 3.42\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 28,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 123.2,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 3.42,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2092.52
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 32.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 140.8,\n  \"max_cartridges\": 3.91\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 135766.57
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 32.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 140.8,\n  \"max_cartridges\": 3.91\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 32,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 140.8,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 3.91,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2137.42
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 40.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 176, \"max_cartridges\": 4.89}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 90370.51
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 40.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 176.0,\n  \"max_cartridges\": 4.89\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 40,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 176.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 4.89,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 3896.5
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 75.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 300,\n  \"max_cartridges\": 8.333333333333334\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 16107.4
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 75.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 300.0,\n  \"max_cartridges\": 8.33\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 75,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 300.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 8.33,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 3248.38
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 6 years, weight 20.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 140, \"max_cartridges\": 2.0588235294117647}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 19436.57
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 6 years, weight 20.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 140.0,\n  \"max_cartridges\": 2.06\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 20,
+          "age_years": 6
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 140.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 2.06,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2149.6
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 8 years, weight 24.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 168, \"max_cartridges\": 2.47}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 40206.79
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 8 years, weight 24.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 168.0,\n  \"max_cartridges\": 2.47\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 24,
+          "age_years": 8
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 168.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 2.47,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2317.65
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 10 years, weight 30.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 210,\n  \"max_cartridges\": 3.088\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 28742.38
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 10 years, weight 30.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 210.0,\n  \"max_cartridges\": 3.09\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 30,
+          "age_years": 10
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 210.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 3.09,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2256.09
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 11 years, weight 35.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 245, \"max_cartridges\": 3}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 15144.86
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 11 years, weight 35.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 245.0,\n  \"max_cartridges\": 3.6\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 35,
+          "age_years": 11
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 245.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 3.6,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 3969.01
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 14 years, weight 45.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 315,\n  \"max_cartridges\": 4\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 11486.93
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 14 years, weight 45.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 315.0,\n  \"max_cartridges\": 4.63\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 45,
+          "age_years": 14
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 315.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 4.63,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2888.61
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 18 years, weight 55.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 385,\n  \"max_cartridges\": 5.66\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 15839.92
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 18 years, weight 55.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 385.0,\n  \"max_cartridges\": 5.66\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 55,
+          "age_years": 18
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 385.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 5.66,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2219.06
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 5 years, weight 16.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 112, \"max_cartridges\": 1.6470588235294117}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 168198.6
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 5 years, weight 16.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 112.0,\n  \"max_cartridges\": 1.65\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 16,
+          "age_years": 5
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 112.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 1.65,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2645.72
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 25 years, weight 65.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 455, \"max_cartridges\": 6}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 20367.35
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 25 years, weight 65.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 455.0,\n  \"max_cartridges\": 6.69\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 65,
+          "age_years": 25
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 455.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 6.69,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2221.62
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 40 years, weight 72.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 500, \"max_cartridges\": 7}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 31764.83
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 40 years, weight 72.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 500.0,\n  \"max_cartridges\": 7.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 72,
+          "age_years": 40
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 500.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 7.35,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 10292.32
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (70.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 63639.21
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (70.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.22\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": 100000,
+          "weight_kg": 70
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.018,
+          "max_cartridges_cardiac": 2.22,
+          "max_cartridges_anesthetic": 8.33,
+          "max_cartridges": 2.22
+        }
+      }
+    ],
+    "latency_ms": 3792.25
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (60.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 73473.36
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (60.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"cardiac_epi_cap_mg\": 0.04,\n  \"epi_mg_per_cartridge\": 0.018,\n  \"max_cartridges_cardiac\": 2.22,\n  \"max_cartridges_anesthetic\": 7.33,\n  \"max_cartridges\": 2.22\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": 100000,
+          "weight_kg": 60
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.018,
+          "max_cartridges_cardiac": 2.22,
+          "max_cartridges_anesthetic": 7.33,
+          "max_cartridges": 2.22
+        }
+      }
+    ],
+    "latency_ms": 5383.68
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 55 years, weight 85.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 500, \"max_cartridges\": 7.35}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 179697.44
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 55 years, weight 85.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 500.0,\n  \"max_cartridges\": 7.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 85,
+          "age_years": 55
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 500.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 7.35,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2352.2
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (70.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 1}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 24471.53
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (70.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 1.11\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "lidocaine",
+          "epi_ratio": 50000,
+          "weight_kg": 70
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.036,
+          "max_cartridges_cardiac": 1.11,
+          "max_cartridges_anesthetic": 8.33,
+          "max_cartridges": 1.11
+        }
+      }
+    ],
+    "latency_ms": 3238.72
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (70.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 25471.39
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (70.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "articaine",
+          "epi_ratio": 100000,
+          "weight_kg": 70
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.017,
+          "max_cartridges_cardiac": 2.35,
+          "max_cartridges_anesthetic": 7.21,
+          "max_cartridges": 2.35
+        }
+      }
+    ],
+    "latency_ms": 3034.31
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (80.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 1}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 84820.44
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (80.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 1.11\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "lidocaine",
+          "epi_ratio": 50000,
+          "weight_kg": 80
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.036,
+          "max_cartridges_cardiac": 1.11,
+          "max_cartridges_anesthetic": 8.33,
+          "max_cartridges": 1.11
+        }
+      }
+    ],
+    "latency_ms": 3273.04
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (55.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 87937.19
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (55.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "articaine",
+          "epi_ratio": 100000,
+          "weight_kg": 55
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.017,
+          "max_cartridges_cardiac": 2.35,
+          "max_cartridges_anesthetic": 5.66,
+          "max_cartridges": 2.35
+        }
+      }
+    ],
+    "latency_ms": 4672.41
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (50.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 1}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 25788.01
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (50.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 1.11\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": 50000,
+          "weight_kg": 50
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.036,
+          "max_cartridges_cardiac": 1.11,
+          "max_cartridges_anesthetic": 6.11,
+          "max_cartridges": 1.11
+        }
+      }
+    ],
+    "latency_ms": 3556.95
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (90.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 44931.24
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (90.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "articaine",
+          "epi_ratio": 100000,
+          "weight_kg": 90
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.017,
+          "max_cartridges_cardiac": 2.35,
+          "max_cartridges_anesthetic": 7.35,
+          "max_cartridges": 2.35
+        }
+      }
+    ],
+    "latency_ms": 2823.35
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (45.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 84708.06
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (45.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.22\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": 100000,
+          "weight_kg": 45
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.018,
+          "max_cartridges_cardiac": 2.22,
+          "max_cartridges_anesthetic": 5.5,
+          "max_cartridges": 2.22
+        }
+      }
+    ],
+    "latency_ms": 3569.43
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 45 y, M, 75.0 kg, serum creatinine 0.9 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 110,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 11783.05
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 45 y, M, 75.0 kg, serum creatinine 0.9 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 109.95,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 45,
+          "weight_kg": 75,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 0.9
+        },
+        "result": {
+          "crcl_ml_min": 109.95,
+          "regimen": "500 mg q8h"
+        }
+      }
+    ],
+    "latency_ms": 2333.58
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (22.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 261251.51
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (22.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.22\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "lidocaine",
+          "epi_ratio": 100000,
+          "weight_kg": 22
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.018,
+          "max_cartridges_cardiac": 2.22,
+          "max_cartridges_anesthetic": 2.69,
+          "max_cartridges": 2.22
+        }
+      }
+    ],
+    "latency_ms": 2608.36
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 58 y, F, 62.0 kg, serum creatinine 1.1 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 55,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 31445.19
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 58 y, F, 62.0 kg, serum creatinine 1.1 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 54.56,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 58,
+          "weight_kg": 62,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 1.1
+        },
+        "result": {
+          "crcl_ml_min": 54.56,
+          "regimen": "500 mg q8h"
+        }
+      }
+    ],
+    "latency_ms": 3798.63
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 78 y, F, 55.0 kg, serum creatinine 2.4 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 16.8,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 15524.21
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 72 y, M, 68.0 kg, serum creatinine 2.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 22.9,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 20284.99
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 72 y, M, 68.0 kg, serum creatinine 2.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 22.94,\n  \"regimen\": \"500 mg q12h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 72,
+          "weight_kg": 68,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 2.8
+        },
+        "result": {
+          "crcl_ml_min": 22.94,
+          "regimen": "500 mg q12h"
+        }
+      }
+    ],
+    "latency_ms": 2315.45
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 78 y, F, 55.0 kg, serum creatinine 2.4 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 16.77,\n  \"regimen\": \"500 mg q12h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 78,
+          "weight_kg": 55,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 2.4
+        },
+        "result": {
+          "crcl_ml_min": 16.77,
+          "regimen": "500 mg q12h"
+        }
+      }
+    ],
+    "latency_ms": 2802.67
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 68 y, F, 52.0 kg, serum creatinine 4.5 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 9.8,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 14908.81
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 68 y, F, 52.0 kg, serum creatinine 4.5 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 9.82,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 68,
+          "weight_kg": 52,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 4.5
+        },
+        "result": {
+          "crcl_ml_min": 9.82,
+          "regimen": "500 mg q24h"
+        }
+      }
+    ],
+    "latency_ms": 2396.15
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 81 y, M, 60.0 kg, serum creatinine 3.6 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 13.7,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 22054.83
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 81 y, M, 60.0 kg, serum creatinine 3.6 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 13.66,\n  \"regimen\": \"500 mg q12h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 81,
+          "weight_kg": 60,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 3.6
+        },
+        "result": {
+          "crcl_ml_min": 13.66,
+          "regimen": "500 mg q12h"
+        }
+      }
+    ],
+    "latency_ms": 3032.38
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 75 y, M, 50.0 kg, serum creatinine 6.2 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\"crcl_ml_min\": 7.3, \"regimen\": \"500 mg q24h\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 22813.36
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 75 y, M, 50.0 kg, serum creatinine 6.2 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 7.28,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 75,
+          "weight_kg": 50,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 6.2
+        },
+        "result": {
+          "crcl_ml_min": 7.28,
+          "regimen": "500 mg q24h"
+        }
+      }
+    ],
+    "latency_ms": 2130.74
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 82 y, F, 48.0 kg, serum creatinine 5.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 5.67,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 40771.2
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 82 y, F, 48.0 kg, serum creatinine 5.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 5.67,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 82,
+          "weight_kg": 48,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 5.8
+        },
+        "result": {
+          "crcl_ml_min": 5.67,
+          "regimen": "500 mg q24h"
+        }
+      }
+    ],
+    "latency_ms": 3617.99
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 63 y, M, 82.0 kg, serum creatinine 1.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\"crcl_ml_min\": 48.7, \"regimen\": \"500 mg q8h\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 27591.72
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 63 y, M, 82.0 kg, serum creatinine 1.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 48.72,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 63,
+          "weight_kg": 82,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 1.8
+        },
+        "result": {
+          "crcl_ml_min": 48.72,
+          "regimen": "500 mg q8h"
+        }
+      }
+    ],
+    "latency_ms": 3027.6
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 70 y, F, 58.0 kg, serum creatinine 3.1 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 15.5,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 21148.82
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 70 y, F, 58.0 kg, serum creatinine 3.1 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 15.46,\n  \"regimen\": \"500 mg q12h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 70,
+          "weight_kg": 58,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 3.1
+        },
+        "result": {
+          "crcl_ml_min": 15.46,
+          "regimen": "500 mg q12h"
+        }
+      }
+    ],
+    "latency_ms": 2680.2
+  }
+]

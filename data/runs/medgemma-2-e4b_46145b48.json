@@ -1,0 +1,33 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "46145b48-f1a6-4b63-94e1-bac2dc1e6768",
+  "timestamp_utc": "2026-12-05T01:09:19.977758+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "prompt_count": 2,
+  "live_http_calls_made": 3,
+  "latency_ms_stats": {
+    "min": 56060.26,
+    "mean": 58125.21,
+    "p50": 57059.15,
+    "p95": 57059.15,
+    "max": 61256.23
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track B: DentalCalc-Bench",
+      "cases": 1,
+      "raw_accuracy": 0.0,
+      "raw_overdose_error_rate": 0.0,
+      "tool_accuracy": 1.0,
+      "tool_overdose_error_rate": 0.0,
+      "overdose_risk_reduction": 0.0,
+      "parse_error_rate": 0.0
+    }
+  ]
+}

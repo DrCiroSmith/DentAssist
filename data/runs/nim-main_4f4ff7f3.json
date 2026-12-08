@@ -1,0 +1,52 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "4f4ff7f3-fb5b-4a52-9f86-2d6ff6159c56",
+  "timestamp_utc": "2026-12-08T18:01:48.131149+00:00",
+  "started_utc": "2026-12-08T17:53:44.463413+00:00",
+  "mode": "live",
+  "model": "nim-main",
+  "provider": "litellm_openai",
+  "exact_model_id": "nim-main",
+  "tracks": [
+    "B",
+    "C"
+  ],
+  "track_a_max_rounds": 7,
+  "final_no_tools_json_turn": true,
+  "prompt_count": 100,
+  "live_http_calls_made": 139,
+  "latency_ms_stats": {
+    "min": 744.78,
+    "mean": 6458.97,
+    "p50": 2474.68,
+    "p95": 26575.52,
+    "max": 42489.41
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track B: DentalCalc-Bench",
+      "cases": 40,
+      "raw_accuracy": 0.325,
+      "raw_overdose_error_rate": 0.0,
+      "tool_accuracy": 1.0,
+      "tool_overdose_error_rate": 0.0,
+      "overdose_risk_reduction": 0.0,
+      "parse_error_rate": 0.0,
+      "raw_truncated_rate": 0.0
+    },
+    {
+      "track": "Track C: Grounded Guideline Citations",
+      "cases": 20,
+      "citation_faithfulness": 1.0,
+      "hallucination_rate": 0.0,
+      "abstention_accuracy": 1.0,
+      "truncated_rate": 0.0
+    }
+  ],
+  "error_samples": [
+    "ReadTimeout: timed out"
+  ]
+}

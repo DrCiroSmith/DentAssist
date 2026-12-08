@@ -28,3 +28,6 @@ ios/Flutter/
 ios/Runner/
 android/app/
 android/local.properties
+
+# Triad and autorun state (local only)
+.autorun/

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dentassist-bench"
-version = "0.2.0"
+version = "1.0.0"
 description = "Cloud-API-first clinical model adapter and OralAgent-Bench dental safety evaluation suite for DentAssist"
 readme = "README.md"
 license = { file = "LICENSE" }

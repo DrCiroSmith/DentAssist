@@ -11,6 +11,7 @@ models:
     model_id: nim-main
     base_url: http://127.0.0.1:4000/v1
     api_key_env: LITELLM_API_KEY
+    timeout_seconds: 600.0  # reasoning models with a 16,384-token text budget
     supports_tools: true
     supports_vision: false
     notes: Default local LiteLLM proxy to cloud NVIDIA NIM (0W laptop GPU).
@@ -20,6 +21,7 @@ models:
     model_id: nim-fast
     base_url: http://127.0.0.1:4000/v1
     api_key_env: LITELLM_API_KEY
+    timeout_seconds: 600.0  # reasoning models with a 16,384-token text budget
     supports_tools: true
     supports_vision: false
     notes: Fast cloud NVIDIA NIM route via LiteLLM proxy.
@@ -29,6 +31,7 @@ models:
     model_id: nim-reason
     base_url: http://127.0.0.1:4000/v1
     api_key_env: LITELLM_API_KEY
+    timeout_seconds: 600.0  # reasoning models with a 16,384-token text budget
     supports_tools: true
     supports_vision: false
     notes: High-reasoning cloud NVIDIA NIM route via LiteLLM proxy.

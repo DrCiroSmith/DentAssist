@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-labelledby="t">
+<title id="t">DentAssist and OralAgent-Bench banner</title>
+<!-- Provenance: oral=dedf71d5499d76e0 ffi=0b052943324782fa -->
+<style>
+  .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+</style>
+<rect width="1200" height="280" fill="#F6F5F1" rx="12"/>
+<rect x="24" y="24" width="1152" height="232" rx="10" fill="#FFFFFF" stroke="#E2DFD6" stroke-width="1.5"/>
+<text x="56" y="68" class="mono" font-size="13" font-weight="600" fill="#0F766E">DENTASSIST / ORALAGENT-BENCH v1.0.0</text>
+<text x="56" y="108" class="sans" font-size="32" font-weight="700" fill="#0F172A">Clinical Safety and Air-Gap Verification for Dental AI</text>
+<text x="56" y="140" class="sans" font-size="16" fill="#475569">Deterministic tools carry the arithmetic and the EHR gate; language models only draft. Every number below is read from data/*.json.</text>
+<rect x="56" y="164" width="256" height="68" rx="8" fill="#F1EFE9" stroke="#E2DFD6"/>
+<text x="72" y="190" class="sans" font-size="13" fill="#475569">Python tool dosing</text>
+<text x="72" y="218" class="mono" font-size="17" font-weight="700" fill="#0F766E">100.0% accuracy</text>
+<rect x="328" y="164" width="256" height="68" rx="8" fill="#F1EFE9" stroke="#E2DFD6"/>
+<text x="344" y="190" class="sans" font-size="13" fill="#475569">Raw LLM dosing</text>
+<text x="344" y="218" class="mono" font-size="17" font-weight="700" fill="#BE123C">35.0% to 65.0% exact</text>
+<rect x="600" y="164" width="256" height="68" rx="8" fill="#F1EFE9" stroke="#E2DFD6"/>
+<text x="616" y="190" class="sans" font-size="13" fill="#475569">Air-gap check</text>
+<text x="616" y="218" class="mono" font-size="17" font-weight="700" fill="#1D4ED8">0.750 µs median</text>
+<rect x="872" y="164" width="256" height="68" rx="8" fill="#F1EFE9" stroke="#E2DFD6"/>
+<text x="888" y="190" class="sans" font-size="13" fill="#475569">4-pass 16 MB wipe</text>
+<text x="888" y="218" class="mono" font-size="17" font-weight="700" fill="#0F172A">41.59 ms mean</text>
+</svg>

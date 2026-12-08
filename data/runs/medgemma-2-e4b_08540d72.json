@@ -1,0 +1,31 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "08540d72-18dd-4ca5-a7b9-bea1cf9d64b4",
+  "timestamp_utc": "2026-12-04T23:05:29.682204+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "prompt_count": 10,
+  "live_http_calls_made": 10,
+  "latency_ms_stats": {
+    "min": 6007.46,
+    "mean": 7107.84,
+    "p50": 6937.49,
+    "p95": 7754.06,
+    "max": 8770.65
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track D: Panoramic X-Ray OOD Vision Check",
+      "cases": 10,
+      "vision_status": "OK",
+      "accuracy": 1.0,
+      "ood_failure_rate": 0.0,
+      "control_rejection_accuracy": 1.0
+    }
+  ]
+}

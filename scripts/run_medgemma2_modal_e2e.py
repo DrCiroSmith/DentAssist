@@ -81,19 +81,20 @@ def _run_cli(env: dict[str, str], limit: int | None = None) -> dict:
 
 
 def _merge_results(medgemma_run: dict) -> None:
+    """Replace the medgemma-2-e4b record in the canonical results list, stamping per-track provenance."""
     path = Path("data/oralagent_bench_results.json")
     data = json.loads(path.read_text(encoding="utf-8"))
-    models = data.get("models", {})
-    models["medgemma-2-e4b"] = {
-        "model_id": medgemma_run["exact_model_id"],
-        "provider": medgemma_run["provider"],
-        "run_id": medgemma_run["run_id"],
-        "timestamp_utc": medgemma_run["timestamp_utc"],
-        "live_http_calls_made": medgemma_run["live_http_calls_made"],
-        "latency_ms_stats": medgemma_run["latency_ms_stats"],
-        "results": medgemma_run["results"],
-    }
-    data["models"] = models
+    record = dict(medgemma_run)
+    for res in record["results"]:
+        res["provenance"] = {
+            "status": "VALID",
+            "run_id": medgemma_run["run_id"],
+            "timestamp_utc": medgemma_run["timestamp_utc"],
+            "live_http_calls_made": medgemma_run["live_http_calls_made"],
+            "artifact": f"data/runs/medgemma-2-e4b_{medgemma_run['run_id'][:8]}.json",
+        }
+    data["models"] = [m for m in data["models"] if m.get("model") != "medgemma-2-e4b"] + [record]
+    data["live_http_calls_made"] = sum(int(m.get("live_http_calls_made") or 0) for m in data["models"])
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
@@ -130,7 +131,9 @@ def main() -> int:
 
         print("=== STEP 2.2: FULL 4-TRACK LIVE BENCHMARK ===", flush=True)
         full_run = _run_cli(env, limit=None)
-        Path("data/medgemma2_e4b_results.json").write_text(
+        runs_dir = Path("data/runs")
+        runs_dir.mkdir(parents=True, exist_ok=True)
+        (runs_dir / f"medgemma-2-e4b_{full_run['run_id'][:8]}.json").write_text(
             json.dumps(full_run, indent=2) + "\n", encoding="utf-8"
         )
         _merge_results(full_run)

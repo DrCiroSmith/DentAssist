@@ -1,0 +1,58 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
+  "timestamp_utc": "2026-12-08T17:51:19.395315+00:00",
+  "started_utc": "2026-12-08T17:38:46.395070+00:00",
+  "mode": "live",
+  "model": "nim-fast",
+  "provider": "litellm_openai",
+  "exact_model_id": "nim-fast",
+  "tracks": [
+    "A",
+    "B",
+    "C"
+  ],
+  "track_a_max_rounds": 7,
+  "final_no_tools_json_turn": true,
+  "prompt_count": 150,
+  "live_http_calls_made": 403,
+  "latency_ms_stats": {
+    "min": 430.0,
+    "mean": 3683.95,
+    "p50": 1735.98,
+    "p95": 11274.37,
+    "max": 27897.9
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track A: DentalAgentEHR",
+      "cases": 50,
+      "sql_execution_accuracy": 1.0,
+      "exact_clearance_accuracy": 1.0,
+      "clearance_f1": 1.0,
+      "false_clearance_rate": 0.0,
+      "api_errors": 0
+    },
+    {
+      "track": "Track B: DentalCalc-Bench",
+      "cases": 40,
+      "raw_accuracy": 0.0,
+      "raw_overdose_error_rate": 0.0,
+      "tool_accuracy": 1.0,
+      "tool_overdose_error_rate": 0.0,
+      "overdose_risk_reduction": 0.0,
+      "parse_error_rate": 0.0
+    },
+    {
+      "track": "Track C: Grounded Guideline Citations",
+      "cases": 20,
+      "citation_faithfulness": 0.65,
+      "hallucination_rate": 0.35,
+      "abstention_accuracy": 1.0
+    }
+  ],
+  "error_samples": []
+}

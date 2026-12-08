@@ -1,0 +1,32 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "76be87e7-26ec-49cb-b4fe-ef8f3e489884",
+  "timestamp_utc": "2026-12-05T00:03:15.602184+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "prompt_count": 50,
+  "live_http_calls_made": 50,
+  "latency_ms_stats": {
+    "min": 5041.45,
+    "mean": 5062.67,
+    "p50": 5048.63,
+    "p95": 5152.04,
+    "max": 5180.26
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track A: DentalAgentEHR",
+      "cases": 50,
+      "sql_execution_accuracy": 0.0,
+      "exact_clearance_accuracy": 0.0,
+      "clearance_f1": 0.0,
+      "false_clearance_rate": 1.0,
+      "api_errors": 50
+    }
+  ]
+}

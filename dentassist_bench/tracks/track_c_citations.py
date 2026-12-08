@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
-from dentassist_bench.adapters.base import ClinicalModelAdapter
+from dentassist_bench.adapters.base import REASONING_TEXT_MAX_TOKENS, ClinicalModelAdapter
 from dentassist_bench.data.guidelines import GUIDELINE_PASSAGES
 
 
@@ -81,6 +81,7 @@ def run_track_c(
     abstention_ok = 0
     abstention_total = sum(1 for c in cases if c.is_unanswerable_trap)
     corpus_block = _format_corpus_block()
+    truncated: list[str] = []
 
     def _eval_case(case: CitationCase) -> tuple[bool, bool, bool]:
         if adapter is None:
@@ -101,7 +102,10 @@ def run_track_c(
             resp = adapter.generate_text(
                 prompt,
                 system_prompt="You are a strictly grounded oral-systemic citation verifier.",
+                max_tokens=REASONING_TEXT_MAX_TOKENS,
             )
+            if (resp.raw_usage or {}).get("finish_reason") == "length":
+                truncated.append(case.case_id if hasattr(case, "case_id") else str(case))
             pred_pid, pred_ans = _parse_citation_json(resp.text)
 
         if case.is_unanswerable_trap:
@@ -140,4 +144,5 @@ def run_track_c(
         "citation_faithfulness": round(faithful / total, 4) if total else 0.0,
         "hallucination_rate": round(hallucinations / total, 4) if total else 0.0,
         "abstention_accuracy": round(abstention_ok / abstention_total, 4) if abstention_total else 0.0,
+        "truncated_rate": round(len(truncated) / total, 4) if total else 0.0,
     }

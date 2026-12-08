@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to DentAssist and OralAgent-Bench are documented here. The format follows Keep a Changelog, and the project uses Semantic Versioning.
+
+## [1.0.0] - 2026-12-08
+
+### Added
+
+- Per-track provenance on every result in `data/oralagent_bench_results.json`: status (`VALID`, `INVALID_PRE_CALIBRATION`, `SKIPPED`), run id, UTC timestamp, live HTTP call count, latency, and the artifact path under `data/runs/`.
+- Recovered MedGemma 2 E4B run artifacts in `data/runs/`, including every calibration attempt, so each published number traces to a stored run.
+- Calibrated cloud reruns of Tracks A to C for `nim-main` and `nim-fast` with a 7-round tool loop, a final no-tools JSON turn, honest `UNKNOWN` scoring, and zero API errors. Verbatim per-call transcripts are stored next to each run.
+- `PROTOCOL.md` Section 5: pre-registration versus executed scope, the calibration log, and the reasoning-budget correction for no-tool text arms.
+- `scripts/bench_view.py`, a single view model shared by the README, the studio, and every SVG, so no number is typed by hand.
+- Studio: segmented tabs, theme toggle that swaps every themed SVG, executive callout, five-stage architecture figure, KPI micro-bars, wipe throughput chart, responsive results chart redrawn on tab switch and resize, and a chairside HUD fed by real cached model transcripts with badges for measured, verbatim, deterministic, and illustrative content.
+- A secondary, post hoc Track B raw scorer (`raw_accuracy_whole_cartridge`) that also accepts the whole-cartridge floor of a fractional limit, reported next to the pre-registered exact-match metric.
+- `CITATION.cff` with the AHA 2021, AAOMS 2022, and ADA 2019 guideline references.
+- Tests for JSON to README, HTML, and SVG parity (including exact API error counts), build reproducibility, version consistency, editorial rules, and the notebook server message converter.
+
+### Changed
+
+- The build regenerates all eight SVG figures from JSON on every run and copies them to `docs/assets/`.
+- No-tool text arms (Track B raw dosing, Track C citations) use a 16,384-token output budget and record truncation, because reasoning models returned empty content at 1,024 tokens.
+- Kaggle and Colab notebook server: multi-turn tool-call history is serialized into alternating Gemma turns, and native Gemma tool calls are parsed before JSON fallbacks.
+- Package version 1.0.0. Local triad and autorun state in `.autorun/` is ignored by git.
+
+### Removed
+
+- `data/medgemma2_e4b_results.json`, a stale duplicate that showed a pre-calibration Track C score. The canonical MedGemma record lives in `data/oralagent_bench_results.json` with its source runs in `data/runs/`.

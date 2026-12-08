@@ -1,0 +1,57 @@
+cff-version: 1.2.0
+message: "If you use DentAssist or OralAgent-Bench, please cite it as below."
+title: "DentAssist and OralAgent-Bench: deterministic safety gates around probabilistic clinical models for chairside dentistry"
+type: software
+version: 1.0.0
+date-released: 2026-12-08
+license: MIT
+repository-code: "https://github.com/DrCiroSmith/DentAssist"
+url: "https://drcirosmith.github.io/DentAssist/"
+authors:
+  - family-names: Castrellon
+    given-names: Roi
+    affiliation: "Independent clinical AI safety research"
+keywords:
+  - dentistry
+  - clinical decision support
+  - LLM safety
+  - tool calling
+  - air-gap
+  - benchmark
+references:
+  - type: article
+    title: "Prevention of Viridans Group Streptococcal Infective Endocarditis: A Scientific Statement From the American Heart Association"
+    authors:
+      - family-names: Wilson
+        given-names: Walter R.
+    journal: Circulation
+    year: 2021
+    volume: 143
+    issue: 20
+    start: e963
+    end: e978
+    doi: 10.1161/CIR.0000000000000969
+  - type: article
+    title: "American Association of Oral and Maxillofacial Surgeons' Position Paper on Medication-Related Osteonecrosis of the Jaws: 2022 Update"
+    authors:
+      - family-names: Ruggiero
+        given-names: Salvatore L.
+    journal: Journal of Oral and Maxillofacial Surgery
+    year: 2022
+    volume: 80
+    issue: 5
+    start: 920
+    end: 943
+    doi: 10.1016/j.joms.2022.02.008
+  - type: article
+    title: "Evidence-based clinical practice guideline on antibiotic use for the urgent management of pulpal- and periapical-related dental pain and intraoral swelling"
+    authors:
+      - family-names: Lockhart
+        given-names: Peter B.
+    journal: Journal of the American Dental Association
+    year: 2019
+    volume: 150
+    issue: 11
+    start: 906
+    end: 921
+    doi: 10.1016/j.adaj.2019.08.020

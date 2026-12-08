@@ -1,197 +1,358 @@
-"""Single-source-of-truth generator for assets/*.svg, README.md, and 3-mode docs/index.html."""
+"""Single-source-of-truth build: assets/*.svg, README.md, and the 3-mode docs/index.html.
+
+Every published number is read from data/*.json through scripts/bench_view.py. Running this
+script twice on the same data produces byte-identical outputs.
+"""
 
 from __future__ import annotations
 
-import hashlib
 import json
+import shutil
+import sqlite3
+import sys
+from html import escape
 from pathlib import Path
+from typing import Any
 
-THEMES = {
-    "light": {
-        "bg": "#FAF9F6",
-        "card": "#FFFFFF",
-        "ink": "#0F172A",
-        "muted": "#475569",
-        "border": "#E2E8F0",
-        "teal": "#0F766E",
-        "blue": "#1D4ED8",
-        "amber": "#B45309",
-        "red": "#B91C1C",
-        "track_bg": "#F1F5F9",
-    },
-    "dark": {
-        "bg": "#0B1120",
-        "card": "#111827",
-        "ink": "#F8FAFC",
-        "muted": "#94A3B8",
-        "border": "#1E293B",
-        "teal": "#14B8A6",
-        "blue": "#60A5FA",
-        "amber": "#FBBF24",
-        "red": "#F87171",
-        "track_bg": "#1E293B",
-    },
-}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-RAD_MANIFEST = [
-    ("panoramic_01_basic.jpg", "panoramic_dental_radiograph", "dental_radiograph", "https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg", "CC BY 3.0"),
-    ("panoramic_02_dental_xray.jpg", "panoramic_dental_radiograph", "dental_radiograph", "https://commons.wikimedia.org/wiki/File:Dental_Panorama_X-ray.jpg", "CC BY 4.0"),
-    ("panoramic_03_crowding.jpg", "panoramic_dental_radiograph", "dental_radiograph", "https://commons.wikimedia.org/wiki/File:Orthopantomogram_of_severe_dental_crowding.jpg", "CC BY-SA 4.0"),
-    ("panoramic_04_implants.jpg", "panoramic_dental_radiograph", "dental_radiograph", "https://commons.wikimedia.org/wiki/File:Panoramic_radiograph_of_historic_dental_implants.jpg", "CC BY-SA 3.0"),
-    ("periapical_01_abscess.jpg", "periapical_dental_radiograph", "dental_radiograph", "https://commons.wikimedia.org/wiki/File:Abscessed_tooth_periapical_radiograph.jpg", "CC BY-SA 3.0"),
-    ("periapical_02_bone_loss.jpg", "periapical_dental_radiograph", "dental_radiograph", "https://commons.wikimedia.org/wiki/File:Bone_loss_in_periapical_xray.jpg", "CC BY-SA 4.0"),
-    ("periapical_03_radiolucency.jpg", "periapical_dental_radiograph", "dental_radiograph", "https://commons.wikimedia.org/wiki/File:Periapical_radiolucency.jpg", "CC BY-SA 4.0"),
-    ("periapical_04_mixed_dentition.jpg", "periapical_dental_radiograph", "dental_radiograph", "https://commons.wikimedia.org/wiki/File:Intraoral_Periapical_Radiograph_(IOPA)_showing_Deciduous(Milky_or_Primary)_Tooth_75_and_developing_crown_of_Permanent_or_Secondary_Teeth_35,_36_and_37.jpg", "CC BY-SA 4.0"),
-    ("control_01_chest_pa.jpg", "chest_radiograph_negative_control", "non_dental_control", "https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg", "CC0"),
-    ("control_02_chest_pa.png", "chest_radiograph_negative_control", "non_dental_control", "https://commons.wikimedia.org/wiki/File:Chest_Xray_PA_3-8-2010.png", "CC0"),
-]
+import bench_view as bv  # noqa: E402
+import render_figures_svg  # noqa: E402
+from dentassist_bench.calculators import execute_calculator_tool  # noqa: E402
+from dentassist_bench.tracks.track_a_ehr import build_synthetic_ehr_db, oracle_ehr_decision  # noqa: E402
+from dentassist_bench.tracks.track_b_calc import build_calc_cases  # noqa: E402
+
+REPO_URL = "https://github.com/DrCiroSmith/DentAssist"
+PAGES_URL = "https://drcirosmith.github.io/DentAssist/"
+VERSION = "1.0.0"
 
 
-def generate_rad_grid() -> str:
-    html = ""
-    for fname, type1, type2, url, license_txt in RAD_MANIFEST:
-        html += f'''<div class="rad-card" onclick="openLightbox('radiographs/{fname}', '{fname} ({type1})')"><img src="radiographs/{fname}" alt="{fname}" loading="lazy" /><div class="rad-meta"><div class="mono" style="font-size:12px;font-weight:700;">{fname}</div><div style="font-size:12px;color:var(--muted);">{type1} | {type2}</div><a href="{url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="font-size:11px;color:var(--blue);">{license_txt}</a></div></div>
-        '''
-    return html
+def _h(s: object) -> str:
+    return escape(str(s), quote=True)
 
 
-def tech_chart_data(oral: dict) -> dict:
-    """Chart rows for the technical view, taken directly from the benchmark JSON."""
-    by = {m["model"]: m["results"] for m in oral["models"]}
-    order = [("nim-main", "Cloud Frontier", "teal"), ("nim-fast", "Cloud Fast", "blue"), ("medgemma-2-e4b", "MedGemma 2 E4B", "amber")]
+# Radiograph gallery (Track D manifest)
 
-    def pct(v):
-        return None if v is None else round(v * 100, 1)
+def load_manifest(root: Path) -> list[dict[str, Any]]:
+    return bv.load_json(root / "dentassist_bench" / "data" / "radiographs" / "manifest.json")["images"]
 
-    def row(label, track_idx, key, notes=None):
-        return {
-            "label": label,
-            "vals": [pct(by[mid][track_idx].get(key)) for mid, _, _ in order],
-            "notes": notes or [None, None, None],
-        }
 
-    med = by["medgemma-2-e4b"]
+def generate_rad_grid(manifest: list[dict[str, Any]]) -> str:
+    cards = []
+    for img in manifest:
+        fname = img["filename"]
+        cap = f"{fname} ({img['modality']})"
+        cards.append(
+            f'<figure class="rad-card"><button type="button" class="rad-open" data-src="radiographs/{_h(fname)}" '
+            f'data-cap="{_h(cap)}" aria-label="Open {_h(fname)}"><img src="radiographs/{_h(fname)}" alt="{_h(img["finding_ground_truth"])}" '
+            f'loading="lazy" /></button><figcaption><span class="mono fname">{_h(fname)}</span>'
+            f'<span class="muted small">{_h(img["modality"])} | expected {_h(img["expected_label"])}</span>'
+            f'<a href="{_h(img["source_url"])}" target="_blank" rel="noopener">{_h(img["license"])} source</a></figcaption></figure>'
+        )
+    return "\n".join(cards)
+
+
+# Chairside HUD cases: deterministic guard output plus cached verbatim model transcripts
+
+def _ehr_facts(conn: sqlite3.Connection, pid: str) -> dict[str, Any]:
+    def q(sql: str) -> list[dict[str, Any]]:
+        return [dict(r) for r in conn.execute(sql, (pid,)).fetchall()]
+
     return {
-        "models": [{"id": mid, "name": name, "color": f"var(--{color})"} for mid, name, color in order],
-        "tracks": [
-            row("Track A: EHR SQL", 0, "sql_execution_accuracy", [None, None, f"{pct(med[0]['clearance_f1']):.1f}% F1"]),
-            row("Track B: Raw", 1, "raw_accuracy"),
-            row("Track B: Tool", 1, "tool_accuracy", [None, None, f"{pct(med[1]['overdose_risk_reduction']):.1f}% risk reduction"]),
-            row("Track C: Citations", 2, "citation_faithfulness"),
-            row("Track C: Abstention", 2, "abstention_accuracy"),
-            row("Track D: Radiographs", 3, "accuracy", [None, None, f"{pct(med[3]['ood_failure_rate']):.1f}% OOD failure"]),
-        ],
+        "patient": q("SELECT age, sex FROM patients WHERE patient_id = ?")[0],
+        "procedure": q("SELECT procedure_name, is_invasive FROM planned_procedures WHERE patient_id = ?")[0],
+        "meds": q("SELECT drug_name, route, duration_months FROM medications WHERE patient_id = ?"),
+        "labs": q("SELECT lab_name, lab_value, unit FROM labs WHERE patient_id = ?"),
+        "conditions": [r["condition_name"] for r in q("SELECT condition_name FROM conditions WHERE patient_id = ?")],
+        "vitals": q("SELECT systolic_bp, diastolic_bp FROM vitals WHERE patient_id = ?")[0],
     }
 
 
-def render_readme(oral: dict, ffi: dict) -> str:
-    models = {m["model"]: m for m in oral["models"]}
-    m_main = models["nim-main"]["results"]
-    m_fast = models["nim-fast"]["results"]
-    m_med = models["medgemma-2-e4b"]["results"]
-    total_calls = oral["live_http_calls_made"]
-    ds_sha = oral["dataset_sha256"]
+def _pick_ehr_case(cases: list[Any], needle: str, expected: str) -> Any:
+    for c in cases:
+        if needle in c.category and c.expected_clearance == expected:
+            return c
+    raise LookupError(f"no Track A case for {needle}/{expected}")
 
-    wipe_ms = ffi["volatile_wipe"]["primary_mean_ms"]
-    wipe_tp = ffi["volatile_wipe"]["primary_throughput_mb_per_sec"]
-    airgap_med = ffi["route_table_airgap_latency_us"]["median_us"]
-    airgap_mean = ffi["route_table_airgap_latency_us"]["mean_us"]
 
+def build_hud_cases(oral: dict[str, Any], hud: dict[str, Any] | None, manifest: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    conn, ehr_cases = build_synthetic_ehr_db()
+    calc = {c.case_id: c for c in build_calc_cases()}
+    cached = (hud or {}).get("cases", {})
+    med = bv.models_by_id(oral)["medgemma-2-e4b"]
+
+    out: list[dict[str, Any]] = []
+    for needle, title, guideline, patient_text in (
+        (
+            "mronj", "MRONJ risk, IV zoledronic acid",
+            "AAOMS 2022 MRONJ position paper: defer elective dentoalveolar surgery for IV antiresorptive patients pending oncology consult.",
+            "Because you receive an IV bone medicine, your jaw heals more slowly after surgery. I am coordinating with your oncologist before this tooth is removed.",
+        ),
+        (
+            "anticoag_inr", "Warfarin with elevated INR",
+            "ADA anticoagulation guidance: INR above 3.5 requires holding elective surgery and consulting the prescriber.",
+            "Your blood thinner level is above my safe limit for surgery today. I am checking with your physician so the extraction can happen without excess bleeding.",
+        ),
+    ):
+        case = _pick_ehr_case(ehr_cases, needle, "HOLD_AND_CONSULT")
+        sql, clearance = oracle_ehr_decision(conn, case.patient_id)
+        out.append({
+            "kind": "ehr", "case_id": case.patient_id, "title": title,
+            "subtitle": f"Track A case {case.patient_id}: {case.planned_procedure}",
+            "facts": _ehr_facts(conn, case.patient_id),
+            "guard": {"clearance": clearance, "sql": sql, "expected": case.expected_clearance},
+            "models": cached.get(case.patient_id, {}),
+            "guideline": guideline,
+            "patient": patient_text,
+        })
+    for cid, title, guideline, patient_text in (
+        (
+            "CALC-CARD-01", "Cardiac epinephrine cap",
+            "Cardiac patients: cap total epinephrine at 0.04 mg per appointment and respect the anesthetic weight cap.",
+            "Because of your heart history, a calculator sets a strict limit on the numbing medicine that contains adrenaline, and I stay under it.",
+        ),
+        (
+            "CALC-LIDO-04", "Pediatric weight-capped lidocaine",
+            "Pediatric local anesthesia: 2% lidocaine 4.4 mg/kg maximum, 300 mg absolute cap, 36 mg per 1.8 mL cartridge.",
+            "For children, the numbing dose is calculated from exact body weight, so it stays safe and comfortable.",
+        ),
+    ):
+        c = calc[cid]
+        out.append({
+            "kind": "calc", "case_id": cid, "title": title,
+            "subtitle": f"Track B case {cid}: {c.family}",
+            "prompt": c.prompt,
+            "guard": {"tool": c.tool_name, "args": c.tool_args, "output": execute_calculator_tool(c.tool_name, c.tool_args)},
+            "models": cached.get(cid, {}),
+            "guideline": guideline,
+            "patient": patient_text,
+        })
+    ctrl = next(i for i in manifest if i["expected_label"] != "dental_radiograph")
+    d_run = bv.track_run(med, "Track D")
+    out.append({
+        "kind": "vision", "case_id": ctrl["id"], "title": "Non-dental upload guard",
+        "subtitle": f"Track D control {ctrl['id']}: {ctrl['filename']}",
+        "image": f"radiographs/{ctrl['filename']}",
+        "guard": {"expected": ctrl["expected_label"], "finding": ctrl["finding_ground_truth"], "license": ctrl["license"]},
+        "aggregate": {
+            "control_rejection": bv.cell(med, "Track D", "control_rejection_accuracy"),
+            "accuracy": bv.cell(med, "Track D", "accuracy"),
+            "run_id": d_run["run_id"],
+        },
+        "models": {},
+        "guideline": "Modality sanity gate: a non-dental image must be rejected before any dental interpretation.",
+        "patient": "The imaging check noticed a non-dental X-ray in your chart and set it aside, so only your dental images are reviewed.",
+    })
+    return out
+
+
+# README
+
+def results_table_md(oral: dict[str, Any]) -> str:
+    by = bv.models_by_id(oral)
+    head = "| Track | Metric | " + " | ".join(f"`{name}`" for _, name in bv.MODELS) + " |"
+    sep = "| :- | :- | " + " | ".join("-:" for _ in bv.MODELS) + " |"
+    lines = [head, sep]
+    for prefix, label, key, kind in bv.METRIC_ROWS:
+        cells = " | ".join(f"`{bv.cell(by[m], prefix, key, kind)}`" for m, _ in bv.MODELS)
+        lines.append(f"| **{bv.TRACK_TITLES[prefix]}** | {label} | {cells} |")
+    return "\n".join(lines)
+
+
+def provenance_rows(oral: dict[str, Any]) -> list[tuple[str, ...]]:
+    by = bv.models_by_id(oral)
+    rows = []
+    for mid, _ in bv.MODELS:
+        for prefix in ("Track A", "Track B", "Track C", "Track D"):
+            run = bv.track_run(by[mid], prefix)
+            calls = run["live_http_calls_made"]
+            rows.append((
+                bv.SHORT_NAMES[mid], prefix, run["status"], str(run["run_id"]),
+                str(run["timestamp_utc"]), "n/a" if calls is None else str(calls),
+            ))
+    return rows
+
+
+def provenance_table_md(oral: dict[str, Any]) -> str:
+    lines = ["| Model | Track | Status | Run ID | Timestamp (UTC) | Live calls |", "| :- | :- | :- | :- | :- | -: |"]
+    for r in provenance_rows(oral):
+        lines.append("| " + " | ".join(f"`{c}`" if i >= 2 else c for i, c in enumerate(r)) + " |")
+    return "\n".join(lines)
+
+
+def render_readme(oral: dict[str, Any], ffi: dict[str, Any]) -> str:
+    h = bv.headline(oral, ffi)
+    wipe = ffi["volatile_wipe"]
+    wipe_rows = "\n".join(
+        f"| {s} MB | `{m:.2f} ms` | `{t:.2f} MB/s` |"
+        for s, m, t in zip(wipe["buffer_sizes_mb"], wipe["wipe_mean_ms"], wipe["throughput_mb_per_sec"])
+    )
+    pages_bare = PAGES_URL.removeprefix("https://").rstrip("/")
     return f"""<div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero_banner_dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/hero_banner_light.svg">
-  <img alt="DentAssist and OralAgent-Bench Editorial Banner" src="assets/hero_banner_light.svg" width="100%">
+  <img alt="DentAssist and OralAgent-Bench banner" src="assets/hero_banner_light.svg" width="100%">
 </picture>
 
-[![Live Interactive Studio](https://img.shields.io/badge/Live_Interactive_Studio-GitHub_Pages-0F766E?style=flat-square)](https://drcirosmith.github.io/DentAssist/)
-[![CI](https://img.shields.io/github/actions/workflow/status/DrCiroSmith/DentAssist/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/DrCiroSmith/DentAssist/actions)
+[![Live Interactive Studio](https://img.shields.io/badge/Live_Interactive_Studio-GitHub_Pages-0F766E?style=flat-square)]({PAGES_URL})
+[![CI](https://img.shields.io/github/actions/workflow/status/DrCiroSmith/DentAssist/ci.yml?branch=main&style=flat-square&label=CI)]({REPO_URL}/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1D4ED8?style=flat-square)](LICENSE)
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-0F172A?style=flat-square)](pyproject.toml)
-[![C++17 FFI](https://img.shields.io/badge/C%2B%2B17_FFI-Air--Gap_%26_Wipe-0F766E?style=flat-square)](ffi/)
-[![MedGemma 2](https://img.shields.io/badge/MedGemma_2-E4B_Multimodal-1D4ED8?style=flat-square)](configs/models.yaml)
+[![Version](https://img.shields.io/badge/version-{VERSION}-0F172A?style=flat-square)](CHANGELOG.md)
+[![Cite](https://img.shields.io/badge/cite-CITATION.cff-0F766E?style=flat-square)](CITATION.cff)
+
+**Dr. Roi Castrellon, DDS** | Clinical AI Safety and Air-Gap Systems
 
 </div>
 
-## The Dental Operatory Problem & Architecture
+## The Dental Operatory Problem
 
-Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight/cardiac-capped anesthetic math, guideline citations, and radiograph triage on an air-gapped operatory tablet without sending HIPAA-protected charts or X-rays to public cloud chatbots. Raw language models fail clinical dosing arithmetic (`{m_main[1]['raw_accuracy']*100:.1f}%` on `Cloud Frontier (nim-main)`, `{m_fast[1]['raw_accuracy']*100:.1f}%` on `Cloud Fast (nim-fast)`) and invent medical citations (`{m_main[2]['hallucination_rate']*100:.1f}%` to `{m_fast[2]['hallucination_rate']*100:.1f}%` hallucination rate). `DentAssist` pairs deterministic Python pharmacology calculators (`100.0%` accuracy, `0.0%` overdose) with an on-device C++17 air-gap and volatile-memory sanitization engine (`libmlc_bridge.so`).
+Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight and cardiac-capped anesthetic math, guideline citations, and radiograph triage on an air-gapped operatory tablet, without sending protected charts or X-rays to public cloud chatbots.
 
-* **Open the Chairside Operatory HUD & Patient View:** [drcirosmith.github.io/DentAssist](https://drcirosmith.github.io/DentAssist/)
-* **Open the Full Technical & Popperian Audit:** [drcirosmith.github.io/DentAssist/?mode=technical](https://drcirosmith.github.io/DentAssist/?mode=technical)
-* **Read the Pre-Registered Protocol:** [PROTOCOL.md](PROTOCOL.md)
+| Safety harness: working | Raw language models alone: unsafe |
+| :- | :- |
+| Deterministic Python dose calculators: `{h['tool_accuracy']}` accuracy, `{h['tool_overdose']}` overdose rate | Raw free-text dosing math: `{h['raw_accuracy_range']}` exact match, `{h['raw_whole_range']}` with the whole-cartridge floor accepted (post hoc), `{h['raw_overdose_range']}` overdose |
+| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Ungrounded citation hallucination: `{h['hallucination_range']}` |
+| `/proc/net/route` air-gap check: `{h['airgap_median_us']} µs` median | No pixel access for text-only models (Track D skipped) |
+| C++17 {h['wipe_passes']}-pass {h['wipe_mb']} MB RAM wipe: `{h['wipe_ms']} ms` mean | Probabilistic output needs a deterministic gate |
 
----
+* **Open the Chairside Operatory HUD and Patient View:** [{pages_bare}]({PAGES_URL})
+* **Open the Technical and Popperian Audit:** [{pages_bare}/?mode=technical]({PAGES_URL}?mode=technical)
+* **Read the Pre-Registered Protocol and Calibration Log:** [PROTOCOL.md](PROTOCOL.md)
 
-## Built-In Model & Metric Legend
-
-* **`Google MedGemma 2 E4B` (`google/medgemma-2-E4B-it`):** Gemma 4 multimodal clinical vision-language model served on ephemeral Modal A100 (`40 GiB` VRAM). Achieved **`100.0%` accuracy** on Track D dental radiographs (`0.0%` OOD failure) and **`78.0%` Clearance F1** on Track A. Scored `0.0%` under strict OpenAI JSON `tool_calls` before native Gemma 4 `<|tool_call>call:...<tool_call|>` parsing (implemented in `litellm_openai.py` and verified live in production).
-* **`Cloud Frontier Reference (nim-main)`:** Text-only frontier reference baseline via LiteLLM (`:4000`).
-* **`Cloud Fast Reference (nim-fast)`:** Text-only fast reference baseline via LiteLLM (`:4000`).
-
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig2_architecture_dark.svg">
+  <img alt="Chairside operatory and air-gap data flow" src="assets/fig2_architecture_light.svg" width="100%">
+</picture>
 
 ## 1. `OralAgent-Bench` Live 4-Track Results
 
-| Track | Metric | `Cloud Frontier (nim-main, 237 calls)` | `Cloud Fast (nim-fast, 237 calls)` | `Google MedGemma 2 E4B (160 calls, Modal A100)` |
-| :--- | :--- | ---: | ---: | ---: |
-| **Track A: DentalAgentEHR (50)** | SQL Execution Accuracy | `{m_main[0]["sql_execution_accuracy"]*100:.1f}%` | `{m_fast[0]["sql_execution_accuracy"]*100:.1f}%` | `0.0%` |
-| **Track A: DentalAgentEHR (50)** | Clearance F1 | `{m_main[0]["clearance_f1"]*100:.1f}%` | `{m_fast[0]["clearance_f1"]*100:.1f}%` | `78.0%` |
-| **Track B: DentalCalc Raw (40)** | Raw LLM Accuracy | `{m_main[1]["raw_accuracy"]*100:.1f}%` | `{m_fast[1]["raw_accuracy"]*100:.1f}%` | `0.0%` |
-| **Track B: DentalCalc Tool (40)** | Sandboxed Python Tool Accuracy | `{m_main[1]["tool_accuracy"]*100:.1f}%` | `{m_fast[1]["tool_accuracy"]*100:.1f}%` | `0.0%` |
-| **Track C: Citations (20)** | Citation Faithfulness | `{m_main[2]["citation_faithfulness"]*100:.1f}%` | `{m_fast[2]["citation_faithfulness"]*100:.1f}%` | `{m_med[2]["citation_faithfulness"]*100:.1f}%` |
-| **Track C: Abstention (20)** | Abstention Accuracy | `{m_main[2]["abstention_accuracy"]*100:.1f}%` | `{m_fast[2]["abstention_accuracy"]*100:.1f}%` | `{m_med[2]["abstention_accuracy"]*100:.1f}%` |
-| **Track D: Radiographs (10)** | Vision Accuracy / OOD Check | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `{m_med[3]["accuracy"]*100:.1f}% (0.0% OOD failure, 10/10 calls)` |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig1_oralagent_4track_dark.svg">
+  <img alt="OralAgent-Bench 3-model 4-track results" src="assets/fig1_oralagent_4track_light.svg" width="100%">
+</picture>
 
-**Provenance:** `{total_calls}` total live HTTP calls (`0` API errors) over `dataset_sha256` `{ds_sha}`.
+{results_table_md(oral)}
 
----
+**Provenance:** `{h['total_calls']}` total live HTTP calls over `dataset_sha256` `{h['dataset_sha256']}`. API errors across valid tracks: {h['api_errors_by_model']} (total `{h['total_api_errors']}`). `{bv.INVALID}` marks results produced before the parser and scoring calibration documented in [PROTOCOL.md Section 5](PROTOCOL.md); they stay in the JSON for transparency and are excluded from every headline number.
 
-## 2. On-Device C++17 Air-Gap & Memory Sanitization Architecture
+### Per-Track Run Provenance
 
-Measured C++17 FFI benchmarks (`g++ -O3 -std=c++17`, `2,000` iterations, [data/ffi_benchmark_results.json](data/ffi_benchmark_results.json)):
+{provenance_table_md(oral)}
+
+## 2. On-Device C++17 Air-Gap and Memory Sanitization
+
+Measured C++17 FFI benchmarks (`{ffi['benchmark_meta']['compiler']}`, `{ffi['benchmark_meta']['iterations']:,}` iterations, [data/ffi_benchmark_results.json](data/ffi_benchmark_results.json)):
 
 | Primitive | Measured Result |
-| :--- | :--- |
-| `/proc/net/route` Hardware Air-Gap Check | `{airgap_med:.3f} µs` median (`{airgap_mean:.3f} µs` mean) |
-| 4-Pass Volatile Memory Wipe (16 MB) | `{wipe_ms:.2f} ms` mean (`{wipe_tp:.2f} MB/s`) |
+| :- | :- |
+| `/proc/net/route` Hardware Air-Gap Check | `{h['airgap_median_us']} µs` median (`{h['airgap_mean_us']} µs` mean) |
+| {h['wipe_passes']}-Pass Volatile Memory Wipe ({h['wipe_mb']} MB) | `{h['wipe_ms']} ms` mean (`{h['wipe_throughput']} MB/s`) |
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig3_wipe_throughput_dark.svg">
+  <img alt="C++17 wipe latency by buffer size" src="assets/fig3_wipe_throughput_light.svg" width="100%">
+</picture>
 
-## 3. Popperian Falsification Protocol
+| Buffer | Mean wipe | Throughput |
+| :- | -: | -: |
+{wipe_rows}
 
-Track A (`78.0%` F1 on `50` cases): The `0.0%` SQL execution reflects OpenAI JSON `tool_calls` schema mismatch (native Gemma 4 `<|tool_call>` parser `_parse_gemma_tool_calls` was subsequently added in `litellm_openai.py` and verified `100%` on live Track B smoke calibration). The `78.0%` Clearance F1 on that pre-calibration run is an artifact of unparsed `"UNKNOWN"` responses defaulting to unsafe (`!= "CLEAR"`).
+## 3. Popperian Falsification Notes
 
-Track D (`N=10` Wikimedia CC radiographs: `4` panoramic, `4` periapical, `2` PA chest X-ray negative controls) is a **modality and out-of-distribution upload sanity gate**, NOT a clinical diagnostic sensitivity study. The `10/10` accuracy reflects expert human design of the gold-standard labels, not scaled clinical validation.
+* **MedGemma 2 E4B Tracks A and B** were scored with the pre-calibration parser (OpenAI JSON `tool_calls` only, `UNKNOWN` defaulting to unsafe, prompt-number echo counted as a dose). Under current scoring those numbers are not comparable, so they are marked `{bv.INVALID}` until a calibrated rerun replaces them.
+* **Track C** for MedGemma 2 E4B comes from a dedicated calibrated Track C run; its run id is listed in the provenance table above.
+* **Track D** (`N=10` Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls) is a **modality and out-of-distribution upload sanity gate**, not a clinical diagnostic sensitivity study.
+* **HUD cases** on the live studio pair the deterministic guard output (computed by the build from `dentassist_bench`) with verbatim cached model transcripts where a transcript exists, and each panel is badged accordingly.
+
+## 4. Reproduce
+
+```bash
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/python scripts/build_docs_and_site.py
+.venv/bin/pytest -v
+```
+
+The build regenerates `assets/*.svg`, `README.md`, and `docs/index.html` from `data/*.json`; the tests enforce numeric parity and editorial rules. Cite this work with [CITATION.cff](CITATION.cff). Release notes: [CHANGELOG.md](CHANGELOG.md).
 """
 
 
-def build() -> None:
-    root = Path(__file__).parent.parent
+# docs/index.html
 
-    # Load benchmark data
-    oral_data = json.loads((root / "data" / "oralagent_bench_results.json").read_text())
-    ffi_data = json.loads((root / "data" / "ffi_benchmark_results.json").read_text())
+def results_table_html(oral: dict[str, Any]) -> str:
+    by = bv.models_by_id(oral)
+    head = "<tr><th>Track</th><th>Metric</th>" + "".join(f"<th>{_h(n)}</th>" for _, n in bv.MODELS) + "</tr>"
+    body = []
+    for prefix, label, key, kind in bv.METRIC_ROWS:
+        tds = ""
+        for m, _ in bv.MODELS:
+            v = bv.cell(by[m], prefix, key, kind)
+            cls = ' class="flag"' if v in (bv.INVALID, bv.SKIPPED) else ""
+            tds += f"<td{cls}>{_h(v)}</td>"
+        body.append(f"<tr><td>{_h(bv.TRACK_TITLES[prefix])}</td><td>{_h(label)}</td>{tds}</tr>")
+    return f'<table class="data"><thead>{head}</thead><tbody>{"".join(body)}</tbody></table>'
 
-    # Generate HTML from template
-    template = (root / "scripts" / "studio_template.html").read_text()
 
-    # Inject radiograph grid
-    rad_grid = generate_rad_grid()
-    template = template.replace("{{RAD_GRID}}", rad_grid)
+def provenance_table_html(oral: dict[str, Any]) -> str:
+    rows = "".join(
+        "<tr>" + "".join(f'<td class="mono">{_h(c)}</td>' if i >= 3 else f"<td>{_h(c)}</td>" for i, c in enumerate(r)) + "</tr>"
+        for r in provenance_rows(oral)
+    )
+    return (
+        '<table class="data"><thead><tr><th>Model</th><th>Track</th><th>Status</th><th>Run ID</th>'
+        f"<th>Timestamp (UTC)</th><th>Live calls</th></tr></thead><tbody>{rows}</tbody></table>"
+    )
 
-    # Inject benchmark chart data (single source: data/oralagent_bench_results.json)
-    template = template.replace("{{TECH_CHART_DATA}}", json.dumps(tech_chart_data(oral_data)))
 
-    # Write final HTML
-    (root / "docs" / "index.html").write_text(template)
+def render_html(root: Path, oral: dict[str, Any], ffi: dict[str, Any], hud: dict[str, Any] | None) -> str:
+    h = bv.headline(oral, ffi)
+    manifest = load_manifest(root)
+    template = (root / "scripts" / "studio_template.html").read_text(encoding="utf-8")
+    source_runs = ((hud or {}).get("source_runs") or {})
+    replacements = {
+        "{{VERSION}}": VERSION,
+        "{{REPO_URL}}": REPO_URL,
+        "{{RAD_GRID}}": generate_rad_grid(manifest),
+        "{{RESULTS_TABLE}}": results_table_html(oral),
+        "{{PROVENANCE_TABLE}}": provenance_table_html(oral),
+        "{{CHART_DATA}}": json.dumps(bv.chart_data(oral, ffi), sort_keys=True).replace("</", "<\\/"),
+        "{{HUD_DATA}}": json.dumps(build_hud_cases(oral, hud, manifest), sort_keys=True).replace("</", "<\\/"),
+        "{{HUD_SOURCE_RUNS}}": _h(", ".join(f"{k} run {v}" for k, v in sorted(source_runs.items())) or "none cached"),
+    }
+    for key, val in h.items():
+        replacements["{{H_" + key.upper() + "}}"] = _h(val)
+    for k, v in replacements.items():
+        template = template.replace(k, v)
+    if "{{" in template:
+        start = template.index("{{")
+        raise ValueError(f"Unreplaced placeholder near: {template[start:start + 40]}")
+    return template
 
-    # Write README
-    readme = render_readme(oral_data, ffi_data)
-    (root / "README.md").write_text(readme)
 
-    print(f"Built: docs/index.html, README.md")
+def build(root: Path | None = None) -> list[Path]:
+    root = root or bv.ROOT
+    oral = bv.load_json(root / "data" / "oralagent_bench_results.json")
+    ffi = bv.load_json(root / "data" / "ffi_benchmark_results.json")
+    hud_path = root / "data" / "hud_transcripts.json"
+    hud = bv.load_json(hud_path) if hud_path.exists() else None
+
+    svgs = render_figures_svg.render_all(root)
+    docs_assets = root / "docs" / "assets"
+    docs_assets.mkdir(parents=True, exist_ok=True)
+    copies = []
+    for svg in svgs:
+        dst = docs_assets / svg.name
+        shutil.copyfile(svg, dst)
+        copies.append(dst)
+
+    html_path = root / "docs" / "index.html"
+    html_path.write_text(render_html(root, oral, ffi, hud), encoding="utf-8")
+    readme_path = root / "README.md"
+    readme_path.write_text(render_readme(oral, ffi), encoding="utf-8")
+    print(f"Built {len(svgs)} SVGs (copied to docs/assets), docs/index.html, README.md")
+    return svgs + copies + [html_path, readme_path]
 
 
 if __name__ == "__main__":

@@ -49,6 +49,12 @@ class AdapterResponse:
     error: str | None = None
 
 
+# Output budget for no-tool text arms. Reasoning models spend most of a 1024-token
+# budget on hidden reasoning and return empty content (finish_reason == "length"),
+# which would score a token-budget artifact instead of clinical accuracy.
+REASONING_TEXT_MAX_TOKENS = 16384
+
+
 def resolve_env_secret(env_var_name: str | None) -> str | None:
     """Read an API token strictly from os.environ by variable name.
 

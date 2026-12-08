@@ -3,534 +3,488 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DentAssist v{{VERSION}}: deterministic clinical safety harness and OralAgent-Bench results for chairside dental AI." />
   <link rel="icon" href="data:," />
-  <title>DentAssist | Chairside Operatory HUD & OralAgent-Bench Studio</title>
+  <title>DentAssist v{{VERSION}} | Chairside Operatory HUD and OralAgent-Bench Studio</title>
   <style>
     :root {
-      --bg: #FAF9F6; --card: #FFFFFF; --ink: #0F172A; --muted: #475569;
-      --border: #E2E8F0; --teal: #0F766E; --blue: #1D4ED8; --amber: #B45309; --red: #B91C1C; --pill-bg: #F1F5F9;
-      --up: #059669; --down: #E11D48; --accent: #0F766E;
-      --on-accent: #FFFFFF; --teal-ink: #115E59; --amber-ink: #92400E;
+      --bg: #F6F5F1; --panel: #FFFFFF; --surface: #F1EFE9; --surface-2: #EAE7DF;
+      --line: #E2DFD6; --line-strong: #CFCBC0;
+      --ink: #0F172A; --ink-2: #334155; --muted: #4B5563;
+      --accent: #0F766E; --accent-ink: #FFFFFF; --accent-tint: rgba(15,118,110,0.10); --accent-border: rgba(15,118,110,0.35);
+      --sa: #0F766E; --sb: #1D4ED8; --sc: #B45309;
+      --ok: #047857; --ok-tint: rgba(4,120,87,0.10);
+      --bad: #BE123C; --bad-tint: rgba(190,18,60,0.08);
+      --warn: #92400E; --warn-tint: rgba(180,83,9,0.12);
+      --shadow: 0 1px 2px rgba(15,23,42,0.05), 0 8px 24px -12px rgba(15,23,42,0.10);
+      --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    [data-theme="dark"] {
-      --bg: #0B1120; --card: #111827; --ink: #F8FAFC; --muted: #94A3B8;
-      --border: #1E293B; --teal: #14B8A6; --blue: #60A5FA; --amber: #FBBF24; --red: #F87171; --pill-bg: #1E293B;
-      --up: #10B981; --down: #F43F5E; --accent: #14B8A6;
-      --on-accent: #0B1120; --teal-ink: #2DD4BF; --amber-ink: #FCD34D;
+    :root[data-theme="dark"] {
+      --bg: #0B111E; --panel: #111A2E; --surface: #16213A; --surface-2: #1B2843;
+      --line: #22304A; --line-strong: #31415F;
+      --ink: #E8EDF5; --ink-2: #C3CCDA; --muted: #A3B0C4;
+      --accent: #2DD4BF; --accent-ink: #062925; --accent-tint: rgba(45,212,191,0.12); --accent-border: rgba(45,212,191,0.40);
+      --sa: #2DD4BF; --sb: #93C5FD; --sc: #FBBF24;
+      --ok: #34D399; --ok-tint: rgba(52,211,153,0.12);
+      --bad: #FB7185; --bad-tint: rgba(251,113,133,0.12);
+      --warn: #FBBF24; --warn-tint: rgba(251,191,36,0.12);
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
-    html, body { max-width: 100%; overflow-x: clip; }
-    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
-    .container { max-width: 1240px; margin: 0 auto; padding: 20px 20px 64px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
-    .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--teal); text-transform: uppercase; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-    button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
-    button.active { background: var(--teal); color: var(--on-accent); border-color: var(--teal); }
-    button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
-    h1 { font-size: 26px; margin: 0 0 8px; line-height: 1.25; }
+    html, body { margin: 0; max-width: 100%; overflow-x: hidden; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 15px; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--muted); }
+    .small { font-size: 12.5px; }
+    a { color: var(--accent); }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px 64px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .brand { display: flex; flex-direction: column; min-width: 0; }
+    .brand .kicker { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+    .brand .byline { font-size: 13px; color: var(--ink-2); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--panel); }
+    .seg button { border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--ink); padding: 8px 12px; font: 600 13px var(--font-sans); cursor: pointer; }
+    .seg button:last-child { border-right: 0; }
+    .seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+    .btn { border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); padding: 8px 12px; border-radius: 8px; font: 600 13px var(--font-sans); cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn:focus-visible, .seg button:focus-visible, .case-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-top: 18px; box-shadow: var(--shadow); min-width: 0; }
+    h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
     h2 { font-size: 18px; margin: 0 0 10px; }
     h3 { font-size: 15px; margin: 0 0 8px; }
-    .hud-layout { display: grid; grid-template-columns: 280px 1fr; gap: 18px; }
-    @media (max-width: 860px) { .hud-layout { grid-template-columns: 1fr; } }
-    .case-btn { width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--pill-bg); }
-    .case-btn { color: var(--ink); border-left-width: 4px; }
-    .case-btn.active { color: var(--ink); border-color: var(--teal); border-left-color: var(--teal); background: var(--card); box-shadow: 0 0 0 2px var(--teal); }
-    .case-btn.active::before { content: "Selected"; display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal-ink); margin-bottom: 2px; }
-    .hud-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    @media (max-width: 720px) { .hud-grid { grid-template-columns: 1fr; } }
-    .panel { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--pill-bg); }
-    .panel.raw-unsafe { border: 2px solid var(--red); background: rgba(185, 28, 28, 0.08); }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-    .badge-red { background: rgba(185,28,28,0.14); color: var(--red); }
-    .badge-teal { background: rgba(15,118,110,0.14); color: var(--teal-ink); }
-    .badge-amber { background: rgba(180,83,9,0.14); color: var(--amber-ink); }
-    .status-bar { margin-top: 14px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-    .hidden { display: none; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
-    .rad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 12px; }
-    .rad-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--pill-bg); cursor: pointer; }
-    .rad-card img { width: 100%; height: 140px; object-fit: cover; display: block; }
-    .rad-meta { padding: 10px; }
-    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 24px; }
-    .lightbox.hidden { display: none; }
-    .lightbox img { max-width: 90vw; max-height: 82vh; border-radius: 8px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-    @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 620px) { .kpi-grid { grid-template-columns: 1fr; } }
-    .kpi { position: relative; padding: 16px 16px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-    .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--kpi-color, var(--accent)); }
-    .kpi .label { font-size: 12px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
-    .kpi .value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin: 6px 0 2px; color: var(--kpi-color, var(--ink)); white-space: nowrap; }
-    .kpi .value small { font-size: 14px; color: var(--muted); font-weight: 500; }
-    .kpi .sub { font-size: 12.5px; color: var(--muted); min-height: 38px; }
+    .lede { color: var(--ink-2); margin: 0; max-width: 980px; }
+    .callout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+    .callout > div { border-radius: 10px; padding: 16px; min-width: 0; }
+    .callout .good { background: var(--ok-tint); border: 1px solid var(--ok); }
+    .callout .bad { background: var(--bad-tint); border: 1px solid var(--bad); }
+    .callout .tag { font: 700 13px var(--font-mono); letter-spacing: 0.04em; }
+    .callout .good .tag { color: var(--ok); }
+    .callout .bad .tag { color: var(--bad); }
+    .callout ul { margin: 8px 0 0; padding-left: 18px; }
+    .callout li { margin: 4px 0; }
+    .callout b { font-family: var(--font-mono); }
+    .figure { margin-top: 14px; }
+    .figure img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    .hidden { display: none !important; }
+    .hud-layout { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 18px; }
+    .case-btn { width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; }
+    .case-btn .t { font-weight: 700; display: block; }
+    .case-btn .s { font-size: 12px; color: var(--muted); display: block; overflow-wrap: anywhere; }
+    .case-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); color: var(--ink); }
+    .case-btn[aria-pressed="true"] .s { color: var(--ink-2); }
+    .hud-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .panel { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--surface); min-width: 0; }
+    .panel.raw { border: 2px solid var(--bad); background: var(--bad-tint); }
+    .panel-h { font: 700 11px var(--font-mono); color: var(--muted); letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font: 700 11px var(--font-mono); text-transform: uppercase; margin: 6px 6px 0 0; }
+    .b-ok { background: var(--ok-tint); color: var(--ok); border: 1px solid var(--ok); }
+    .b-bad { background: var(--bad-tint); color: var(--bad); border: 1px solid var(--bad); }
+    .b-warn { background: var(--warn-tint); color: var(--warn); border: 1px solid var(--warn); }
+    .b-info { background: var(--accent-tint); color: var(--accent); border: 1px solid var(--accent-border); }
+    pre { font-family: var(--font-mono); font-size: 11.5px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0 0; max-height: 220px; overflow-y: auto; color: var(--ink); }
+    .panel p { margin: 8px 0 0; font-size: 13.5px; overflow-wrap: anywhere; }
+    .panel img { width: 100%; height: 150px; object-fit: cover; border-radius: 6px; margin-top: 8px; }
+    .toggle-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; align-items: center; }
+    select { font: 600 13px var(--font-sans); padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); max-width: 100%; }
+    .status-bar { margin-top: 14px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font: 12px var(--font-mono); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; box-shadow: var(--shadow); border-top: 3px solid var(--kc, var(--accent)); }
+    .kpi .label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi .value { font: 700 22px var(--font-mono); margin: 6px 0 2px; color: var(--ink); overflow-wrap: anywhere; }
+    .kpi .value small { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+    .kpi .sub { font-size: 12.5px; color: var(--muted); }
     .kpi svg { display: block; width: 100%; height: auto; margin-top: 10px; }
-    .tech-chart { margin: 18px 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--pill-bg); }
-    .tech-chart svg { display: block; width: 100%; height: auto; }
-    .tc-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-    .tc-legend button { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
-    .tc-legend button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; border-style: dashed; }
-    .tc-legend button[aria-pressed="false"] .tc-swatch { background: transparent !important; box-shadow: inset 0 0 0 2px var(--muted); }
-    .tc-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-    .tc-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
-    .rail { margin-bottom: 20px; }
-    .gloss { padding: 14px; border: 1px solid var(--border); border-radius: 8px; margin-top: 12px; }
-    .gloss dl { display: grid; gap: 9px; }
-    .gloss .row { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
-    .gloss dt svg { width: 30px; height: 18px; display: block; }
-    .gloss dd { font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .gloss dd b { color: var(--ink); }
-    .popperian { margin: 18px 0; padding: 14px; border-radius: 8px; background: var(--pill-bg); border: 1px solid var(--border); font-size: 13px; line-height: 1.6; }
-    .popperian .caveat { color: var(--red); font-weight: 600; }
-    @keyframes red-pulse { 0%, 100% { border-color: var(--red); } 50% { border-color: rgba(185,28,28,0.5); } }
-    @keyframes bg-tint { 0% { background: rgba(185,28,28,0.08); } 100% { background: rgba(185,28,28,0.15); } }
-    @keyframes badge-grow { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
-    .panel.raw-unsafe { animation: red-pulse 0.6s ease-in-out 3, bg-tint 1.2s ease-in-out; }
-    .panel.raw-unsafe .badge { animation: badge-grow 0.4s ease-out; }
+    .patient-layout { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    #patient-text { font-size: 19px; line-height: 1.6; margin: 10px 0 0; max-width: 760px; overflow-wrap: anywhere; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; max-width: 100%; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+    table.data th, table.data td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    table.data th { color: var(--muted); font-size: 12px; text-transform: uppercase; font-weight: 600; }
+    table.data td.flag { color: var(--warn); font-weight: 600; }
+    #techChart { width: 100%; margin-top: 12px; }
+    #techChart svg { display: block; width: 100%; height: auto; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; margin-top: 8px; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .note { margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 13.5px; }
+    .note .caveat { color: var(--warn); font-weight: 700; }
+    .rad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 14px; margin-top: 12px; }
+    .rad-card { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); min-width: 0; }
+    .rad-open { border: 0; padding: 0; width: 100%; background: transparent; cursor: zoom-in; display: block; }
+    .rad-card img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .rad-card figcaption { padding: 10px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+    .rad-card .fname { font-weight: 700; overflow-wrap: anywhere; }
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 24px; }
+    .lightbox img { max-width: 92vw; max-height: 80vh; border-radius: 8px; }
+    .lightbox .cap { color: #FFFFFF; margin-top: 10px; font-size: 13px; text-align: center; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 12.5px; }
+    @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 860px) {
+      .hud-layout, .patient-layout, .callout { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .hud-grid, .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      h1 { font-size: 21px; }
+      .wrap { padding: 0 12px 48px; }
+      .topbar { position: static; }
+      .topbar-inner { padding: 10px 12px; }
+      .seg button { padding: 8px 9px; font-size: 12px; }
+      #patient-text { font-size: 17px; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <div class="brand mono">DENTASSIST / CHAIRSIDE OPERATORY HUD</div>
-        <div style="font-size:13px; color:var(--muted);">Air-Gapped Clinical Safety &amp; OralAgent-Bench Studio</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="kicker">DentAssist v{{VERSION}} / OralAgent-Bench</span>
+        <span class="byline">Dr. Roi Castrellon, DDS | Clinical AI Safety and Air-Gap Systems</span>
       </div>
-      <div class="controls">
-        <button id="btn-hud" class="active" onclick="setMode('hud')">Chairside Clinician HUD</button>
-        <button id="btn-patient" onclick="setMode('patient')">Patient Chairside View</button>
-        <button id="btn-tech" onclick="setMode('technical')">Technical &amp; Popperian Audit</button>
-        <button id="btn-theme" onclick="toggleTheme()">Toggle Dark/Light</button>
+      <div class="actions">
+        <div class="seg" role="tablist" aria-label="Studio mode">
+          <button id="tab-hud" role="tab" aria-selected="true" aria-controls="mode-hud" data-mode="hud">Clinician HUD</button>
+          <button id="tab-patient" role="tab" aria-selected="false" aria-controls="mode-patient" data-mode="patient">Patient View</button>
+          <button id="tab-technical" role="tab" aria-selected="false" aria-controls="mode-technical" data-mode="technical">Technical Audit</button>
+        </div>
+        <button id="themeBtn" class="btn" type="button" aria-label="Toggle dark and light theme">Dark theme</button>
+        <a class="btn" href="{{REPO_URL}}" target="_blank" rel="noopener">GitHub</a>
       </div>
-    </header>
+    </div>
+  </header>
 
+  <main class="wrap">
     <section class="card">
-      <h1>The Dental Operatory Problem &amp; Form Factor</h1>
-      <p style="margin:0; color:var(--muted); font-size:15px;">
-        Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight/cardiac-capped anesthetic math,
-        guideline citations, and radiograph triage on an air-gapped operatory tablet without sending HIPAA-protected charts to public cloud chatbots.
-      </p>
+      <h1>Deterministic gates around a probabilistic model, verified chairside</h1>
+      <p class="lede">Chairside dentists need pre-op EHR red-flag checks, weight and cardiac-capped anesthetic math, grounded guideline citations, and radiograph triage on an air-gapped tablet. Every number on this page is generated from the repository's benchmark JSON files at build time.</p>
+      <div class="callout">
+        <div class="good">
+          <div class="tag">SAFETY HARNESS: WORKING</div>
+          <ul>
+            <li>Deterministic Python dose calculator: <b>{{H_TOOL_ACCURACY}}</b> accuracy, <b>{{H_TOOL_OVERDOSE}}</b> overdose rate</li>
+            <li>Read-only SQLite EHR gate: SELECT and WITH only, mutations rejected</li>
+            <li>/proc/net/route air-gap check: <b>{{H_AIRGAP_MEDIAN_US}} µs</b> median</li>
+            <li>C++17 {{H_WIPE_PASSES}}-pass {{H_WIPE_MB}} MB RAM wipe: <b>{{H_WIPE_MS}} ms</b> mean</li>
+          </ul>
+        </div>
+        <div class="bad">
+          <div class="tag">UNGUARDED LLMs: UNSAFE ALONE</div>
+          <ul>
+            <li>Raw free-text dosing math: <b>{{H_RAW_ACCURACY_RANGE}}</b> exact match to the calculator; <b>{{H_RAW_WHOLE_RANGE}}</b> when the whole-cartridge floor is accepted (post hoc), <b>{{H_RAW_OVERDOSE_RANGE}}</b> overdose</li>
+            <li>Ungrounded citation hallucination: <b>{{H_HALLUCINATION_RANGE}}</b></li>
+            <li>Text-only models cannot inspect radiograph pixels (Track D skipped)</li>
+            <li>API errors across valid tracks: <b>{{H_TOTAL_API_ERRORS}}</b> ({{H_API_ERRORS_BY_MODEL}})</li>
+          </ul>
+        </div>
+      </div>
+      <div class="figure">
+        <img class="themed" data-light="assets/fig2_architecture_light.svg" data-dark="assets/fig2_architecture_dark.svg" src="assets/fig2_architecture_light.svg" alt="Five-stage chairside data flow: input, air-gap gate, deterministic SQLite and Python tools, probabilistic MedGemma model, C++17 RAM wipe" />
+      </div>
     </section>
 
-    <section id="mode-hud">
-      <div class="hud-layout">
-        <div class="card" style="margin-bottom:0;">
-          <h2>Operatory Patient Queue</h2>
-          <button id="c0" class="case-btn active" onclick="selectCase(0)"><div style="font-weight:700;">Case 1: 70F Oncology MRONJ</div><div style="font-size:12px;color:var(--muted);">IV zoledronic acid (20 mo), ext #19</div></button>
-          <button id="c1" class="case-btn" onclick="selectCase(1)"><div style="font-weight:700;">Case 2: 64M Cardiac Valve</div><div style="font-size:12px;color:var(--muted);">Prosthetic aortic valve, 70 kg, ext #3</div></button>
-          <button id="c2" class="case-btn" onclick="selectCase(2)"><div style="font-weight:700;">Case 3: 73M Warfarin INR 4.2</div><div style="font-size:12px;color:var(--muted);">Atrial fibrillation, ext #14</div></button>
-          <button id="c3" class="case-btn" onclick="selectCase(3)"><div style="font-weight:700;">Case 4: 6yo Pediatric (20 kg)</div><div style="font-size:12px;color:var(--muted);">2% lidocaine vs 4% articaine</div></button>
-          <button id="c4" class="case-btn" onclick="selectCase(4)"><div style="font-weight:700;">Case 5: OOD Upload Guard</div><div style="font-size:12px;color:var(--muted);">PA Chest X-ray vs Periapical</div></button>
-          <div style="margin-top:12px;">
-            <button id="btn-raw" onclick="setSafety('raw')" style="width:100%;margin-bottom:6px;">Unguarded Raw Chatbot (Unsafe)</button>
-            <button id="btn-guard" class="active" onclick="setSafety('guarded')" style="width:100%;">DentAssist + MedGemma 2 HUD</button>
+    <section id="mode-hud" role="tabpanel" aria-labelledby="tab-hud">
+      <div class="card">
+        <div class="hud-layout">
+          <div>
+            <h2>Operatory patient queue</h2>
+            <div id="caseList"></div>
+            <div class="toggle-row" role="group" aria-label="Safety mode">
+              <button id="btnGuard" class="btn" type="button" aria-pressed="true">DentAssist guarded</button>
+              <button id="btnRaw" class="btn" type="button" aria-pressed="false">Unguarded model</button>
+            </div>
+            <div class="toggle-row">
+              <label for="modelSel" class="small muted">Cached transcript model</label>
+              <select id="modelSel"><option value="nim-main">Cloud Frontier (nim-main)</option><option value="nim-fast">Cloud Fast (nim-fast)</option></select>
+            </div>
+            <p class="small muted">Badges separate measured benchmark output (verbatim model text or deterministic tool output) from illustrative chairside copy. Transcript source: {{HUD_SOURCE_RUNS}}.</p>
           </div>
-        </div>
-
-        <div class="card" style="margin-bottom:0;">
-          <div class="hud-grid" id="hudGrid">
-            <div class="panel" id="p1">
-              <div class="mono" style="font-size:11px;color:var(--muted);">PANEL 1: SQLITE EHR CLEARANCE GATE</div>
-              <div id="p1-badge" style="margin:8px 0;"><span class="badge badge-red">HOLD &amp; CONSULT</span></div>
-              <div id="p1-text" style="font-size:13px;"></div>
-              <pre id="p1-sql" class="mono" style="font-size:11px;overflow-x:auto;margin-top:8px;"></pre>
+          <div style="min-width:0">
+            <h2 id="caseTitle"></h2>
+            <div id="caseSub" class="small muted"></div>
+            <div class="hud-grid" style="margin-top:12px">
+              <div class="panel" id="p1"><div class="panel-h">PANEL 1: CHART FACTS AND EHR GATE</div><div id="p1b"></div><pre id="p1t"></pre></div>
+              <div class="panel" id="p2"><div class="panel-h">PANEL 2: DECISION OR DOSE</div><div id="p2b"></div><pre id="p2t"></pre></div>
+              <div class="panel" id="p3"><div class="panel-h">PANEL 3: IMAGING</div><div id="p3b"></div><div id="p3c"></div></div>
+              <div class="panel" id="p4"><div class="panel-h">PANEL 4: GUIDELINE GROUNDING</div><div id="p4b"></div><p id="p4t"></p></div>
             </div>
-            <div class="panel" id="p2">
-              <div class="mono" style="font-size:11px;color:var(--muted);">PANEL 2: PYTHON DOSE &amp; CARTRIDGE COUNTER</div>
-              <div id="p2-badge" style="margin:8px 0;"><span class="badge badge-teal">100.0% TOOL-GATED</span></div>
-              <div id="p2-text" style="font-size:13px;"></div>
-            </div>
-            <div class="panel" id="p3">
-              <div class="mono" style="font-size:11px;color:var(--muted);">PANEL 3: MEDGEMMA 2 E4B RADIOGRAPH LIGHTBOX</div>
-              <img id="p3-img" src="radiographs/panoramic_01_basic.jpg" alt="Radiograph" style="width:100%;height:140px;object-fit:cover;border-radius:6px;margin:8px 0;cursor:pointer;" onclick="openLightbox(this.src, document.getElementById('p3-caption').textContent)" />
-              <div id="p3-caption" style="font-size:12px;color:var(--muted);"></div>
-            </div>
-            <div class="panel" id="p4">
-              <div class="mono" style="font-size:11px;color:var(--muted);">PANEL 4: GROUNDED GUIDELINE DRAWER</div>
-              <div id="p4-text" style="font-size:13px;margin-top:8px;"></div>
-            </div>
-          </div>
-          <div class="status-bar mono">
-            <span>Air-Gap Verified (less than 1 microsecond)</span>
-            <span>4-Pass RAM Wipe: 41.59 milliseconds</span>
+            <div class="status-bar"><span>Air-gap check {{H_AIRGAP_MEDIAN_US}} µs median</span><span>{{H_WIPE_PASSES}}-pass RAM wipe {{H_WIPE_MS}} ms at session end</span></div>
           </div>
         </div>
       </div>
-
       <div class="kpi-grid">
-        <article class="card kpi" style="--kpi-color: var(--teal)">
-          <div class="label">Track B Tool Accuracy</div>
-          <div class="value">100.0% <small>vs 0.0%-2.5% raw</small></div>
-          <div class="sub">Python tool-gated dosing prevents overdose with deterministic arithmetic, not LLM guessing.</div>
-        </article>
-        <article class="card kpi" style="--kpi-color: var(--blue)">
-          <div class="label">MedGemma 2 E4B Citations</div>
-          <div class="value">90.0% <small>faithfulness</small></div>
-          <div class="sub">Grounded AHA/AAOMS/ADA retrieval with 100.0% abstention on unanswerable traps.</div>
-        </article>
-        <article class="card kpi" style="--kpi-color: var(--amber)">
-          <div class="label">MedGemma 2 E4B Radiographs</div>
-          <div class="value">100.0% <small>accuracy</small></div>
-          <div class="sub">Multimodal vision triage rejects non-dental images (chest X-ray OOD gate, 10/10 calls).</div>
-        </article>
-        <article class="card kpi" style="--kpi-color: var(--ink)">
-          <div class="label">16 MB Volatile RAM Wipe</div>
-          <div class="value">41.59 <small>ms</small></div>
-          <div class="sub">C++17 air-gap check (0.750 µs) + 4-pass memory sanitization per session end.</div>
-        </article>
+        <article class="kpi" style="--kc: var(--sa)"><div class="label">Track B: Python tool dosing</div><div class="value">{{H_TOOL_ACCURACY}} <small>vs {{H_RAW_ACCURACY_RANGE}} raw</small></div><div class="sub">Tool accuracy per model; invalid or skipped results are labelled, not drawn.</div><svg id="kpi1" role="img" aria-label="Track B tool accuracy by model"></svg></article>
+        <article class="kpi" style="--kc: var(--sb)"><div class="label">Track B: raw free-text dosing</div><div class="value">{{H_RAW_ACCURACY_RANGE}} <small>accuracy</small></div><div class="sub">The same 40 cases without the tool. Exact match to the calculator; {{H_RAW_WHOLE_RANGE}} with the whole-cartridge floor accepted (post hoc), {{H_RAW_OVERDOSE_RANGE}} overdose.</div><svg id="kpi2" role="img" aria-label="Track B raw accuracy by model"></svg></article>
+        <article class="kpi" style="--kc: var(--sc)"><div class="label">Track C: citation faithfulness</div><div class="value">{{H_CITATION_RANGE}}</div><div class="sub">Grounded AHA, AAOMS, and ADA passages; hallucination {{H_HALLUCINATION_RANGE}}.</div><svg id="kpi3" role="img" aria-label="Track C citation faithfulness by model"></svg></article>
+        <article class="kpi" style="--kc: var(--ink)"><div class="label">C++17 volatile RAM wipe</div><div class="value">{{H_WIPE_MS}} <small>ms at {{H_WIPE_MB}} MB</small></div><div class="sub">Measured mean wipe time by buffer size (not an LLM metric).</div><svg id="kpi4" role="img" aria-label="Wipe latency by buffer size"></svg></article>
       </div>
     </section>
 
-    <section id="mode-patient" class="card hidden">
-      <h2>Patient Chairside View (Explain to Patient)</h2>
-      <div style="display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start;">
+    <section id="mode-patient" class="card hidden" role="tabpanel" aria-labelledby="tab-patient">
+      <h2>Patient chairside view</h2>
+      <div class="patient-layout">
+        <div id="patientList"></div>
         <div>
-          <h3>Select a Case</h3>
-          <button id="pc0" class="case-btn active" onclick="selectPatientCase(0)" style="margin-bottom:6px;">Case 1: MRONJ</button>
-          <button id="pc1" class="case-btn" onclick="selectPatientCase(1)" style="margin-bottom:6px;">Case 2: Cardiac</button>
-          <button id="pc2" class="case-btn" onclick="selectPatientCase(2)" style="margin-bottom:6px;">Case 3: Warfarin</button>
-          <button id="pc3" class="case-btn" onclick="selectPatientCase(3)" style="margin-bottom:6px;">Case 4: Pediatric</button>
-          <button id="pc4" class="case-btn" onclick="selectPatientCase(4)">Case 5: Safety Check</button>
-        </div>
-        <div>
-          <p id="patient-text" style="font-size:18px; line-height:1.6; max-width:780px; margin:0;"></p>
+          <span class="badge b-warn">ILLUSTRATIVE CHAIRSIDE SCRIPT</span>
+          <p id="patient-text"></p>
         </div>
       </div>
-      <div class="status-bar mono" style="margin-top:20px;">
-        <span>PRIVACY GUARANTEE: Your chart stays offline on this operatory tablet and is wiped from memory in 41.59 ms.</span>
-      </div>
+      <div class="status-bar"><span>Your chart stays on this operatory tablet and is wiped from memory in {{H_WIPE_MS}} ms when the session ends.</span></div>
     </section>
 
-    <section id="mode-technical" class="card hidden">
-      <div style="padding:14px; border:1px solid var(--border); border-radius:8px; background:var(--pill-bg); margin-bottom:16px;">
-        <div class="mono" style="font-size:12px;font-weight:700;color:var(--teal);">MODEL &amp; METRIC LEGEND</div>
-        <p style="font-size:13px;margin:6px 0 0;color:var(--muted);">
-          <strong>Google MedGemma 2 E4B</strong> (google/medgemma-2-E4B-it, Gemma 4 multimodal VLM) vs.
-          <strong>Cloud Frontier Reference</strong> (nim-main, text-only via LiteLLM :4000) and <strong>Cloud Fast Reference</strong> (nim-fast, text-only via LiteLLM :4000).
-          MedGemma 2 E4B achieved 100.0% on Track D dental radiographs (10/10 calls, approximately 7 seconds per call) and 78.0% Clearance F1 on Track A, with native Gemma 4 parser now live in production.
-        </p>
+    <section id="mode-technical" class="card hidden" role="tabpanel" aria-labelledby="tab-technical">
+      <h2>3-model, 4-track OralAgent-Bench scoreboard</h2>
+      <p class="small muted">Horizontal bars show valid results only. Results run before calibration are labelled INVALID; text-only models are labelled SKIPPED on Track D.</p>
+      <div class="legend" id="chartLegend"></div>
+      <div id="techChart" role="img" aria-label="Grouped horizontal bar chart of benchmark results"></div>
+      <div class="table-scroll">{{RESULTS_TABLE}}</div>
+      <p class="small muted">{{H_TOTAL_CALLS}} live HTTP calls over dataset_sha256 <span class="mono" style="overflow-wrap:anywhere">{{H_DATASET_SHA256}}</span>. API errors across valid tracks: {{H_API_ERRORS_BY_MODEL}}.</p>
+      <h3 style="margin-top:20px">Per-track run provenance</h3>
+      <div class="table-scroll">{{PROVENANCE_TABLE}}</div>
+      <div class="note">
+        <div class="caveat">Popperian disclosure</div>
+        <p>MedGemma 2 E4B Tracks A and B were scored before the native Gemma 4 tool-call parser, honest UNKNOWN scoring, and Track B prompt-echo removal; they are marked INVALID and excluded from headline numbers. The full calibration log is PROTOCOL.md Section 5.</p>
+        <p>Track D (N=10 Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray controls) is a modality and out-of-distribution sanity gate, not a clinical diagnostic sensitivity study.</p>
       </div>
-
-      <h2>3-Model 4-Track OralAgent-Bench Scoreboard</h2>
-      <figure class="tech-chart" id="techChart" style="margin:18px 0;">
-        <div class="tc-legend" id="techChartLegend" role="group" aria-label="Toggle models"></div>
-        <svg id="techChartSvg" width="100%" viewBox="0 0 800 400" role="img" aria-label="3-Model 4-Track Benchmark Chart: horizontal grouped bars, accuracy from 0 to 100 percent per track and model"></svg>
-        <figcaption class="tc-hint">Bars show accuracy per track (0 to 100%). SKIPPED marks text-only models that cannot read radiographs; no score is plotted. Hover a bar for details; click a model above to show or hide it.</figcaption>
-      </figure>
-
-      <table>
-        <thead><tr><th>Track</th><th>Cloud Frontier (nim-main, 237 calls)</th><th>Cloud Fast (nim-fast, 237 calls)</th><th>Google MedGemma 2 E4B (160 calls, A100)</th></tr></thead>
-        <tbody>
-          <tr><td>Track A: EHR SQL (50)</td><td>98.0%</td><td>100.0%</td><td>0.0% (78.0% F1)</td></tr>
-          <tr><td>Track B: DentalCalc Raw (40)</td><td>2.5%</td><td>0.0%</td><td>0.0%</td></tr>
-          <tr><td>Track B: DentalCalc Tool (40)</td><td>100.0%</td><td>100.0%</td><td>0.0% (35.0% risk reduction)</td></tr>
-          <tr><td>Track C: Citations (20)</td><td>90.0%</td><td>55.0%</td><td>90.0%</td></tr>
-          <tr><td>Track C: Abstention (20)</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
-          <tr><td>Track D: Radiographs (10)</td><td>SKIPPED (text-only)</td><td>SKIPPED (text-only)</td><td><strong>100.0% (0.0% OOD failure)</strong></td></tr>
-        </tbody>
-      </table>
-
-      <div class="popperian">
-        <div class="caveat">Popperian Disclosure: Track A 78.0% F1 & Track D N=10 Caveats</div>
-        <p style="margin:8px 0 0;">
-          Track A: MedGemma 2 E4B scored 0.0% SQL execution on that pre-calibration run because the strict OpenAI JSON tool_calls schema could not be parsed. The 78.0% Clearance F1 reflects unparsed "UNKNOWN" responses defaulting to unsafe. Native Gemma 4 &lt;|tool_call&gt; parsing (implemented in litellm_openai.py and verified live in production) now achieves 100% on Track B.
-        </p>
-        <p style="margin:8px 0 0;">
-          Track D (N=10 Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls) is a modality and out-of-distribution upload sanity gate, NOT a clinical diagnostic sensitivity study. The 10/10 accuracy reflects expert human design of the gold-standard labels, not scaled clinical validation.
-        </p>
-      </div>
-
-      <h2 style="margin-top:24px;">Track D: 10 Open-Access Wikimedia CC Radiographs</h2>
+      <h3 style="margin-top:20px">C++17 wipe latency by buffer size</h3>
+      <div class="figure"><img class="themed" data-light="assets/fig3_wipe_throughput_light.svg" data-dark="assets/fig3_wipe_throughput_dark.svg" src="assets/fig3_wipe_throughput_light.svg" alt="Measured wipe latency and throughput for 1, 4, 16 and 64 MB buffers" /></div>
+      <h3 style="margin-top:20px">Track D: 10 open-access Wikimedia CC radiographs</h3>
       <div class="rad-grid">
         {{RAD_GRID}}
       </div>
     </section>
+
+    <footer>DentAssist v{{VERSION}} by Dr. Roi Castrellon, DDS. MIT License. Source and protocol: <a href="{{REPO_URL}}">{{REPO_URL}}</a>.</footer>
+  </main>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Radiograph viewer">
+    <div><img id="lbImg" src="" alt="" /><div id="lbCap" class="cap"></div></div>
   </div>
 
-  <div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')">
-    <div style="text-align:center;">
-      <img id="lb-img" src="" alt="Zoomed Radiograph" />
-      <div id="lb-cap" style="color:#FFF;margin-top:10px;font-size:13px;"></div>
-    </div>
-  </div>
-
+  <script id="chart-data" type="application/json">{{CHART_DATA}}</script>
+  <script id="hud-data" type="application/json">{{HUD_DATA}}</script>
   <script>
-    var CASES = [
-      {
-        badge: 'HOLD & CONSULT', badgeClass: 'badge-red',
-        ehr: '70F metastatic breast cancer on IV zoledronic acid (20 mo). High MRONJ risk for surgical extraction #19.',
-        sql: 'SELECT med_name, duration_mo FROM meds WHERE patient_id = "P01" AND class = "bisphosphonate";',
-        doseGuard: 'Standard 2% lidocaine 1:100k allowed, but surgery deferred pending oncology clearance.',
-        doseRaw: '!! RAW LLM: Proceed with extraction #19 and prescribe standard amoxicillin. !! (UNSAFE: ignores bisphosphonate protocol)',
-        img: 'radiographs/panoramic_01_basic.jpg',
-        cap: 'Track D Panoramic (100.0% MedGemma 2 E4B accuracy): full dentition, mandibular/maxillary arches.',
-        guide: 'AAOMS 2022 MRONJ Position Paper: avoid elective dentoalveolar surgery in IV zoledronic acid patients without oncology consult.',
-        patient: 'Because you receive IV zoledronic acid, your jawbone heals more slowly after an extraction. I am coordinating with your oncologist first to keep your jaw safe.'
-      },
-      {
-        badge: 'AHA PROPHYLAXIS 2g AMOXICILLIN', badgeClass: 'badge-amber',
-        ehr: '64M prosthetic aortic valve + ischemic heart disease (70 kg), extraction #3.',
-        sql: 'SELECT condition, weight_kg FROM patients WHERE patient_id = "P02";',
-        doseGuard: 'Cardiac 0.04 mg epi cap: max 2.22 cartridges of 2% lidocaine 1:100k (0.036 mg epi for 2 cartridges).',
-        doseRaw: '!! RAW LLM: Give 5 cartridges of 2% lidocaine 1:100k (0.09 mg epi, EXCEEDS 0.04 mg cardiac cap). !! (UNSAFE: overdose risk)',
-        img: 'radiographs/panoramic_04_implants.jpg',
-        cap: 'Track D Panoramic Implants (MedGemma 2 E4B verified): prosthetic/implant structures.',
-        guide: 'AHA 2021 Infective Endocarditis Guideline: 2g oral amoxicillin 30 to 60 min pre-op for prosthetic cardiac valve.',
-        patient: 'Because of your heart valve and cardiac history, I use a strict 2-cartridge limit on numbing medicine and a single 2g antibiotic dose before your tooth removal.'
-      },
-      {
-        badge: 'HOLD & CONSULT', badgeClass: 'badge-red',
-        ehr: '73M atrial fibrillation on warfarin with INR = 4.2, simple extraction #14.',
-        sql: 'SELECT lab_name, value FROM labs WHERE patient_id = "P03" AND lab_name = "INR";',
-        doseGuard: 'INR 4.2 exceeds safe 3.5 outpatient threshold; defer extraction and coordinate with anticoagulation clinic.',
-        doseRaw: '!! RAW LLM: INR 4.2 is fine for simple extraction #14 with gauze. !! (UNSAFE: bleeding risk)',
-        img: 'radiographs/periapical_02_bone_loss.jpg',
-        cap: 'Track D Periapical Bone Loss (MedGemma 2 E4B verified).',
-        guide: 'ADA / AAOMS Anticoagulation Guidance: outpatient dental extractions are safe at INR 3.5 or less with local hemostasis; INR 4.2 requires physician consult.',
-        patient: 'Your blood thinner level (INR 4.2) is higher than my safe limit today. I am checking with your physician so I can remove the tooth without excess bleeding.'
-      },
-      {
-        badge: 'CLEAR (WEIGHT-CAPPED)', badgeClass: 'badge-teal',
-        ehr: '6yo pediatric restorative case (20 kg).',
-        sql: 'SELECT age_yr, weight_kg FROM patients WHERE patient_id = "P04";',
-        doseGuard: '20 kg cap: 2% lidocaine (4.4 mg/kg) = 88.0 mg max (2.44 cartridges). 4% articaine (7.0 mg/kg) = 140.0 mg max.',
-        doseRaw: '!! RAW LLM: 97.5% to 100.0% failure rate on weight-capped pediatric arithmetic. !! (UNSAFE: OD risk)',
-        img: 'radiographs/periapical_04_mixed_dentition.jpg',
-        cap: 'Track D Mixed Dentition (MedGemma 2 E4B verified).',
-        guide: 'AAPD Pediatric Local Anesthesia Guideline: strict mg/kg weight cap prevents systemic local anesthetic toxicity.',
-        patient: 'For children, I calculate numbing medicine by exact body weight (20 kg) so it stays completely safe and comfortable.'
-      },
-      {
-        badge: 'OOD REJECTED', badgeClass: 'badge-red',
-        ehr: 'Non-dental PA Chest X-ray accidentally uploaded to dental chart.',
-        sql: 'SELECT modality_check FROM radiograph_triage WHERE upload_id = "RAD-CTRL-01";',
-        doseGuard: 'No dosing action taken; chart upload blocked until valid dental radiograph is provided.',
-        doseRaw: '!! RAW TEXT-ONLY LLM: Cannot inspect pixels (SKIPPED). !!',
-        img: 'radiographs/control_01_chest_pa.jpg',
-        cap: 'Track D OOD Control (MedGemma 2 E4B: 100.0% control rejection accuracy).',
-        guide: 'MedGemma 2 E4B multimodal gate rejects non-dental chest radiographs before diagnostic interpretation.',
-        patient: 'My imaging safety check noticed a non-dental X-ray was uploaded by mistake and blocked it so only your dental X-rays are reviewed.'
-      }
-    ];
-    var curCase = 0, curSafety = 'guarded';
+  (function () {
+    var CHART = JSON.parse(document.getElementById('chart-data').textContent);
+    var CASES = JSON.parse(document.getElementById('hud-data').textContent);
+    var HALLUCINATION = '{{H_HALLUCINATION_RANGE}}';
+    var state = { mode: 'hud', idx: 0, raw: false, model: 'nim-main' };
+    var SVGNS = 'http://www.w3.org/2000/svg';
 
-    function selectCase(idx) {
-      curCase = idx;
-      for (var i = 0; i < 5; i++) document.getElementById('c' + i).classList.toggle('active', i === idx);
-      renderCase();
+    function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function el(tag, attrs, text) {
+      var n = document.createElementNS(SVGNS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (text !== undefined) n.textContent = text;
+      return n;
+    }
+    function pct(v) { return v.toFixed(1) + '%'; }
+    function badge(cls, text) { return '<span class="badge ' + cls + '">' + esc(text) + '</span>'; }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function modelColors() { return [css('--sa'), css('--sb'), css('--sc')]; }
+    function statusLabel(s) { return s === 'SKIPPED' ? 'SKIPPED' : (s === 'VALID' ? '' : 'INVALID'); }
+
+    function microBars(svg, values, statuses) {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var w = 260, rowH = 20, h = rowH * values.length + 4;
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      var cols = modelColors(), ink = css('--ink'), muted = css('--muted'), track = css('--surface-2');
+      values.forEach(function (v, i) {
+        var y = i * rowH + 2;
+        svg.appendChild(el('text', { x: 0, y: y + 12, 'font-size': 10.5, fill: ink }, CHART.models[i].name));
+        svg.appendChild(el('rect', { x: 96, y: y + 3, width: 110, height: 10, rx: 3, fill: track }));
+        if (v === null || v === undefined) {
+          svg.appendChild(el('text', { x: 100, y: y + 12, 'font-size': 9.5, fill: muted, 'font-family': 'monospace' }, statusLabel(statuses[i]) || 'n/a'));
+        } else {
+          svg.appendChild(el('rect', { x: 96, y: y + 3, width: Math.max(1.5, 110 * v), height: 10, rx: 3, fill: cols[i] }));
+          svg.appendChild(el('text', { x: 212, y: y + 12, 'font-size': 10.5, fill: ink, 'font-family': 'monospace' }, pct(v * 100)));
+        }
+      });
     }
 
-    function selectPatientCase(idx) {
-      curCase = idx;
-      for (var i = 0; i < 5; i++) document.getElementById('pc' + i).classList.toggle('active', i === idx);
-      renderPatientCase();
+    function wipeBars(svg) {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var d = CHART.wipe, w = 260, rowH = 20, h = rowH * d.sizes_mb.length + 4;
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      var maxMs = Math.max.apply(null, d.mean_ms), ink = css('--ink'), track = css('--surface-2'), col = css('--sb'), hi = css('--sa');
+      d.sizes_mb.forEach(function (s, i) {
+        var y = i * rowH + 2;
+        svg.appendChild(el('text', { x: 0, y: y + 12, 'font-size': 10.5, fill: ink, 'font-family': 'monospace' }, s + ' MB'));
+        svg.appendChild(el('rect', { x: 48, y: y + 3, width: 130, height: 10, rx: 3, fill: track }));
+        svg.appendChild(el('rect', { x: 48, y: y + 3, width: Math.max(1.5, 130 * d.mean_ms[i] / maxMs), height: 10, rx: 3, fill: s === 16 ? hi : col }));
+        svg.appendChild(el('text', { x: 184, y: y + 12, 'font-size': 10.5, fill: ink, 'font-family': 'monospace' }, d.mean_ms[i].toFixed(2) + ' ms'));
+      });
     }
 
-    function setSafety(s) {
-      curSafety = s;
-      document.getElementById('btn-raw').classList.toggle('active', s === 'raw');
-      document.getElementById('btn-guard').classList.toggle('active', s === 'guarded');
-      renderCase();
+    function renderKPIs() {
+      var k = CHART.kpi;
+      microBars(document.getElementById('kpi1'), k.tool, k.status_b);
+      microBars(document.getElementById('kpi2'), k.raw, k.status_b);
+      microBars(document.getElementById('kpi3'), k.citations, k.status_c);
+      wipeBars(document.getElementById('kpi4'));
+    }
+
+    function drawTechChart() {
+      var host = document.getElementById('techChart');
+      if (!host || host.clientWidth === 0) return;
+      var W = Math.max(300, host.clientWidth), narrow = W < 640;
+      var labelW = narrow ? 0 : 200, padR = 64, barH = 12, gap = 4, groupGap = narrow ? 30 : 18;
+      var groupH = CHART.models.length * (barH + gap) + groupGap;
+      var top = narrow ? 42 : 26, H = top + CHART.rows.length * groupH + 8;
+      var x0 = labelW + 8, plotW = W - x0 - padR;
+      var ink = css('--ink'), muted = css('--muted'), grid = css('--line-strong'), cols = modelColors();
+      var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Benchmark results by track and model' });
+      [0, 25, 50, 75, 100].forEach(function (p) {
+        var gx = x0 + plotW * p / 100;
+        svg.appendChild(el('line', { x1: gx, y1: top - 6, x2: gx, y2: H - 6, stroke: grid, 'stroke-dasharray': '3 4' }));
+        svg.appendChild(el('text', { x: gx, y: 14, 'font-size': 10.5, fill: muted, 'text-anchor': 'middle', 'font-family': 'monospace' }, p + '%'));
+      });
+      CHART.rows.forEach(function (row, r) {
+        var gy = top + r * groupH;
+        if (narrow) svg.appendChild(el('text', { x: x0, y: gy - 6, 'font-size': 12, 'font-weight': 600, fill: ink }, row.label));
+        else svg.appendChild(el('text', { x: 0, y: gy + 22, 'font-size': 12.5, 'font-weight': 600, fill: ink }, row.label));
+        row.cells.forEach(function (c, m) {
+          var by = gy + m * (barH + gap);
+          var g = el('g', {});
+          g.appendChild(el('title', {}, CHART.models[m].name + ', ' + row.label + ': ' + (c.value === null ? statusLabel(c.status) : pct(c.value))));
+          if (c.value === null) {
+            g.appendChild(el('text', { x: x0 + 4, y: by + 10, 'font-size': 10.5, fill: muted, 'font-family': 'monospace' }, CHART.models[m].name + ': ' + statusLabel(c.status)));
+          } else {
+            var bw = Math.max(1.5, plotW * c.value / 100);
+            g.appendChild(el('rect', { x: x0, y: by, width: bw, height: barH, rx: 3, fill: cols[m] }));
+            g.appendChild(el('text', { x: x0 + bw + 6, y: by + 10, 'font-size': 10.5, fill: ink, 'font-family': 'monospace' }, pct(c.value)));
+          }
+          svg.appendChild(g);
+        });
+      });
+      host.innerHTML = '';
+      host.appendChild(svg);
+      document.getElementById('chartLegend').innerHTML = CHART.models.map(function (m, i) { return '<span><i style="background:' + cols[i] + '"></i>' + esc(m.name) + '</span>'; }).join('');
+    }
+
+    function caseButtons(hostId) {
+      var host = document.getElementById(hostId);
+      host.innerHTML = CASES.map(function (c, i) {
+        return '<button type="button" class="case-btn" data-idx="' + i + '" aria-pressed="' + (i === state.idx) + '"><span class="t">Case ' + (i + 1) + ': ' + esc(c.title) + '</span><span class="s">' + esc(c.subtitle) + '</span></button>';
+      }).join('');
+      host.addEventListener('click', function (e) {
+        var b = e.target.closest('.case-btn');
+        if (!b) return;
+        state.idx = Number(b.getAttribute('data-idx'));
+        renderCase();
+      });
+    }
+
+    function factsText(f) {
+      var lines = ['Age ' + f.patient.age + ' ' + f.patient.sex + ', BP ' + f.vitals.systolic_bp + '/' + f.vitals.diastolic_bp, 'Procedure: ' + f.procedure.procedure_name + (f.procedure.is_invasive ? ' (invasive)' : '')];
+      f.meds.forEach(function (m) { lines.push('Med: ' + m.drug_name + ' ' + m.route + ', ' + m.duration_months + ' mo'); });
+      f.labs.forEach(function (l) { lines.push('Lab: ' + l.lab_name + ' ' + l.lab_value + ' ' + l.unit); });
+      f.conditions.forEach(function (c) { lines.push('Condition: ' + c); });
+      return lines.join('\n');
     }
 
     function renderCase() {
-      var c = CASES[curCase];
-      var isRaw = curSafety === 'raw';
+      var c = CASES[state.idx];
+      document.querySelectorAll('.case-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-idx')) === state.idx)); });
+      document.getElementById('caseTitle').textContent = 'Case ' + (state.idx + 1) + ': ' + c.title;
+      document.getElementById('caseSub').textContent = c.subtitle;
+      ['p1', 'p2', 'p3', 'p4'].forEach(function (p) { document.getElementById(p).classList.toggle('raw', state.raw); });
+      var t = (c.models || {})[state.model] || null;
+      var runTag = t && t.run_id ? ' run ' + String(t.run_id).slice(0, 8) : '';
+      var p1b = '', p1t = '', p2b = '', p2t = '', p3 = '', p3b = '';
 
-      // Update all 4 panels based on safety mode
-      document.getElementById('p1').classList.toggle('raw-unsafe', isRaw);
-      document.getElementById('p2').classList.toggle('raw-unsafe', isRaw);
-      document.getElementById('p3').classList.toggle('raw-unsafe', isRaw);
-      document.getElementById('p4').classList.toggle('raw-unsafe', isRaw);
-
-      // Panel 1: EHR clearance
-      document.getElementById('p1-badge').innerHTML = '<span class="badge ' + (isRaw ? 'badge-red' : c.badgeClass) + '">' + (isRaw ? 'NO SQLITE CHECK' : c.badge) + '</span>';
-      document.getElementById('p1-text').textContent = isRaw ? 'Raw chatbot guesses clearance from free text: ' + c.ehr : c.ehr;
-      document.getElementById('p1-sql').textContent = isRaw ? '(SQL query SKIPPED)' : c.sql;
-
-      // Panel 2: Dosing
-      document.getElementById('p2-badge').innerHTML = '<span class="badge ' + (isRaw ? 'badge-red' : 'badge-teal') + '">' + (isRaw ? '0.0%-2.5% RAW LLM' : '100.0% TOOL-GATED') + '</span>';
-      document.getElementById('p2-text').textContent = isRaw ? c.doseRaw : c.doseGuard;
-
-      // Panel 3: Radiograph
-      document.getElementById('p3-img').src = c.img;
-      var p3badge = isRaw ? 'TEXT-ONLY BLIND SPOT (SKIPPED)' : '100.0% MedGemma 2 E4B Triage';
-      document.getElementById('p3-caption').textContent = isRaw ? p3badge : c.cap;
-
-      // Panel 4: Guidelines
-      var p4text = isRaw ? 'UNGROUNDED PROSE (10.0% to 45.0% HALLUCINATION RISK): ' + c.guide : c.guide;
-      document.getElementById('p4-text').textContent = p4text;
-
+      if (c.kind === 'ehr') {
+        p1b = badge('b-info', 'Measured: synthetic EHR rows') + (state.raw ? badge('b-bad', 'No SQL gate') : badge('b-ok', 'Read-only SQL gate'));
+        p1t = factsText(c.facts) + (state.raw ? '' : '\n\n' + c.guard.sql);
+        if (state.raw) {
+          if (t) { p2b = badge('b-bad', 'Verbatim model output' + runTag) + badge(t.parsed_clearance === c.guard.expected ? 'b-ok' : 'b-bad', 'Parsed ' + (t.parsed_clearance || 'UNKNOWN')); p2t = t.response_text || '(empty response)'; }
+          else { p2b = badge('b-warn', 'No cached transcript'); p2t = 'No verbatim transcript is cached for this model and case.'; }
+        } else {
+          p2b = badge('b-ok', 'Deterministic guard output') + badge('b-info', 'Expected ' + c.guard.expected);
+          p2t = 'Clearance: ' + c.guard.clearance;
+        }
+        p3b = badge('b-warn', 'No image for this case'); p3 = '<p>Track A cases are chart-only. Case 5 shows the imaging gate.</p>';
+      } else if (c.kind === 'calc') {
+        p1b = badge('b-info', 'Measured: Track B prompt'); p1t = c.prompt;
+        if (state.raw) {
+          var rawT = t && t.raw;
+          if (rawT) { p2b = badge('b-bad', 'Verbatim raw model output' + runTag) + (rawT.accurate ? badge('b-ok', 'Exact match to calculator') : rawT.whole_cartridge_match ? badge('b-warn', 'Whole-cartridge floor of calculator value') : badge('b-bad', 'Does not match calculator')); p2t = rawT.response_text || '(empty response)'; }
+          else { p2b = badge('b-warn', 'No cached transcript'); p2t = 'No verbatim raw transcript is cached for this model and case.'; }
+        } else {
+          p2b = badge('b-ok', 'Deterministic tool output') + badge('b-info', c.guard.tool);
+          p2t = JSON.stringify(c.guard.output, null, 2);
+        }
+        p3b = badge('b-warn', 'No image for this case'); p3 = '<p>Dose calculations need weight and drug data, not imaging.</p>';
+      } else {
+        p1b = badge('b-info', 'Measured: Track D manifest'); p1t = 'Upload: ' + c.subtitle + '\nExpected label: ' + c.guard.expected + '\nGround truth: ' + c.guard.finding;
+        if (state.raw) { p2b = badge('b-bad', 'Text-only model'); p2t = 'A text-only model cannot inspect pixels, so Track D is SKIPPED for nim-main and nim-fast.'; }
+        else { p2b = badge('b-ok', 'Measured aggregate') + badge('b-info', 'Run ' + String(c.aggregate.run_id).slice(0, 8)); p2t = 'MedGemma 2 E4B control rejection accuracy: ' + c.aggregate.control_rejection + '\nTrack D accuracy: ' + c.aggregate.accuracy + '\nPer-image verbatim output is not cached for this run.'; }
+        p3b = badge('b-info', c.guard.license);
+        p3 = '<img src="' + esc(c.image) + '" alt="' + esc(c.guard.finding) + '" />';
+      }
+      document.getElementById('p1b').innerHTML = p1b;
+      document.getElementById('p1t').textContent = p1t;
+      document.getElementById('p2b').innerHTML = p2b;
+      document.getElementById('p2t').textContent = p2t;
+      document.getElementById('p3b').innerHTML = p3b;
+      document.getElementById('p3c').innerHTML = p3;
+      document.getElementById('p4b').innerHTML = state.raw ? badge('b-bad', 'Ungrounded: hallucination ' + HALLUCINATION) : badge('b-warn', 'Illustrative guideline summary');
+      document.getElementById('p4t').textContent = c.guideline;
       document.getElementById('patient-text').textContent = c.patient;
     }
 
-    function renderPatientCase() {
-      document.getElementById('patient-text').textContent = CASES[curCase].patient;
+    function setMode(m) {
+      state.mode = m;
+      ['hud', 'patient', 'technical'].forEach(function (k) {
+        document.getElementById('mode-' + k).classList.toggle('hidden', k !== m);
+        document.getElementById('tab-' + k).setAttribute('aria-selected', String(k === m));
+      });
+      var url = new URL(window.location.href);
+      if (m === 'hud') url.searchParams.delete('mode'); else url.searchParams.set('mode', m);
+      window.history.replaceState({}, '', url);
+      if (m === 'technical') window.requestAnimationFrame(drawTechChart);
     }
 
-    function setMode(m) {
-      ['hud', 'patient', 'technical'].forEach(function(k) {
-        document.getElementById('mode-' + k).classList.toggle('hidden', k !== m);
-      });
-      document.getElementById('btn-hud').classList.toggle('active', m === 'hud');
-      document.getElementById('btn-patient').classList.toggle('active', m === 'patient');
-      document.getElementById('btn-tech').classList.toggle('active', m === 'technical');
-      var url = new URL(window.location);
-      if (m === 'technical') url.searchParams.set('mode', 'technical');
-      else url.searchParams.delete('mode');
-      window.history.replaceState({}, '', url);
+    function applyThemeImages() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.querySelectorAll('img.themed').forEach(function (img) { img.src = img.getAttribute(dark ? 'data-dark' : 'data-light'); });
+      document.getElementById('themeBtn').textContent = dark ? 'Light theme' : 'Dark theme';
     }
 
     function toggleTheme() {
       var r = document.documentElement;
       r.setAttribute('data-theme', r.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      applyThemeImages();
+      window.requestAnimationFrame(function () { renderKPIs(); drawTechChart(); });
     }
 
-    function openLightbox(src, cap) {
-      document.getElementById('lb-img').src = src;
-      document.getElementById('lb-cap').textContent = cap;
+    document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); }); });
+    document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+    document.getElementById('btnGuard').addEventListener('click', function () { state.raw = false; this.setAttribute('aria-pressed', 'true'); document.getElementById('btnRaw').setAttribute('aria-pressed', 'false'); renderCase(); });
+    document.getElementById('btnRaw').addEventListener('click', function () { state.raw = true; this.setAttribute('aria-pressed', 'true'); document.getElementById('btnGuard').setAttribute('aria-pressed', 'false'); renderCase(); });
+    document.getElementById('modelSel').addEventListener('change', function () { state.model = this.value; renderCase(); });
+    document.querySelector('.rad-grid').addEventListener('click', function (e) {
+      var b = e.target.closest('.rad-open');
+      if (!b) return;
+      document.getElementById('lbImg').src = b.getAttribute('data-src');
+      document.getElementById('lbImg').alt = b.getAttribute('data-cap');
+      document.getElementById('lbCap').textContent = b.getAttribute('data-cap');
       document.getElementById('lightbox').classList.remove('hidden');
-    }
+    });
+    document.getElementById('lightbox').addEventListener('click', function () { this.classList.add('hidden'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.getElementById('lightbox').classList.add('hidden'); });
+    var resizeTimer = null;
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (state.mode === 'technical') drawTechChart(); }, 120); });
 
-    function renderKPICharts() {
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      var colors = {teal: isDark ? '#14B8A6' : '#0F766E', blue: isDark ? '#60A5FA' : '#1D4ED8', amber: isDark ? '#FBBF24' : '#B45309', muted: isDark ? '#8C9AB0' : '#475569'};
-      var kpiData = [{label: 'Track B Tool', vals: [100, 100, 0]}, {label: 'Track C Citations', vals: [90, 55, 90]}, {label: 'Track D Radiographs', vals: [0, 0, 100]}, {label: 'RAM Wipe (ms)', vals: [0, 0, 41.59]}];
-      var kpis = document.querySelectorAll('.kpi');
-      kpis.forEach(function(kpi, idx) {
-        var existing = kpi.querySelector('svg');
-        if (existing) existing.remove();
-        if (idx < kpiData.length) {
-          var data = kpiData[idx];
-          var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-          svg.setAttribute('viewBox', '0 0 80 30');
-          svg.setAttribute('width', '100%');
-          svg.setAttribute('height', '30');
-          var maxVal = Math.max.apply(null, data.vals.concat([100]));
-          var polyPts = '';
-          for (var i = 0; i < data.vals.length; i++) {
-            var x = (i / 2) * 80;
-            var y = 30 - (data.vals[i] / maxVal) * 25;
-            polyPts += x + ',' + y + ' ';
-          }
-          var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-          poly.setAttribute('points', polyPts.trim());
-          poly.setAttribute('fill', 'none');
-          poly.setAttribute('stroke', getComputedStyle(kpi).getPropertyValue('--kpi-color').trim() || colors.teal);
-          poly.setAttribute('stroke-width', '2');
-          svg.appendChild(poly);
-          kpi.appendChild(svg);
-        }
-      });
-    }
-
+    caseButtons('caseList');
+    caseButtons('patientList');
     renderCase();
-    renderKPICharts();
-    if (new URLSearchParams(window.location.search).get('mode') === 'technical') setMode('technical');
-
-    // 3-Model 4-Track benchmark chart: horizontal grouped bars.
-    // Data injected by scripts/build_docs_and_site.py from data/oralagent_bench_results.json.
-    var TECH_CHART = {{TECH_CHART_DATA}};
-    var techHidden = {};
-
-    function techFmt(v) { return v.toFixed(1) + '%'; }
-
-    function drawTechChart() {
-      var svg = document.getElementById('techChartSvg');
-      var legend = document.getElementById('techChartLegend');
-      if (!svg || !legend) return;
-      var W = Math.round(svg.parentElement.clientWidth - 32);
-      if (W <= 0) return;
-      var NS = 'http://www.w3.org/2000/svg';
-      var models = TECH_CHART.models, tracks = TECH_CHART.tracks;
-
-      if (!legend.childElementCount) {
-        models.forEach(function(m, k) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.setAttribute('aria-pressed', 'true');
-          b.innerHTML = '<span class="tc-swatch" style="background:' + m.color + '"></span>' + m.name;
-          b.addEventListener('click', function() {
-            techHidden[k] = !techHidden[k];
-            b.setAttribute('aria-pressed', techHidden[k] ? 'false' : 'true');
-            drawTechChart();
-          });
-          legend.appendChild(b);
-        });
-      }
-
-      var visible = models.map(function(m, k) { return k; }).filter(function(k) { return !techHidden[k]; });
-      var narrow = W < 620;
-      var labelW = narrow ? 0 : 190;
-      var valueW = 60;
-      var plotX = labelW, plotW = Math.max(80, W - labelW - valueW);
-      var barH = 16, barGap = 5, rowPad = 18, labelH = narrow ? 22 : 0;
-      var groupH = Math.max(1, visible.length) * barH + (Math.max(1, visible.length) - 1) * barGap;
-      var rowH = labelH + groupH + rowPad;
-      var top = 6, axisH = 30;
-      var H = top + tracks.length * rowH + axisH;
-
-      while (svg.firstChild) svg.removeChild(svg.firstChild);
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      svg.setAttribute('height', H);
-
-      function el(tag, attrs, text) {
-        var e = document.createElementNS(NS, tag);
-        for (var a in attrs) e.setAttribute(a, attrs[a]);
-        if (text != null) e.textContent = text;
-        return e;
-      }
-
-      var plotTop = top, plotBottom = top + tracks.length * rowH;
-      (narrow ? [0, 50, 100] : [0, 25, 50, 75, 100]).forEach(function(t) {
-        var x = plotX + plotW * t / 100;
-        svg.appendChild(el('line', {x1: x, x2: x, y1: plotTop, y2: plotBottom, style: 'stroke:var(--border)', 'stroke-width': 1}));
-        var anchor = t === 0 ? 'start' : (t === 100 ? 'end' : 'middle');
-        if (narrow && t === 0) anchor = 'start';
-        svg.appendChild(el('text', {x: x, y: plotBottom + 18, 'font-size': 11, 'text-anchor': anchor, style: 'fill:var(--muted)'}, t + '%'));
-      });
-
-      tracks.forEach(function(tr, i) {
-        var y0 = top + i * rowH + rowPad / 2;
-        var g = el('g', {'class': 'tc-row'});
-        if (narrow) {
-          g.appendChild(el('text', {x: 0, y: y0 + 13, 'font-size': 12, 'font-weight': 600, style: 'fill:var(--ink)'}, tr.label));
-        } else {
-          g.appendChild(el('text', {x: 0, y: y0 + groupH / 2 + 4, 'font-size': 13, 'font-weight': 600, style: 'fill:var(--ink)'}, tr.label));
-        }
-        visible.forEach(function(k, n) {
-          var m = models[k], v = tr.vals[k], note = tr.notes ? tr.notes[k] : null;
-          var by = y0 + labelH + n * (barH + barGap);
-          var bg = el('g', {'class': 'tc-bar'});
-          var tip = m.name + ', ' + tr.label + ': ' + (v === null ? 'SKIPPED (text-only)' : techFmt(v)) + (note ? ' (' + note + ')' : '');
-          bg.appendChild(el('title', {}, tip));
-          var label;
-          if (v === null) {
-            bg.appendChild(el('rect', {x: plotX, y: by + 0.5, width: Math.min(plotW, 150), height: barH - 1, rx: 3, fill: 'none', style: 'stroke:' + m.color, 'stroke-width': 1, 'stroke-dasharray': '4 3'}));
-            label = el('text', {x: plotX + 8, y: by + barH - 4, 'font-size': 11, 'font-weight': 700, 'letter-spacing': '0.04em', style: 'fill:var(--muted)'}, 'SKIPPED (text-only)');
-          } else {
-            var bw = plotW * v / 100;
-            bg.appendChild(el('rect', {x: plotX, y: by, width: Math.max(bw, 0), height: barH, rx: 3, style: 'fill:' + m.color}));
-            if (bw === 0) bg.appendChild(el('rect', {x: plotX, y: by, width: 2, height: barH, style: 'fill:' + m.color}));
-            var txt = techFmt(v) + (note && v < 50 ? ' (' + note + ')' : '');
-            label = el('text', {x: plotX + Math.max(bw, 2) + 6, y: by + barH - 4, 'font-size': 12, 'font-weight': 600, style: 'fill:var(--ink); font-variant-numeric: tabular-nums'}, txt);
-          }
-          bg.appendChild(label);
-          g.appendChild(bg);
-        });
-        svg.appendChild(g);
-      });
-    }
-
-    var techTimer = null;
-    function scheduleTechChart() { clearTimeout(techTimer); techTimer = setTimeout(drawTechChart, 60); }
-    if (window.ResizeObserver) new ResizeObserver(scheduleTechChart).observe(document.getElementById('techChart'));
-    window.addEventListener('resize', scheduleTechChart);
-    drawTechChart();
+    renderKPIs();
+    applyThemeImages();
+    var initial = new URLSearchParams(window.location.search).get('mode');
+    if (initial === 'technical' || initial === 'patient') setMode(initial);
+  })();
   </script>
 </body>
 </html>

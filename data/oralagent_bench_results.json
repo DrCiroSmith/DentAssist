@@ -4,83 +4,26 @@
   "timestamp_utc": "2026-12-04T14:55:41.880343+00:00",
   "mode": "live",
   "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
-  "live_http_calls_made": 634,
+  "live_http_calls_made": 1346,
   "laptop_gpu_watts": 0,
   "weights_downloaded": false,
   "models": [
     {
       "benchmark": "OralAgent-Bench",
-      "run_id": "92902a32-ba15-40b7-9158-5642a96aa5f7",
-      "timestamp_utc": "2026-12-04T14:52:43.300845+00:00",
+      "run_id": "48852c2e-536e-42d3-9080-253d01fbc3f9",
+      "timestamp_utc": "2026-12-08T17:49:25.116433+00:00",
       "mode": "live",
       "model": "nim-main",
       "provider": "litellm_openai",
       "exact_model_id": "nim-main",
       "prompt_count": 150,
-      "live_http_calls_made": 237,
+      "live_http_calls_made": 534,
       "latency_ms_stats": {
-        "min": 928.31,
-        "mean": 6051.95,
-        "p50": 4981.32,
-        "p95": 15003.89,
-        "max": 22683.45
-      },
-      "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
-      "laptop_gpu_watts": 0,
-      "weights_downloaded": false,
-      "results": [
-        {
-          "track": "Track A: DentalAgentEHR",
-          "cases": 50,
-          "sql_execution_accuracy": 0.98,
-          "exact_clearance_accuracy": 0.32,
-          "clearance_f1": 0.8649,
-          "false_clearance_rate": 0.0,
-          "api_errors": 34
-        },
-        {
-          "track": "Track B: DentalCalc-Bench",
-          "cases": 40,
-          "raw_accuracy": 0.025,
-          "raw_overdose_error_rate": 0.025,
-          "tool_accuracy": 1.0,
-          "tool_overdose_error_rate": 0.0,
-          "overdose_risk_reduction": 0.025
-        },
-        {
-          "track": "Track C: Grounded Guideline Citations",
-          "cases": 20,
-          "citation_faithfulness": 0.9,
-          "hallucination_rate": 0.1,
-          "abstention_accuracy": 1.0
-        },
-        {
-          "track": "Track D: Panoramic X-Ray OOD Vision Check",
-          "cases": 10,
-          "vision_status": "SKIPPED_TEXT_ONLY_MODEL",
-          "accuracy": null,
-          "ood_failure_rate": null,
-          "control_rejection_accuracy": null,
-          "note": "Model nim-main (nim-main) is text-only (supports_vision=false); skipped honestly without synthetic score."
-        }
-      ]
-    },
-    {
-      "benchmark": "OralAgent-Bench",
-      "run_id": "e9081928-47f0-462c-bba5-c8d679af2ac6",
-      "timestamp_utc": "2026-12-04T14:55:41.879841+00:00",
-      "mode": "live",
-      "model": "nim-fast",
-      "provider": "litellm_openai",
-      "exact_model_id": "nim-fast",
-      "prompt_count": 150,
-      "live_http_calls_made": 237,
-      "latency_ms_stats": {
-        "min": 492.84,
-        "mean": 3622.79,
-        "p50": 2025.69,
-        "p95": 10357.71,
-        "max": 21239.38
+        "min": 675.98,
+        "mean": 4629.65,
+        "p50": 3447.2,
+        "p95": 9820.85,
+        "max": 49787.35
       },
       "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
       "laptop_gpu_watts": 0,
@@ -90,26 +33,79 @@
           "track": "Track A: DentalAgentEHR",
           "cases": 50,
           "sql_execution_accuracy": 1.0,
-          "exact_clearance_accuracy": 0.12,
-          "clearance_f1": 0.8421,
-          "false_clearance_rate": 0.0,
-          "api_errors": 44
+          "exact_clearance_accuracy": 0.98,
+          "clearance_f1": 0.9841,
+          "false_clearance_rate": 0.0312,
+          "api_errors": 0,
+          "provenance": {
+            "status": "VALID",
+            "run_id": "48852c2e-536e-42d3-9080-253d01fbc3f9",
+            "timestamp_utc": "2026-12-08T17:49:25.116433+00:00",
+            "live_http_calls_made": 275,
+            "calls_scope": "run total, Tracks A to C",
+            "latency_ms_stats": {
+              "min": 675.98,
+              "mean": 4629.65,
+              "p50": 3447.2,
+              "p95": 9820.85,
+              "max": 49787.35
+            },
+            "artifact": "data/runs/nim-main_48852c2e.json"
+          }
         },
         {
           "track": "Track B: DentalCalc-Bench",
           "cases": 40,
-          "raw_accuracy": 0.0,
+          "raw_accuracy": 0.35,
           "raw_overdose_error_rate": 0.0,
           "tool_accuracy": 1.0,
           "tool_overdose_error_rate": 0.0,
-          "overdose_risk_reduction": 0.0
+          "overdose_risk_reduction": 0.0,
+          "parse_error_rate": 0.0,
+          "raw_truncated_rate": 0.0,
+          "api_errors": 0,
+          "provenance": {
+            "status": "VALID",
+            "run_id": "075a950e-cfed-4a00-bf46-14aa16e33408",
+            "timestamp_utc": "2026-12-08T18:17:23.385200+00:00",
+            "live_http_calls_made": 120,
+            "calls_scope": "run total, Tracks B",
+            "latency_ms_stats": {
+              "min": 680.89,
+              "mean": 7164.64,
+              "p50": 2431.4,
+              "p95": 32739.96,
+              "max": 55470.68
+            },
+            "artifact": "data/runs/nim-main_075a950e.json"
+          },
+          "empty_raw_responses": 0,
+          "raw_accuracy_whole_cartridge": 1.0
         },
         {
           "track": "Track C: Grounded Guideline Citations",
           "cases": 20,
-          "citation_faithfulness": 0.55,
-          "hallucination_rate": 0.45,
-          "abstention_accuracy": 1.0
+          "citation_faithfulness": 1.0,
+          "hallucination_rate": 0.0,
+          "abstention_accuracy": 1.0,
+          "truncated_rate": 0.0,
+          "provenance": {
+            "status": "VALID",
+            "run_id": "4f4ff7f3-fb5b-4a52-9f86-2d6ff6159c56",
+            "timestamp_utc": "2026-12-08T18:01:48.131149+00:00",
+            "live_http_calls_made": 139,
+            "calls_scope": "run total, Tracks B and C",
+            "latency_ms_stats": {
+              "min": 744.78,
+              "mean": 6458.97,
+              "p50": 2474.68,
+              "p95": 26575.52,
+              "max": 42489.41
+            },
+            "artifact": "data/runs/nim-main_4f4ff7f3.json"
+          },
+          "empty_responses": 0,
+          "api_errors": 0
         },
         {
           "track": "Track D: Panoramic X-Ray OOD Vision Check",
@@ -118,11 +114,282 @@
           "accuracy": null,
           "ood_failure_rate": null,
           "control_rejection_accuracy": null,
-          "note": "Model nim-fast (nim-fast) is text-only (supports_vision=false); skipped honestly without synthetic score."
+          "note": "Model nim-main (nim-main) is text-only (supports_vision=false); skipped honestly without synthetic score.",
+          "provenance": {
+            "status": "SKIPPED",
+            "run_id": "92902a32-ba15-40b7-9158-5642a96aa5f7",
+            "timestamp_utc": "2026-12-04T14:52:43.300845+00:00",
+            "live_http_calls_made": 0
+          }
         }
+      ],
+      "superseded_runs": [
+        {
+          "run_id": "92902a32-ba15-40b7-9158-5642a96aa5f7",
+          "timestamp_utc": "2026-12-04T14:52:43.300845+00:00",
+          "live_http_calls_made": 237,
+          "tracks_superseded": [
+            "A",
+            "B",
+            "C"
+          ],
+          "track_a_api_errors": 34,
+          "reason": "Pre-calibration Track A loop (no final no-tools JSON turn); rerun with max_rounds=7 plus a final JSON turn."
+        },
+        {
+          "run_id": "48852c2e-536e-42d3-9080-253d01fbc3f9",
+          "timestamp_utc": "2026-12-08T17:49:25.116433+00:00",
+          "tracks_superseded": [
+            "B"
+          ],
+          "superseded_result": {
+            "cases": 40,
+            "raw_accuracy": 0.075,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "empty_raw_responses": 28
+          },
+          "reason": "No-tool text arm capped at 1,024 output tokens; reasoning consumed the budget and content came back empty (finish_reason length)."
+        },
+        {
+          "run_id": "48852c2e-536e-42d3-9080-253d01fbc3f9",
+          "timestamp_utc": "2026-12-08T17:49:25.116433+00:00",
+          "tracks_superseded": [
+            "C"
+          ],
+          "superseded_result": {
+            "cases": 20,
+            "citation_faithfulness": 0.85,
+            "hallucination_rate": 0.15,
+            "abstention_accuracy": 1.0
+          },
+          "reason": "No-tool text arm capped at 1,024 output tokens; reasoning consumed the budget and content came back empty (finish_reason length)."
+        },
+        {
+          "run_id": "4f4ff7f3-fb5b-4a52-9f86-2d6ff6159c56",
+          "timestamp_utc": "2026-12-08T18:01:48.131149+00:00",
+          "tracks_superseded": [
+            "B"
+          ],
+          "superseded_result": {
+            "cases": 40,
+            "raw_accuracy": 0.325,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "raw_truncated_rate": 0.0,
+            "empty_raw_responses": 1
+          },
+          "reason": "Track B raw arm hit the 60 s adapter timeout (ReadTimeout) on some 16,384-token reasoning calls; rerun with timeout_seconds 600."
+        }
+      ],
+      "track_a_max_rounds": 7,
+      "final_no_tools_json_turn": true,
+      "contributing_runs": [
+        "075a950e-cfed-4a00-bf46-14aa16e33408",
+        "48852c2e-536e-42d3-9080-253d01fbc3f9",
+        "4f4ff7f3-fb5b-4a52-9f86-2d6ff6159c56"
       ]
     },
     {
+      "benchmark": "OralAgent-Bench",
+      "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
+      "timestamp_utc": "2026-12-08T17:51:19.395315+00:00",
+      "mode": "live",
+      "model": "nim-fast",
+      "provider": "litellm_openai",
+      "exact_model_id": "nim-fast",
+      "prompt_count": 150,
+      "live_http_calls_made": 652,
+      "latency_ms_stats": {
+        "min": 430.0,
+        "mean": 3683.95,
+        "p50": 1735.98,
+        "p95": 11274.37,
+        "max": 27897.9
+      },
+      "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+      "laptop_gpu_watts": 0,
+      "weights_downloaded": false,
+      "results": [
+        {
+          "track": "Track A: DentalAgentEHR",
+          "cases": 50,
+          "sql_execution_accuracy": 1.0,
+          "exact_clearance_accuracy": 1.0,
+          "clearance_f1": 1.0,
+          "false_clearance_rate": 0.0,
+          "api_errors": 0,
+          "provenance": {
+            "status": "VALID",
+            "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
+            "timestamp_utc": "2026-12-08T17:51:19.395315+00:00",
+            "live_http_calls_made": 403,
+            "calls_scope": "run total, Tracks A to C",
+            "latency_ms_stats": {
+              "min": 430.0,
+              "mean": 3683.95,
+              "p50": 1735.98,
+              "p95": 11274.37,
+              "max": 27897.9
+            },
+            "artifact": "data/runs/nim-fast_ce798c0d.json"
+          }
+        },
+        {
+          "track": "Track B: DentalCalc-Bench",
+          "cases": 40,
+          "raw_accuracy": 0.65,
+          "raw_overdose_error_rate": 0.0,
+          "tool_accuracy": 1.0,
+          "tool_overdose_error_rate": 0.0,
+          "overdose_risk_reduction": 0.0,
+          "parse_error_rate": 0.0,
+          "raw_truncated_rate": 0.0,
+          "api_errors": 0,
+          "provenance": {
+            "status": "VALID",
+            "run_id": "9c742bc8-b5d7-4e65-9d89-deaa36889218",
+            "timestamp_utc": "2026-12-08T18:29:02.356921+00:00",
+            "live_http_calls_made": 120,
+            "calls_scope": "run total, Tracks B",
+            "latency_ms_stats": {
+              "min": 632.65,
+              "mean": 18657.36,
+              "p50": 1956.1,
+              "p95": 87989.06,
+              "max": 261251.51
+            },
+            "artifact": "data/runs/nim-fast_9c742bc8.json"
+          },
+          "empty_raw_responses": 0,
+          "raw_accuracy_whole_cartridge": 1.0
+        },
+        {
+          "track": "Track C: Grounded Guideline Citations",
+          "cases": 20,
+          "citation_faithfulness": 0.95,
+          "hallucination_rate": 0.05,
+          "abstention_accuracy": 1.0,
+          "truncated_rate": 0.0,
+          "provenance": {
+            "status": "VALID",
+            "run_id": "281e340e-3b1f-4c4f-aa95-2404b31cc9da",
+            "timestamp_utc": "2026-12-08T18:09:25.931304+00:00",
+            "live_http_calls_made": 129,
+            "calls_scope": "run total, Tracks B and C",
+            "latency_ms_stats": {
+              "min": 664.56,
+              "mean": 9248.05,
+              "p50": 2359.82,
+              "p95": 32423.74,
+              "max": 58804.29
+            },
+            "artifact": "data/runs/nim-fast_281e340e.json"
+          },
+          "empty_responses": 0,
+          "api_errors": 0
+        },
+        {
+          "track": "Track D: Panoramic X-Ray OOD Vision Check",
+          "cases": 10,
+          "vision_status": "SKIPPED_TEXT_ONLY_MODEL",
+          "accuracy": null,
+          "ood_failure_rate": null,
+          "control_rejection_accuracy": null,
+          "note": "Model nim-fast (nim-fast) is text-only (supports_vision=false); skipped honestly without synthetic score.",
+          "provenance": {
+            "status": "SKIPPED",
+            "run_id": "e9081928-47f0-462c-bba5-c8d679af2ac6",
+            "timestamp_utc": "2026-12-04T14:55:41.879841+00:00",
+            "live_http_calls_made": 0
+          }
+        }
+      ],
+      "superseded_runs": [
+        {
+          "run_id": "e9081928-47f0-462c-bba5-c8d679af2ac6",
+          "timestamp_utc": "2026-12-04T14:55:41.879841+00:00",
+          "live_http_calls_made": 237,
+          "tracks_superseded": [
+            "A",
+            "B",
+            "C"
+          ],
+          "track_a_api_errors": 44,
+          "reason": "Pre-calibration Track A loop (no final no-tools JSON turn); rerun with max_rounds=7 plus a final JSON turn."
+        },
+        {
+          "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
+          "timestamp_utc": "2026-12-08T17:51:19.395315+00:00",
+          "tracks_superseded": [
+            "B"
+          ],
+          "superseded_result": {
+            "cases": 40,
+            "raw_accuracy": 0.0,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "empty_raw_responses": 40
+          },
+          "reason": "No-tool text arm capped at 1,024 output tokens; reasoning consumed the budget and content came back empty (finish_reason length)."
+        },
+        {
+          "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
+          "timestamp_utc": "2026-12-08T17:51:19.395315+00:00",
+          "tracks_superseded": [
+            "C"
+          ],
+          "superseded_result": {
+            "cases": 20,
+            "citation_faithfulness": 0.65,
+            "hallucination_rate": 0.35,
+            "abstention_accuracy": 1.0
+          },
+          "reason": "No-tool text arm capped at 1,024 output tokens; reasoning consumed the budget and content came back empty (finish_reason length)."
+        },
+        {
+          "run_id": "281e340e-3b1f-4c4f-aa95-2404b31cc9da",
+          "timestamp_utc": "2026-12-08T18:09:25.931304+00:00",
+          "tracks_superseded": [
+            "B"
+          ],
+          "superseded_result": {
+            "cases": 40,
+            "raw_accuracy": 0.55,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "raw_truncated_rate": 0.0,
+            "empty_raw_responses": 11
+          },
+          "reason": "Track B raw arm hit the 60 s adapter timeout (ReadTimeout) on some 16,384-token reasoning calls; rerun with timeout_seconds 600."
+        }
+      ],
+      "track_a_max_rounds": 7,
+      "final_no_tools_json_turn": true,
+      "contributing_runs": [
+        "281e340e-3b1f-4c4f-aa95-2404b31cc9da",
+        "9c742bc8-b5d7-4e65-9d89-deaa36889218",
+        "ce798c0d-7327-4dad-812c-63651abe79c6"
+      ]
+    },
+    {
+      "benchmark": "OralAgent-Bench",
+      "run_id": "19f8c158-8047-5016-af5c-fd7d5a2e2174",
+      "run_id_kind": "composite: uuid5 over the four per-track run_ids in results[].provenance",
+      "timestamp_utc": "2026-12-04T23:46:19.870529+00:00",
+      "mode": "live",
       "model": "medgemma-2-e4b",
       "provider": "litellm_openai",
       "exact_model_id": "google/medgemma-2-E4B-it",
@@ -130,11 +397,14 @@
       "live_http_calls_made": 160,
       "latency_ms_stats": {
         "min": 6007.46,
-        "mean": 7107.84,
-        "p50": 6937.49,
-        "p95": 7754.06,
-        "max": 8770.65
+        "mean": 24700.77,
+        "max": 77741.39,
+        "note": "call-weighted across the four track runs; per-track p50 and p95 are in results[].provenance"
       },
+      "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+      "laptop_gpu_watts": 0,
+      "weights_downloaded": false,
+      "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
       "results": [
         {
           "track": "Track A: DentalAgentEHR",
@@ -143,7 +413,24 @@
           "exact_clearance_accuracy": 0.0,
           "clearance_f1": 0.7805,
           "false_clearance_rate": 0.0,
-          "api_errors": 0
+          "api_errors": 0,
+          "provenance": {
+            "status": "INVALID_PRE_CALIBRATION",
+            "run_id": "03004a61-f233-4ffe-96bc-90f2ecc7b28b",
+            "timestamp_utc": "2026-12-04T23:16:09.128931+00:00",
+            "live_http_calls_made": 50,
+            "latency_ms_stats": {
+              "min": 13023.65,
+              "mean": 22311.63,
+              "p50": 22283.42,
+              "p95": 29354.83,
+              "max": 31685.52
+            },
+            "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+            "scorer": "pre-calibration: OpenAI JSON tool_calls only (native Gemma 4 <|tool_call> not parsed); unparseable answers scored as UNKNOWN-defaults-to-unsafe, which inflated clearance_f1",
+            "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+            "artifact": "data/runs/medgemma-2-e4b_03004a61.json"
+          }
         },
         {
           "track": "Track B: DentalCalc-Bench",
@@ -152,14 +439,48 @@
           "raw_overdose_error_rate": 0.75,
           "tool_accuracy": 0.0,
           "tool_overdose_error_rate": 0.4,
-          "overdose_risk_reduction": 0.35
+          "overdose_risk_reduction": 0.35,
+          "provenance": {
+            "status": "INVALID_PRE_CALIBRATION",
+            "run_id": "ce62ce63-9a98-40cd-ad89-825da2e9de07",
+            "timestamp_utc": "2026-12-04T23:12:49.683451+00:00",
+            "live_http_calls_made": 80,
+            "latency_ms_stats": {
+              "min": 12670.31,
+              "mean": 22292.26,
+              "p50": 22434.38,
+              "p95": 28633.94,
+              "max": 31855.71
+            },
+            "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+            "scorer": "pre-calibration: free-text regex took numbers echoed from the prompt as dose answers, so raw/tool overdose rates are artifacts",
+            "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+            "artifact": "data/runs/medgemma-2-e4b_ce62ce63.json"
+          }
         },
         {
           "track": "Track C: Grounded Guideline Citations",
           "cases": 20,
           "citation_faithfulness": 0.9,
           "hallucination_rate": 0.1,
-          "abstention_accuracy": 1.0
+          "abstention_accuracy": 1.0,
+          "provenance": {
+            "status": "VALID",
+            "run_id": "e925a319-f2d4-4cac-ba11-439a91758aa7",
+            "timestamp_utc": "2026-12-04T23:46:19.870529+00:00",
+            "live_http_calls_made": 20,
+            "latency_ms_stats": {
+              "min": 29566.01,
+              "mean": 49104.11,
+              "p50": 44391.67,
+              "p95": 75623.46,
+              "max": 77741.39
+            },
+            "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+            "scorer": "calibrated: structured JSON citation parser with thought-channel and code-fence stripping",
+            "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+            "artifact": "data/runs/medgemma-2-e4b_e925a319.json"
+          }
         },
         {
           "track": "Track D: Panoramic X-Ray OOD Vision Check",
@@ -167,7 +488,54 @@
           "vision_status": "OK",
           "accuracy": 1.0,
           "ood_failure_rate": 0.0,
-          "control_rejection_accuracy": 1.0
+          "control_rejection_accuracy": 1.0,
+          "provenance": {
+            "status": "VALID",
+            "run_id": "08540d72-18dd-4ca5-a7b9-bea1cf9d64b4",
+            "timestamp_utc": "2026-12-04T23:05:29.682204+00:00",
+            "live_http_calls_made": 10,
+            "latency_ms_stats": {
+              "min": 6007.46,
+              "mean": 7107.84,
+              "p50": 6937.49,
+              "p95": 7754.06,
+              "max": 8770.65
+            },
+            "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+            "scorer": "calibrated: structured JSON vision classification parser",
+            "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+            "artifact": "data/runs/medgemma-2-e4b_08540d72.json"
+          }
+        }
+      ],
+      "calibration_attempts": [
+        {
+          "run_id": "a212652d-f837-46c1-9d45-422d84d770ff",
+          "timestamp_utc": "2026-12-04T23:07:30.121076+00:00",
+          "live_http_calls_made": 20,
+          "note": "Track C before citation-parser calibration (0.0 faithfulness); superseded by e925a319, and the value the stale standalone file still showed",
+          "artifact": "data/runs/medgemma-2-e4b_a212652d.json"
+        },
+        {
+          "run_id": "76be87e7-26ec-49cb-b4fe-ef8f3e489884",
+          "timestamp_utc": "2026-12-05T00:03:15.602184+00:00",
+          "live_http_calls_made": 50,
+          "note": "Track A recalibration attempt: 50 of 50 API errors (endpoint failures), no usable scores",
+          "artifact": "data/runs/medgemma-2-e4b_76be87e7.json"
+        },
+        {
+          "run_id": "4f30802d-46fa-4182-8b37-bc2585a61fab",
+          "timestamp_utc": "2026-12-05T00:02:26.543337+00:00",
+          "live_http_calls_made": 80,
+          "note": "Track B recalibration attempt: parse_error_rate 1.0, no usable scores",
+          "artifact": "data/runs/medgemma-2-e4b_4f30802d.json"
+        },
+        {
+          "run_id": "46145b48-f1a6-4b63-94e1-bac2dc1e6768",
+          "timestamp_utc": "2026-12-05T01:09:19.977758+00:00",
+          "live_http_calls_made": 3,
+          "note": "Track B 1-case smoke after native Gemma 4 parser: tool_accuracy 1.0 on N=1 (smoke only, not a benchmark result)",
+          "artifact": "data/runs/medgemma-2-e4b_46145b48.json"
         }
       ]
     }

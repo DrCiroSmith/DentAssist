@@ -124,15 +124,70 @@ def _decode_image_url(url: str) -> Image.Image:
     return img
 
 
+_GEMMA_OPEN = "<|tool_call>call:"
+_GEMMA_CLOSE = "<tool_call|>"
+_BARE_KEY_RE = re.compile(r"([{,]\\s*)([A-Za-z_][A-Za-z0-9_]*)\\s*:")
+
+
+def _serialize_tool_calls(tool_calls: list[dict[str, Any]]) -> str:
+    """Render assistant tool_calls as the same JSON shape the model is asked to emit."""
+    rendered = []
+    for call in tool_calls:
+        fn = call.get("function", {}) or {}
+        raw_args = fn.get("arguments", "{}")
+        if isinstance(raw_args, str):
+            try:
+                args = json.loads(raw_args)
+            except json.JSONDecodeError:
+                args = {"raw": raw_args}
+        else:
+            args = raw_args or {}
+        rendered.append(json.dumps({"name": fn.get("name", ""), "arguments": args}))
+    return "\\n".join(rendered)
+
+
+def _parse_native_gemma_calls(text: str) -> list[dict[str, Any]]:
+    """Parse native Gemma 4 <|tool_call>call:fn{...}<tool_call|> blocks."""
+    calls: list[dict[str, Any]] = []
+    pos = 0
+    while True:
+        start = text.find(_GEMMA_OPEN, pos)
+        if start == -1:
+            break
+        end = text.find(_GEMMA_CLOSE, start)
+        if end == -1:
+            break
+        pos = end + len(_GEMMA_CLOSE)
+        body = text[start + len(_GEMMA_OPEN) : end]
+        brace = body.find("{")
+        if brace == -1:
+            continue
+        name = body[:brace].strip()
+        raw_args = body[brace:].replace('<|"|>', '"')
+        args = _extract_balanced_json(raw_args)
+        if args is None:
+            args = _extract_balanced_json(_BARE_KEY_RE.sub(r'\\1"\\2":', raw_args))
+        if name:
+            calls.append({"name": name, "arguments": args if isinstance(args, dict) else {"raw": raw_args}})
+    return calls
+
+
 def _convert_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    converted = []
+    """Convert OpenAI chat messages into Gemma chat-template turns.
+
+    Guarantees: no empty assistant turn (tool_calls are serialized into text), tool results map
+    to user turns, and consecutive turns with the same role are merged so apply_chat_template
+    never sees two user (or two assistant) turns in a row.
+    """
+    converted: list[dict[str, Any]] = []
     for msg in messages:
-        role = msg.get("role", "user")
-        if role == "tool":
-            role = "user"
+        orig_role = msg.get("role", "user")
+        role = "user" if orig_role == "tool" else orig_role
         content = msg.get("content")
+        parts: list[dict[str, Any]] = []
         if isinstance(content, str):
-            parts = [{"type": "text", "text": content}]
+            if content.strip():
+                parts.append({"type": "text", "text": content})
         elif isinstance(content, list):
             images = []
             texts = []
@@ -141,12 +196,22 @@ def _convert_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str, A
                     url = item.get("image_url", {}).get("url", "")
                     if url:
                         images.append({"type": "image", "image": _decode_image_url(url)})
-                elif item.get("type") == "text":
+                elif item.get("type") == "text" and item.get("text"):
                     texts.append({"type": "text", "text": item.get("text", "")})
             parts = images + texts
+        if orig_role == "tool":
+            body = "".join(p["text"] for p in parts if p.get("type") == "text") or "{}"
+            parts = [{"type": "text", "text": "Tool result: " + body}]
+        tool_calls = msg.get("tool_calls") or []
+        if role == "assistant" and tool_calls:
+            parts.append({"type": "text", "text": _serialize_tool_calls(tool_calls)})
+        if not parts:
+            parts = [{"type": "text", "text": "(no content)"}]
+        if converted and converted[-1]["role"] == role:
+            converted[-1]["content"].append({"type": "text", "text": "\\n\\n"})
+            converted[-1]["content"].extend(parts)
         else:
-            parts = [{"type": "text", "text": ""}]
-        converted.append({"role": role, "content": parts})
+            converted.append({"role": role, "content": parts})
     return converted
 
 
@@ -180,21 +245,17 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
 
         if tools and not last_is_tool:
             tool_desc = json.dumps(tools)
-            messages.insert(
-                0,
-                {
-                    "role": "system",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": (
-                                "You have access to these tools. If a tool is needed, respond ONLY "
-                                f"with JSON {{\\"name\\": \\"<tool>\\", \\"arguments\\": {{...}}}}: {tool_desc}"
-                            ),
-                        }
-                    ],
-                },
-            )
+            tool_part = {
+                "type": "text",
+                "text": (
+                    "You have access to these tools. If a tool is needed, respond ONLY "
+                    f"with JSON {{\\"name\\": \\"<tool>\\", \\"arguments\\": {{...}}}}: {tool_desc}"
+                ),
+            }
+            if messages and messages[0]["role"] == "system":
+                messages[0]["content"] = [tool_part, {"type": "text", "text": "\\n\\n"}] + messages[0]["content"]
+            else:
+                messages.insert(0, {"role": "system", "content": [tool_part]})
 
         with _GPU_LOCK:
             raw_inputs = processor.apply_chat_template(
@@ -229,9 +290,15 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
     clean_text = _strip_thoughts(raw_text)
     message_obj: dict[str, Any] = {"role": "assistant", "content": clean_text}
     finish_reason = "stop"
-    if tools and '"name"' in clean_text:
-        parsed = _extract_balanced_json(clean_text)
-        if isinstance(parsed, dict) and "name" in parsed:
+    if tools:
+        parsed_calls: list[dict[str, Any]] = []
+        if _GEMMA_OPEN in raw_text:
+            parsed_calls = _parse_native_gemma_calls(raw_text)
+        if not parsed_calls and '"name"' in clean_text:
+            parsed = _extract_balanced_json(clean_text)
+            if isinstance(parsed, dict) and parsed.get("name"):
+                parsed_calls = [{"name": parsed["name"], "arguments": parsed.get("arguments", {})}]
+        if parsed_calls:
             message_obj = {
                 "role": "assistant",
                 "content": None,
@@ -240,10 +307,11 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
                         "id": f"call_{uuid.uuid4().hex[:12]}",
                         "type": "function",
                         "function": {
-                            "name": parsed["name"],
-                            "arguments": json.dumps(parsed.get("arguments", {})),
+                            "name": c["name"],
+                            "arguments": json.dumps(c.get("arguments") or {}),
                         },
                     }
+                    for c in parsed_calls
                 ],
             }
             finish_reason = "tool_calls"

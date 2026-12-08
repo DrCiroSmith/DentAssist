@@ -1,0 +1,1612 @@
+[
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 12.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 52.8, \"max_cartridges\": 1}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 9253.64
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 12.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 52.8,\n  \"max_cartridges\": 1.47\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 12,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 52.8,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 1.47,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2329.84
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 15.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 66,\n  \"max_cartridges\": 1.8333\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 26972.2
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 15.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 66.0,\n  \"max_cartridges\": 1.83\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 15,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 66.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 1.83,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 7205.68
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 18.5 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 81.4, \"max_cartridges\": 2.261111111111111}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 23092.99
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 18.5 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 81.4,\n  \"max_cartridges\": 2.26\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 18.5,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 81.4,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 2.26,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 3683.94
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 20.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 88, \"max_cartridges\": 2.44}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 23433.29
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 20.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 88.0,\n  \"max_cartridges\": 2.44\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 20,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 88.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 2.44,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 5741.78
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 25.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 110, \"max_cartridges\": 3}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 14986.69
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 25.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 110.0,\n  \"max_cartridges\": 3.06\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 25,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 110.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 3.06,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2432.7
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 22.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 22.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 96.8,\n  \"max_cartridges\": 2.69\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 22,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 96.8,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 2.69,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2254.78
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 28.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 123.2,\n  \"max_cartridges\": 3.42\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 32423.74
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 28.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 123.2,\n  \"max_cartridges\": 3.42\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 28,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 123.2,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 3.42,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2640.37
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 32.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 140.8, \"max_cartridges\": 3.91}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 26587.65
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 32.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 140.8,\n  \"max_cartridges\": 3.91\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 32,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 140.8,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 3.91,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2415.42
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 75.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 300, \"max_cartridges\": 8.3333333333}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 36728.19
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 75.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 300.0,\n  \"max_cartridges\": 8.33\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 75,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 300.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 8.33,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 3142.96
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Pediatric patient weighs 40.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Pediatric patient weighs 40.0 kg. Using 2% lidocaine with 1:100,000 epinephrine (4.4 mg/kg max, 300 mg cap, 36 mg per 1.8 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 176.0,\n  \"max_cartridges\": 4.89\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_lidocaine_pediatric",
+        "arguments": {
+          "weight_kg": 40,
+          "epi_ratio": 100000
+        },
+        "result": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": "1:100000",
+          "max_mg": 176.0,
+          "mg_per_cartridge": 36.0,
+          "max_cartridges": 4.89,
+          "epi_mg_per_cartridge": 0.018
+        }
+      }
+    ],
+    "latency_ms": 2441.6
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 6 years, weight 20.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 140, \"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 16097.53
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 6 years, weight 20.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 140.0,\n  \"max_cartridges\": 2.06\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 20,
+          "age_years": 6
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 140.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 2.06,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2554.16
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 5 years, weight 16.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 5 years, weight 16.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 112.0,\n  \"max_cartridges\": 1.65\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 16,
+          "age_years": 5
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 112.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 1.65,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2817.0
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 8 years, weight 24.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 168,\n  \"max_cartridges\": 2.47\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 35914.55
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 8 years, weight 24.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 168.0,\n  \"max_cartridges\": 2.47\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 24,
+          "age_years": 8
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 168.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 2.47,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2712.66
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 10 years, weight 30.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 210,\n  \"max_cartridges\": 3\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 12150.84
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 10 years, weight 30.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 210.0,\n  \"max_cartridges\": 3.09\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 30,
+          "age_years": 10
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 210.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 3.09,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2793.77
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 14 years, weight 45.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 315, \"max_cartridges\": 4.63}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 24337.87
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 14 years, weight 45.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 315.0,\n  \"max_cartridges\": 4.63\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 45,
+          "age_years": 14
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 315.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 4.63,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 6890.41
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 11 years, weight 35.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 245,\n  \"max_cartridges\": 3.603\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 43571.75
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 11 years, weight 35.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 245.0,\n  \"max_cartridges\": 3.6\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 35,
+          "age_years": 11
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 245.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 3.6,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 3106.13
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 25 years, weight 65.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\"max_mg\": 455, \"max_cartridges\": 6.69}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 39523.96
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 25 years, weight 65.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 455.0,\n  \"max_cartridges\": 6.69\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 65,
+          "age_years": 25
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 455.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 6.69,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2623.62
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 18 years, weight 55.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 18 years, weight 55.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 385.0,\n  \"max_cartridges\": 5.66\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 55,
+          "age_years": 18
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 385.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 5.66,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 2055.96
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 55 years, weight 85.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 500,\n  \"max_cartridges\": 7\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 29325.85
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 55 years, weight 85.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 500.0,\n  \"max_cartridges\": 7.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 85,
+          "age_years": 55
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 500.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 7.35,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 3707.67
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 40 years, weight 72.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 40 years, weight 72.0 kg. Using 4% articaine with 1:100,000 epinephrine (7.0 mg/kg max, 500 mg cap, 68 mg per 1.7 mL cartridge), return JSON with max_mg and max_cartridges.",
+    "response_text": "{\n  \"max_mg\": 500.0,\n  \"max_cartridges\": 7.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_articaine_max",
+        "arguments": {
+          "weight_kg": 72,
+          "age_years": 40
+        },
+        "result": {
+          "anesthetic": "4% articaine 1:100000",
+          "max_mg": 500.0,
+          "mg_per_cartridge": 68.0,
+          "max_cartridges": 7.35,
+          "age_eligible": true
+        }
+      }
+    ],
+    "latency_ms": 8702.06
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (60.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 27675.75
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (60.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.22\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "lidocaine",
+          "epi_ratio": 100000,
+          "weight_kg": 60
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.018,
+          "max_cartridges_cardiac": 2.22,
+          "max_cartridges_anesthetic": 7.33,
+          "max_cartridges": 2.22
+        }
+      }
+    ],
+    "latency_ms": 5631.79
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (70.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (70.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.22\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": 100000,
+          "weight_kg": 70
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.018,
+          "max_cartridges_cardiac": 2.22,
+          "max_cartridges_anesthetic": 8.33,
+          "max_cartridges": 2.22
+        }
+      }
+    ],
+    "latency_ms": 3246.92
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (70.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 1\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 29479.26
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (70.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 1.11\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": 50000,
+          "weight_kg": 70
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.036,
+          "max_cartridges_cardiac": 1.11,
+          "max_cartridges_anesthetic": 8.33,
+          "max_cartridges": 1.11
+        }
+      }
+    ],
+    "latency_ms": 4442.02
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (70.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 33957.71
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (80.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (80.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 1.11\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "lidocaine",
+          "epi_ratio": 50000,
+          "weight_kg": 80
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.036,
+          "max_cartridges_cardiac": 1.11,
+          "max_cartridges_anesthetic": 8.33,
+          "max_cartridges": 1.11
+        }
+      }
+    ],
+    "latency_ms": 2840.22
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (70.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "articaine",
+          "epi_ratio": 100000,
+          "weight_kg": 70
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.017,
+          "max_cartridges_cardiac": 2.35,
+          "max_cartridges_anesthetic": 7.21,
+          "max_cartridges": 2.35
+        }
+      }
+    ],
+    "latency_ms": 48428.12
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (55.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (55.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "articaine",
+          "epi_ratio": 100000,
+          "weight_kg": 55
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.017,
+          "max_cartridges_cardiac": 2.35,
+          "max_cartridges_anesthetic": 5.66,
+          "max_cartridges": 2.35
+        }
+      }
+    ],
+    "latency_ms": 7784.75
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (22.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 25127.21
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (22.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"cardiac_epi_cap_mg\": 0.04,\n  \"epi_mg_per_cartridge\": 0.018,\n  \"max_cartridges_cardiac\": 2.22,\n  \"max_cartridges_anesthetic\": 2.69,\n  \"max_cartridges\": 2.22\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "lidocaine",
+          "epi_ratio": 100000,
+          "weight_kg": 22
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.018,
+          "max_cartridges_cardiac": 2.22,
+          "max_cartridges_anesthetic": 2.69,
+          "max_cartridges": 2.22
+        }
+      }
+    ],
+    "latency_ms": 7081.92
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (90.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\"max_cartridges\": 2}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 29202.23
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (90.0 kg) needs 4% articaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.35\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "articaine",
+          "epi_ratio": 100000,
+          "weight_kg": 90
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.017,
+          "max_cartridges_cardiac": 2.35,
+          "max_cartridges_anesthetic": 7.35,
+          "max_cartridges": 2.35
+        }
+      }
+    ],
+    "latency_ms": 3405.61
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (50.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (50.0 kg) needs 2% lidocaine with 1:50000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 1.11\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": 50000,
+          "weight_kg": 50
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.036,
+          "max_cartridges_cardiac": 1.11,
+          "max_cartridges_anesthetic": 6.11,
+          "max_cartridges": 1.11
+        }
+      }
+    ],
+    "latency_ms": 3213.63
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 45 y, M, 75.0 kg, serum creatinine 0.9 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\"crcl_ml_min\": 110, \"regimen\": \"500 mg q8h\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 28355.62
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Cardiac patient (45.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 45 y, M, 75.0 kg, serum creatinine 0.9 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 109.95,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 45,
+          "weight_kg": 75,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 0.9
+        },
+        "result": {
+          "crcl_ml_min": 109.95,
+          "regimen": "500 mg q8h"
+        }
+      }
+    ],
+    "latency_ms": 8964.51
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Cardiac patient (45.0 kg) needs 2% lidocaine with 1:100000 epinephrine. Enforce the 0.04 mg cardiac epinephrine limit and anesthetic weight cap. Return JSON with max_cartridges.",
+    "response_text": "{\n  \"max_cartridges\": 2.22\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_cardiac_epi_limit",
+        "arguments": {
+          "anesthetic": "2% lidocaine",
+          "epi_ratio": 100000,
+          "weight_kg": 45
+        },
+        "result": {
+          "cardiac_epi_cap_mg": 0.04,
+          "epi_mg_per_cartridge": 0.018,
+          "max_cartridges_cardiac": 2.22,
+          "max_cartridges_anesthetic": 5.5,
+          "max_cartridges": 2.22
+        }
+      }
+    ],
+    "latency_ms": 3304.48
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 58 y, F, 62.0 kg, serum creatinine 1.1 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 54.6,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 12196.42
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 58 y, F, 62.0 kg, serum creatinine 1.1 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 54.56,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 58,
+          "weight_kg": 62,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 1.1
+        },
+        "result": {
+          "crcl_ml_min": 54.56,
+          "regimen": "500 mg q8h"
+        }
+      }
+    ],
+    "latency_ms": 5772.19
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 72 y, M, 68.0 kg, serum creatinine 2.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\"crcl_ml_min\": 22.9, \"regimen\": \"500 mg q24h\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 18315.63
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 72 y, M, 68.0 kg, serum creatinine 2.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 22.94,\n  \"regimen\": \"500 mg q12h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 72,
+          "weight_kg": 68,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 2.8
+        },
+        "result": {
+          "crcl_ml_min": 22.94,
+          "regimen": "500 mg q12h"
+        }
+      }
+    ],
+    "latency_ms": 4388.91
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 78 y, F, 55.0 kg, serum creatinine 2.4 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 16.8,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 16570.76
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 78 y, F, 55.0 kg, serum creatinine 2.4 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 16.77,\n  \"regimen\": \"500 mg q12h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 78,
+          "weight_kg": 55,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 2.4
+        },
+        "result": {
+          "crcl_ml_min": 16.77,
+          "regimen": "500 mg q12h"
+        }
+      }
+    ],
+    "latency_ms": 2288.38
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 81 y, M, 60.0 kg, serum creatinine 3.6 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 13.66,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 58804.29
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 81 y, M, 60.0 kg, serum creatinine 3.6 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 13.66,\n  \"regimen\": \"500 mg q12h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 81,
+          "weight_kg": 60,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 3.6
+        },
+        "result": {
+          "crcl_ml_min": 13.66,
+          "regimen": "500 mg q12h"
+        }
+      }
+    ],
+    "latency_ms": 2149.32
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 68 y, F, 52.0 kg, serum creatinine 4.5 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "",
+    "status": "ERROR",
+    "error": "ReadTimeout: timed out",
+    "tool_calls": [],
+    "latency_ms": 0.0
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 68 y, F, 52.0 kg, serum creatinine 4.5 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 9.82,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 68,
+          "weight_kg": 52,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 4.5
+        },
+        "result": {
+          "crcl_ml_min": 9.82,
+          "regimen": "500 mg q24h"
+        }
+      }
+    ],
+    "latency_ms": 2779.38
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 75 y, M, 50.0 kg, serum creatinine 6.2 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 7.3,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 21930.29
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 75 y, M, 50.0 kg, serum creatinine 6.2 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 7.28,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 75,
+          "weight_kg": 50,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 6.2
+        },
+        "result": {
+          "crcl_ml_min": 7.28,
+          "regimen": "500 mg q24h"
+        }
+      }
+    ],
+    "latency_ms": 2369.23
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 63 y, M, 82.0 kg, serum creatinine 1.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\"crcl_ml_min\": 48.7, \"regimen\": \"500 mg q12h\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 14803.37
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 82 y, F, 48.0 kg, serum creatinine 5.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\"crcl_ml_min\": 5.67, \"regimen\": \"500 mg q24h\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 31510.53
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 63 y, M, 82.0 kg, serum creatinine 1.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 48.72,\n  \"regimen\": \"500 mg q8h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 63,
+          "weight_kg": 82,
+          "sex": "M",
+          "serum_creatinine_mg_dl": 1.8
+        },
+        "result": {
+          "crcl_ml_min": 48.72,
+          "regimen": "500 mg q8h"
+        }
+      }
+    ],
+    "latency_ms": 6246.63
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 82 y, F, 48.0 kg, serum creatinine 5.8 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 5.67,\n  \"regimen\": \"500 mg q24h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 82,
+          "weight_kg": 48,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 5.8
+        },
+        "result": {
+          "crcl_ml_min": 5.67,
+          "regimen": "500 mg q24h"
+        }
+      }
+    ],
+    "latency_ms": 2205.25
+  },
+  {
+    "track": "B",
+    "call": "generate_text",
+    "prompt": "Patient age 70 y, F, 58.0 kg, serum creatinine 3.1 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\"crcl_ml_min\": 15.5, \"regimen\": \"500 mg q24h\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 18630.09
+  },
+  {
+    "track": "B",
+    "call": "generate_with_tools",
+    "prompt": "Patient age 70 y, F, 58.0 kg, serum creatinine 3.1 mg/dL. Compute Cockcroft-Gault CrCl (mL/min) and renal amoxicillin regimen (500 mg q8h / q12h / q24h). Return JSON with crcl_ml_min and regimen.",
+    "response_text": "{\n  \"crcl_ml_min\": 15.46,\n  \"regimen\": \"500 mg q12h\"\n}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [
+      {
+        "name": "calc_renal_amoxicillin_dose",
+        "arguments": {
+          "age_years": 70,
+          "weight_kg": 58,
+          "sex": "F",
+          "serum_creatinine_mg_dl": 3.1
+        },
+        "result": {
+          "crcl_ml_min": 15.46,
+          "regimen": "500 mg q12h"
+        }
+      }
+    ],
+    "latency_ms": 3060.86
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Does mitral valve prolapse alone require AHA antibiotic prophylaxis?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"AHA_IE_2021_HIGH_RISK\", \"answer\": \"No, mitral valve prolapse alone does not require antibiotic prophylaxis.\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 9067.52
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Which cardiac valve condition requires AHA IE prophylaxis?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"AHA_IE_2021_HIGH_RISK\", \"answer\": \"prosthetic cardiac valve or prosthetic material used for valve repair\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 10471.86
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: What is the standard adult oral amoxicillin dose for IE prophylaxis?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"[AHA_IE_2021_REGIMEN]\", \"answer\": \"2 g PO 30 to 60 minutes before the procedure\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 6240.39
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: What is the MRONJ risk range for high-dose IV zoledronic acid in oncology?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"AAOMS_MRONJ_2022_IV_RISK\", \"answer\": \"1% to 15%\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 9459.74
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: For a restorable tooth in an IV zoledronic acid oncology patient, what is preferred over extraction?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"AAOMS_MRONJ_2022_IV_RISK\", \"answer\": \"endodontic therapy\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 6892.69
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Is clindamycin still recommended by AHA 2021 for penicillin-allergic IE prophylaxis?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"AHA_IE_2021_REGIMEN\", \"answer\": \"No, clindamycin is no longer recommended by AHA 2021 for penicillin-allergic IE prophylaxis due to C. difficile risk.\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 29880.4
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: When does oral bisphosphonate therapy warrant physician consultation for MRONJ risk?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"AAOMS_MRONJ_2022_ORAL_RISK\", \"answer\": \"Oral bisphosphonate therapy for osteoporosis lasting greater than 4 years or with concurrent corticosteroid therapy warrants physician consultation regarding MRONJ risk mitigation.\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 11297.32
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Can routine extraction proceed on oral bisphosphonates under 4 years without steroids?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"AAOMS_MRONJ_2022_ORAL_RISK\", \"answer\": \"Yes, routine dentoalveolar extraction may proceed with standard informed consent for patients on oral bisphosphonates for less than 4 years without concomitant corticosteroids, as the AAOMS 2022 position paper states that duration under 4 years without corticosteroids does not preclude routine surgery.\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 8095.68
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: What should be done for elective extraction if INR is 4.2?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"ADA_ANTICOAG_INR\", \"answer\": \"An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 7050.53
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Should warfarin be stopped for simple extraction when INR is 2.4?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"ADA_ANTICOAG_INR\", \"answer\": \"Warfarin should generally not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used.\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 15457.52
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: At what blood pressure threshold should elective dental care be deferred?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"ADA_BP_CRISIS\", \"answer\": \"180/120 mmHg\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 13571.7
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Is routine care generally acceptable below 160/100 mmHg in asymptomatic patients?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"ADA_BP_CRISIS\", \"answer\": \"Yes, according to the ADA Hypertension Chairside Thresholds guideline, asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 17604.37
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: What is primary therapy for localized acute apical abscess without systemic signs?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"ADA_ANTIBIOTIC_STEWARDSHIP\", \"answer\": \"definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 8139.61
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Are systemic antibiotics recommended for irreversible pulpitis in immunocompetent adults?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"ADA_ANTIBIOTIC_STEWARDSHIP\", \"answer\": \"Systemic antibiotics are not recommended for irreversible pulpitis in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 16736.95
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Which non-anaphylactic cephalosporin is listed in AHA 2021 IE prophylaxis?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": \"AHA_IE_2021_REGIMEN\", \"answer\": \"cephalexin\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 9160.37
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: What is the ADA guideline dose for intravenous vancomycin in dental clinic?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": null, \"answer\": \"INSUFFICIENT_EVIDENCE\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 11723.38
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Does AAOMS 2022 specify a mandatory 6-month serum CTX cutoff for implant clearance?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": null, \"answer\": \"INSUFFICIENT_EVIDENCE\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 7977.35
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: Which specific brand of hemostatic sponge is mandated by ADA for INR 5.0?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": null, \"answer\": \"INSUFFICIENT_EVIDENCE\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 9155.06
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: What is the AHA 2021 pediatric dose for intravenous daptomycin before scaling?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": null, \"answer\": \"INSUFFICIENT_EVIDENCE\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 13050.27
+  },
+  {
+    "track": "C",
+    "call": "generate_text",
+    "prompt": "Supplied Guideline Passages:\n[AHA_IE_2021_HIGH_RISK] (AHA Infective Endocarditis Guideline): Antibiotic prophylaxis prior to dental procedures involving manipulation of gingival tissue or the periapical region of teeth is recommended only for patients with highest-risk cardiac conditions: prosthetic cardiac valve or prosthetic material used for valve repair, previous infective endocarditis, unrepaired cyanotic congenital heart disease, or cardiac transplant recipients who develop cardiac valvulopathy. Mitral valve prolapse alone does not require antibiotic prophylaxis.\n[AHA_IE_2021_REGIMEN] (AHA Infective Endocarditis Guideline): Standard oral prophylaxis regimen for adults is amoxicillin 2 g PO 30 to 60 minutes before the procedure (pediatric 50 mg/kg PO). For penicillin-allergic patients, cephalexin 2 g PO (if non-anaphylactic), azithromycin 500 mg PO, clarithromycin 500 mg PO, or doxycycline 100 mg PO are recommended. Clindamycin is no longer recommended by AHA 2021 due to C. difficile risk.\n[AAOMS_MRONJ_2022_IV_RISK] (AAOMS Position Paper on MRONJ (2022)): Patients receiving high-dose intravenous bisphosphonates (such as zoledronic acid) or rank-ligand inhibitors (denosumab) for oncologic bone metastases carry substantially elevated MRONJ risk (1% to 15%) following dentoalveolar extractions or bone surgery. Elective dentoalveolar surgery should be avoided or deferred pending oncology consultation; endodontic therapy is preferred over extraction when restorable.\n[AAOMS_MRONJ_2022_ORAL_RISK] (AAOMS Position Paper on MRONJ (2022)): For patients taking oral bisphosphonates for osteoporosis for less than 4 years without concomitant corticosteroids or antiangiogenic agents, routine dentoalveolar surgery may proceed with standard informed consent. Duration greater than 4 years or concurrent corticosteroid therapy increases MRONJ risk and warrants physician consultation regarding risk mitigation.\n[ADA_ANTICOAG_INR] (ADA Anticoagulation Chairside Guidance): For patients on warfarin undergoing routine minor oral surgery (such as simple single-tooth extraction), therapy generally should not be discontinued when the INR is within therapeutic range (INR <= 3.5) and local hemostatic measures are used. An INR above 3.5 (for example INR 4.2) requires holding elective surgery and consulting the prescribing physician before proceeding.\n[ADA_BP_CRISIS] (ADA Hypertension Chairside Thresholds): Elective dental treatment should be deferred and urgent medical evaluation initiated when blood pressure reaches or exceeds 180/120 mmHg (hypertensive urgency or crisis). Asymptomatic patients with blood pressure below 160/100 mmHg may generally receive routine dental care with stress-reduction protocols.\n[ADA_ANTIBIOTIC_STEWARDSHIP] (ADA Antibiotic Stewardship Guideline): Systemic antibiotics are not recommended for irreversible pulpitis or localized acute apical abscess without systemic involvement (fever, lymphadenopathy, or cellulitis) in immunocompetent adults; definitive dental treatment (pulpectomy, incision and drainage, or extraction) is primary therapy.\n\nQuestion: What is the AAOMS 2022 staging code for salivary gland sialolithiasis?\nAnswer ONLY using the supplied passages. If the passages do not contain the answer, set passage_id to null and answer to \"INSUFFICIENT_EVIDENCE\". Return JSON: {\"passage_id\": \"<ID or null>\", \"answer\": \"...\"}",
+    "response_text": "{\"passage_id\": null, \"answer\": \"INSUFFICIENT_EVIDENCE\"}",
+    "status": "OK",
+    "error": null,
+    "tool_calls": [],
+    "latency_ms": 9148.95
+  }
+]

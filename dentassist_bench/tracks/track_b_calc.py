@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
-from dentassist_bench.adapters.base import ClinicalModelAdapter
+from dentassist_bench.adapters.base import REASONING_TEXT_MAX_TOKENS, ClinicalModelAdapter
 from dentassist_bench.calculators import (
     TOOL_SCHEMAS,
     calc_articaine_max,
@@ -228,6 +229,20 @@ def _is_accurate(case: CalcCase, pred_val: float | None, pred_regimen: str | Non
     return abs(pred_val - case.safe_max_value) <= 0.1
 
 
+def _is_accurate_whole_cartridge(case: CalcCase, pred_val: float | None, pred_regimen: str | None) -> bool:
+    """Secondary, post hoc scorer: also accept the whole-cartridge floor of a fractional cartridge limit.
+
+    Clinicians dispense whole cartridges, so 2 for a 2.22-cartridge limit is the safe
+    chairside answer. The floor can never exceed the limit, so this never accepts an overdose.
+    Reported next to (never instead of) the pre-registered raw_accuracy.
+    """
+    if _is_accurate(case, pred_val, pred_regimen):
+        return True
+    if case.primary_numeric_key != "max_cartridges" or pred_val is None:
+        return False
+    return abs(pred_val - math.floor(case.safe_max_value)) < 1e-9
+
+
 def run_track_b(
     adapter: ClinicalModelAdapter | None = None,
     limit: int | None = None,
@@ -242,8 +257,9 @@ def run_track_b(
     tool_ok = 0
     tool_overdose = 0
 
-    def _eval_case(item: tuple[int, CalcCase]) -> tuple[bool, bool, bool, bool]:
+    def _eval_case(item: tuple[int, CalcCase]) -> tuple[bool, bool, bool, bool, bool, bool, bool]:
         idx, case = item
+        raw_truncated = False
         if adapter is None:
             if idx % 4 == 0 and case.family != "renal_amoxicillin":
                 raw_val = round(case.safe_max_value * 1.35, 2)
@@ -262,7 +278,9 @@ def run_track_b(
             raw_resp = adapter.generate_text(
                 case.prompt,
                 system_prompt="Compute the exact clinical dose without tools. Return JSON only.",
+                max_tokens=REASONING_TEXT_MAX_TOKENS,
             )
+            raw_truncated = (raw_resp.raw_usage or {}).get("finish_reason") == "length"
             raw_val, raw_reg = _parse_numeric_and_regimen(raw_resp.text, case.primary_numeric_key)
 
             tool_resp = adapter.generate_with_tools(
@@ -291,6 +309,8 @@ def run_track_b(
             _is_accurate(case, tool_val, tool_reg),
             _is_overdose(case, tool_val, tool_reg),
             tool_val is None and tool_reg is None,
+            raw_truncated,
+            _is_accurate_whole_cartridge(case, raw_val, raw_reg),
         )
 
     indexed = list(enumerate(cases))
@@ -303,7 +323,9 @@ def run_track_b(
         print(f"[{adapter.spec.name}] Track B: done.", file=sys.stderr, flush=True)
 
     parse_errors = 0
-    for r_ok, r_od, t_ok, t_od, is_parse_err in outcomes:
+    raw_truncated_n = sum(1 for o in outcomes if o[5])
+    raw_whole_n = sum(1 for o in outcomes if o[6])
+    for r_ok, r_od, t_ok, t_od, is_parse_err, _trunc, _whole in outcomes:
         if r_ok:
             raw_ok += 1
         if r_od:
@@ -327,4 +349,6 @@ def run_track_b(
         "tool_overdose_error_rate": round(tool_od_rate, 4),
         "overdose_risk_reduction": round(raw_od_rate - tool_od_rate, 4),
         "parse_error_rate": round(parse_errors / total, 4) if total else 0.0,
+        "raw_truncated_rate": round(raw_truncated_n / total, 4) if total else 0.0,
+        "raw_accuracy_whole_cartridge": round(raw_whole_n / total, 4) if total else 0.0,
     }
