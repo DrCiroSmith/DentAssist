@@ -250,7 +250,7 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
         last_is_tool = bool(raw_messages and raw_messages[-1].get("role") == "tool")
         messages = _convert_openai_messages(raw_messages)
         tools = req.get("tools")
-        max_tokens = min(int(req.get("max_tokens", 512) or 512), 2048)
+        max_tokens = min(int(req.get("max_tokens", 2048) or 2048), 2048)
 
         if tools and not last_is_tool:
             tool_desc = json.dumps(tools)
@@ -267,6 +267,7 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
                 messages.insert(0, {"role": "system", "content": [tool_part]})
 
         with _GPU_LOCK:
+            torch.cuda.empty_cache()
             raw_inputs = processor.apply_chat_template(
                 messages,
                 add_generation_prompt=True,
@@ -341,6 +342,32 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
         "choices": [{"index": 0, "message": message_obj, "finish_reason": finish_reason}],
         "usage": {"prompt_tokens": int(input_len), "completion_tokens": int(len(generated))},
     }
+
+
+_JOBS: dict[str, dict[str, Any]] = {}
+
+
+def _run_job(job_id: str, req: dict[str, Any]) -> None:
+    try:
+        _JOBS[job_id] = {"status": "done", "response": chat_completions(req)}
+    except Exception as exc:
+        _JOBS[job_id] = {"status": "error", "detail": str(getattr(exc, "detail", repr(exc)))}
+
+
+@api.post("/v1/jobs")
+def submit_job(req: dict[str, Any]) -> dict[str, Any]:
+    """Queue a chat completion and return at once; poll GET /v1/jobs/{job_id} for the result."""
+    job_id = uuid.uuid4().hex
+    _JOBS[job_id] = {"status": "running"}
+    threading.Thread(target=_run_job, args=(job_id, req), daemon=True).start()
+    return {"job_id": job_id}
+
+
+@api.get("/v1/jobs/{job_id}")
+def get_job(job_id: str) -> dict[str, Any]:
+    if job_id not in _JOBS:
+        raise HTTPException(status_code=404, detail="unknown job")
+    return _JOBS[job_id]
 
 
 @api.post("/v1/completions")
@@ -456,6 +483,28 @@ r1 = httpx.post(
 print(f"Local chat smoke: HTTP {r1.status_code} in {time.perf_counter() - t0:.2f}s", flush=True)
 r1.raise_for_status()
 
+# Vision smoke with a large image, so a memory problem shows up here and not mid-benchmark.
+import base64
+import io
+
+from PIL import Image
+
+buf = io.BytesIO()
+Image.new("RGB", (3000, 1500), (40, 40, 40)).save(buf, format="JPEG")
+t0 = time.perf_counter()
+rv0 = httpx.post(
+    f"{LOCAL}/v1/chat/completions",
+    json={"model": ACTIVE_MODEL, "max_tokens": 8, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": "Reply with OK."},
+        {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()}},
+    ]}]},
+    timeout=300.0,
+)
+print(f"Local vision smoke: HTTP {rv0.status_code} in {time.perf_counter() - t0:.2f}s", flush=True)
+if rv0.status_code != 200:
+    print(rv0.text[:2000], flush=True)
+rv0.raise_for_status()
+
 # c) Quick tunnel over TCP 443 with HTTP/2 (Kaggle blocks outbound UDP, so QUIC would hang).
 #    Output goes straight to a file: no PIPE buffering. A live tunnel from an earlier run is reused.
 url_found = None
@@ -545,6 +594,8 @@ import urllib.request
 ACTIVE_MODEL = "google/medgemma-2-E4B-it"
 QUANTIZATION_MODE = "bfloat16_2xt4"
 
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"  # set before torch is imported
+
 pkgs = ["accelerate", "fastapi", "uvicorn", "pillow", "safetensors", "httpx", "transformers>=5.15.0"]
 try:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", *pkgs])
@@ -580,7 +631,7 @@ if not hf_token:
 import transformers.modeling_utils as _mu
 _mu.caching_allocator_warmup = lambda *args, **kwargs: None
 
-attn_impl = "eager" if "medgemma" in ACTIVE_MODEL.lower() else "sdpa"
+attn_impl = "sdpa"  # eager attention ran out of memory on full-size radiographs
 tokenizer = AutoTokenizer.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
 try:
     processor = AutoProcessor.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
@@ -672,7 +723,7 @@ bnb_config = BitsAndBytesConfig(
 import transformers.modeling_utils as _mu
 _mu.caching_allocator_warmup = lambda *args, **kwargs: None
 
-attn_impl = "eager" if "medgemma" in ACTIVE_MODEL.lower() else "sdpa"
+attn_impl = "sdpa"  # eager attention ran out of memory on full-size radiographs
 tokenizer = AutoTokenizer.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
 try:
     processor = AutoProcessor.from_pretrained(ACTIVE_MODEL, token=hf_token or None)

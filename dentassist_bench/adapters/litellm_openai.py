@@ -57,6 +57,9 @@ def _is_loopback_url(url: str | None) -> bool:
 class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
     """Adapter for LiteLLM proxy (:4000) and OpenAI-compatible cloud endpoints."""
 
+    JOB_POLL_S = 3.0
+    JOB_DEADLINE_S = 900.0
+
     def __init__(
         self,
         spec: ModelSpec,
@@ -90,13 +93,42 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
     def _post_chat(self, payload: dict[str, Any]) -> tuple[dict[str, Any], float]:
         url = f"{self.base_url}/chat/completions"
         t0 = time.perf_counter()
-        resp = self._client.post(url, headers=self._headers(), json=payload)
+        resp = self._post_job(payload) if self.spec.use_job_polling else None
+        if resp is None:
+            resp = self._client.post(url, headers=self._headers(), json=payload)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         with self._metrics_lock:
             self.live_http_calls += 1
             self.latencies_ms.append(elapsed_ms)
         resp.raise_for_status()
         return resp.json(), elapsed_ms
+
+    def _post_job(self, payload: dict[str, Any]) -> httpx.Response | None:
+        """Submit to /jobs and poll, for tunnels that cut long requests. None if the server has no job route."""
+        submit = self._client.post(f"{self.base_url}/jobs", headers=self._headers(), json=payload)
+        if submit.status_code == 404:
+            return None
+        submit.raise_for_status()
+        job_url = f"{self.base_url}/jobs/{submit.json()['job_id']}"
+        deadline = time.monotonic() + self.JOB_DEADLINE_S
+        failures = 0
+        while time.monotonic() < deadline:
+            time.sleep(self.JOB_POLL_S)
+            try:
+                poll = self._client.get(job_url, headers=self._headers())
+                poll.raise_for_status()
+            except httpx.HTTPError:
+                failures += 1
+                if failures >= 5:
+                    raise
+                continue
+            failures = 0
+            job = poll.json()
+            if job["status"] == "done":
+                return httpx.Response(200, json=job["response"], request=poll.request)
+            if job["status"] == "error":
+                raise RuntimeError(f"server job failed: {job.get('detail', '')[:300]}")
+        raise TimeoutError(f"job not finished after {self.JOB_DEADLINE_S:.0f} s")
 
     def generate_text(
         self,
@@ -209,7 +241,7 @@ class LiteLLMOpenAIAdapter(ClinicalModelAdapter):
                 "model": self.spec.model_id,
                 "messages": messages,
                 "temperature": 0.0,
-                "max_tokens": 512,
+                "max_tokens": 2048,
             }
             data, lat_ms = self._post_chat(final_payload)
             total_latency += lat_ms

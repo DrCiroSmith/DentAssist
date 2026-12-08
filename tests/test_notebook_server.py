@@ -104,3 +104,17 @@ def test_published_notebooks_match_builder() -> None:
         ("colab_free_t4_nf4_fallback.ipynb", build_notebooks.build_colab_notebook),
     ):
         assert json.loads((ROOT / "notebooks" / name).read_text(encoding="utf-8")) == builder(), name
+
+
+def test_server_runs_background_jobs_and_uses_sdpa() -> None:
+    load, server = _cells(build_notebooks.build_kaggle_notebook)[1:3]
+    assert 'attn_impl = "sdpa"' in load
+    tree = ast.parse(server)
+    funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_run_job"]
+    ns: dict[str, Any] = {"Any": Any, "_JOBS": {}, "chat_completions": lambda req: {"ok": req["n"]}}
+    exec(compile(ast.Module(body=funcs, type_ignores=[]), "SERVER_CELL", "exec"), ns)  # noqa: S102
+    ns["_run_job"]("a", {"n": 1})
+    ns["_run_job"]("b", {})
+    assert ns["_JOBS"]["a"] == {"status": "done", "response": {"ok": 1}}
+    assert ns["_JOBS"]["b"]["status"] == "error"
+    assert '@api.post("/v1/jobs")' in server and '@api.get("/v1/jobs/{job_id}")' in server

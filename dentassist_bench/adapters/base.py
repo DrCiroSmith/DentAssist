@@ -25,6 +25,7 @@ class ModelSpec:
     supports_tools: bool = True
     supports_vision: bool = False
     timeout_seconds: float = 60.0
+    use_job_polling: bool = False
     extra_headers: dict[str, str] = field(default_factory=dict)
     notes: str = ""
 

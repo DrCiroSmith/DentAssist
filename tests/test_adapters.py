@@ -178,3 +178,51 @@ def test_edge_stub_spec_adapter() -> None:
     parsed = json.loads(resp.text)
     assert parsed["contract"]["laptop_gpu_watts"] == 0
     assert parsed["contract"]["weights_downloaded_on_host"] is False
+
+
+def _job_adapter(handler):
+    import httpx
+
+    from dentassist_bench.adapters.base import ModelSpec
+    from dentassist_bench.adapters.litellm_openai import LiteLLMOpenAIAdapter
+
+    spec = ModelSpec(name="m", adapter="litellm_openai", model_id="m", base_url="https://x.example/v1", use_job_polling=True)
+    adapter = LiteLLMOpenAIAdapter(spec, http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    adapter.JOB_POLL_S = 0.0
+    return adapter
+
+
+def test_job_polling_returns_finished_response() -> None:
+    import httpx
+
+    polls = []
+    done = {"choices": [{"message": {"content": "OK"}, "finish_reason": "stop"}], "usage": {}}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            assert request.url.path == "/v1/jobs"
+            return httpx.Response(200, json={"job_id": "j1"})
+        polls.append(1)
+        return httpx.Response(200, json={"status": "running"} if len(polls) < 3 else {"status": "done", "response": done})
+
+    resp = _job_adapter(handler).generate_text("hi")
+    assert resp.status == "OK" and resp.text == "OK" and len(polls) == 3
+
+
+def test_job_error_and_missing_route() -> None:
+    import httpx
+
+    def failing(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            return httpx.Response(200, json={"job_id": "j1"})
+        return httpx.Response(200, json={"status": "error", "detail": "OutOfMemoryError"})
+
+    resp = _job_adapter(failing).generate_text("hi")
+    assert resp.status == "ERROR" and "OutOfMemoryError" in resp.error
+
+    def plain(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/v1/jobs":
+            return httpx.Response(404)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "direct"}}]})
+
+    assert _job_adapter(plain).generate_text("hi").text == "direct"

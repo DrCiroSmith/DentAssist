@@ -42,6 +42,7 @@ models:
     base_url: ${MEDGEMMA_API_BASE}
     api_key_env: MEDGEMMA_API_KEY
     timeout_seconds: 180.0
+    use_job_polling: true  # generation can outlast a quick tunnel's 100 s request window
     supports_tools: true
     supports_vision: true
     notes: MedGemma 2 E4B multimodal via OpenAI-compatible HTTPS endpoint (e.g. ephemeral Modal L4).

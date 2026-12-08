@@ -82,6 +82,7 @@ def load_registry(config_path: str | Path | None = None) -> ModelRegistry:
             supports_tools=bool(cfg.get("supports_tools", True)),
             supports_vision=bool(cfg.get("supports_vision", False)),
             timeout_seconds=float(cfg.get("timeout_seconds", 60.0)),
+            use_job_polling=bool(cfg.get("use_job_polling", False)),
             extra_headers=dict(cfg.get("extra_headers") or {}),
             notes=str(cfg.get("notes") or ""),
         )
