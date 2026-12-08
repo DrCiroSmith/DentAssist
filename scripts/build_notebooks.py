@@ -63,6 +63,15 @@ _THOUGHT_RE = re.compile(r"<\\|channel>thought.*?<channel\\|>", re.DOTALL)
 _SPECIAL_TOK_RE = re.compile(r"<end_of_turn>|<turn\\|>|<eos>|<bos>|<pad>")
 _FENCE_RE = re.compile(r"```(?:json)?\\s*([\\s\\S]*?)\\s*```", re.IGNORECASE)
 _GPU_LOCK = threading.Lock()
+_REQ_LOG_PATH = "/tmp/medgemma_requests.log"
+
+
+def _log_request(line: str) -> None:
+    """Append one completed-request line and flush so Cell 5 can tail live progress."""
+    stamp = time.strftime("%H:%M:%S")
+    with open(_REQ_LOG_PATH, "a", encoding="utf-8") as fh:
+        fh.write(f"[{stamp}] {line}\\n")
+        fh.flush()
 
 
 def _strip_thoughts(text: str) -> str:
@@ -241,7 +250,7 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
         last_is_tool = bool(raw_messages and raw_messages[-1].get("role") == "tool")
         messages = _convert_openai_messages(raw_messages)
         tools = req.get("tools")
-        max_tokens = min(int(req.get("max_tokens", 512) or 512), 512)
+        max_tokens = min(int(req.get("max_tokens", 512) or 512), 2048)
 
         if tools and not last_is_tool:
             tool_desc = json.dumps(tools)
@@ -285,11 +294,14 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
             generated = output_ids[0][input_len:]
             raw_text = processor.decode(generated, skip_special_tokens=False)
     except Exception as exc:
+        _log_request(f"POST /v1/chat/completions 500 {time.perf_counter() - t0:.2f}s {type(exc).__name__}")
         raise HTTPException(status_code=500, detail=repr(exc)) from exc
 
     clean_text = _strip_thoughts(raw_text)
     message_obj: dict[str, Any] = {"role": "assistant", "content": clean_text}
-    finish_reason = "stop"
+    # Report truncation honestly so the benchmark can record cut-off answers.
+    hit_cap = len(generated) >= max_tokens and int(generated[-1]) not in set(stop_token_ids)
+    finish_reason = "length" if hit_cap else "stop"
     if tools:
         parsed_calls: list[dict[str, Any]] = []
         if _GEMMA_OPEN in raw_text:
@@ -317,7 +329,10 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
             finish_reason = "tool_calls"
 
     dt = time.perf_counter() - t0
-    print(f"POST /v1/chat/completions {dt:.2f}s", flush=True)
+    _log_request(
+        f"POST /v1/chat/completions 200 {dt:.2f}s prompt_tokens={int(input_len)} "
+        f"completion_tokens={int(len(generated))} finish={finish_reason}"
+    )
     return {
         "id": f"chatcmpl-{uuid.uuid4().hex[:16]}",
         "object": "chat.completion",
@@ -375,10 +390,11 @@ def completions(req: dict[str, Any]) -> dict[str, Any]:
                     }
                 )
     except Exception as exc:
+        _log_request(f"POST /v1/completions 500 {time.perf_counter() - t0:.2f}s {type(exc).__name__}")
         raise HTTPException(status_code=500, detail=repr(exc)) from exc
 
     dt = time.perf_counter() - t0
-    print(f"POST /v1/completions {dt:.2f}s", flush=True)
+    _log_request(f"POST /v1/completions 200 {dt:.2f}s completion_tokens={total_completion_tokens}")
     return {
         "id": f"cmpl-{uuid.uuid4().hex[:12]}",
         "object": "text_completion",
@@ -401,43 +417,114 @@ import time
 import httpx
 import uvicorn
 
-def _run_uvicorn() -> None:
-    uvicorn.run(api, host="127.0.0.1", port=8000, log_level="warning")
+LOCAL = "http://127.0.0.1:8000"
+CF_LOG_PATH = "/tmp/cloudflared.log"
+REQ_LOG_PATH = "/tmp/medgemma_requests.log"
+TRYCF_RE = re.compile(r"https://(?!api[.])[a-z0-9-]+[.]trycloudflare[.]com")
 
-server_thread = threading.Thread(target=_run_uvicorn, daemon=True)
-server_thread.start()
 
-for _ in range(30):
+def _local_ok() -> bool:
     try:
-        r0 = httpx.get("http://127.0.0.1:8000/v1/models", timeout=5.0)
-        if r0.status_code == 200:
-            print("Local /v1/models OK:", r0.json())
-            break
+        return httpx.get(f"{LOCAL}/v1/models", timeout=3.0).status_code == 200
     except Exception:
-        time.sleep(1.0)
+        return False
 
+
+# a) Idempotent server: only start uvicorn when :8000 is not already serving (safe to re-run this cell).
+if _local_ok():
+    print("Server already serving on :8000, reusing it.", flush=True)
+else:
+    def _run_uvicorn() -> None:
+        uvicorn.run(api, host="127.0.0.1", port=8000, log_level="warning")
+
+    threading.Thread(target=_run_uvicorn, daemon=True).start()
+    for _ in range(60):
+        if _local_ok():
+            break
+        time.sleep(0.5)
+    else:
+        raise RuntimeError("Local server did not come up on :8000 within 30 s.")
+print("Local /v1/models OK:", httpx.get(f"{LOCAL}/v1/models", timeout=5.0).json(), flush=True)
+
+# b) Local 1-turn chat smoke check before exposing the tunnel.
+t0 = time.perf_counter()
 r1 = httpx.post(
-    "http://127.0.0.1:8000/v1/completions",
-    json={"model": ACTIVE_MODEL, "prompt": "Test", "max_tokens": 1, "temperature": 0.0},
-    timeout=60.0,
+    f"{LOCAL}/v1/chat/completions",
+    json={"model": ACTIVE_MODEL, "messages": [{"role": "user", "content": "Reply with OK."}], "max_tokens": 8},
+    timeout=300.0,
 )
-print("Local 1-token self-test:", r1.status_code, r1.json().get("usage"))
+print(f"Local chat smoke: HTTP {r1.status_code} in {time.perf_counter() - t0:.2f}s", flush=True)
+r1.raise_for_status()
 
-proc = subprocess.Popen(
-    ["/tmp/cloudflared", "tunnel", "--url", "http://127.0.0.1:8000"],
-    stdout=subprocess.PIPE,
-    stderr=subprocess.STDOUT,
-    text=True,
-)
-
+# c) Quick tunnel over TCP 443 with HTTP/2 (Kaggle blocks outbound UDP, so QUIC would hang).
+#    Output goes straight to a file: no PIPE buffering. A live tunnel from an earlier run is reused.
 url_found = None
-for line in proc.stdout:
-    m = re.search(r"https://[a-zA-Z0-9-]+\\.trycloudflare\\.com", line)
-    if m and not url_found:
-        url_found = m.group(0)
-        print("=" * 64)
-        print(f"READY_API_BASE={url_found}/v1")
-        print("=" * 64, flush=True)
+if "proc" in globals() and proc.poll() is None and globals().get("READY_URL"):
+    url_found = READY_URL
+    print("Reusing running tunnel.", flush=True)
+else:
+    cf_log = open(CF_LOG_PATH, "w")
+    proc = subprocess.Popen(
+        ["/tmp/cloudflared", "tunnel", "--no-autoupdate", "--protocol", "http2", "--url", LOCAL],
+        stdout=cf_log,
+        stderr=subprocess.STDOUT,
+    )
+    # d) Poll the log every 0.5 s for the trycloudflare URL.
+    t_start = time.time()
+    shown_wait = False
+    while url_found is None:
+        if proc.poll() is not None:
+            print(open(CF_LOG_PATH).read()[-3000:], flush=True)
+            raise RuntimeError(f"cloudflared exited with code {proc.returncode}")
+        m = TRYCF_RE.search(open(CF_LOG_PATH).read())
+        if m:
+            url_found = m.group(0)
+            break
+        waited = time.time() - t_start
+        if waited > 10 and not shown_wait:
+            shown_wait = True
+            print("Still waiting for the tunnel URL. Last cloudflared lines:", flush=True)
+            print("".join(open(CF_LOG_PATH).readlines()[-8:]), flush=True)
+        if waited > 120:
+            raise RuntimeError("No trycloudflare URL after 120 s; see /tmp/cloudflared.log")
+        time.sleep(0.5)
+
+# Verify end to end through the tunnel (DNS for a new quick tunnel can take a few seconds).
+time.sleep(5.0)
+for attempt in range(1, 41):
+    try:
+        rv = httpx.get(f"{url_found}/v1/models", timeout=15.0)
+        if rv.status_code == 200:
+            break
+        print(f"Tunnel check {attempt}: HTTP {rv.status_code}", flush=True)
+    except Exception as exc:
+        print(f"Tunnel check {attempt}: {type(exc).__name__}", flush=True)
+    time.sleep(3.0)
+else:
+    raise RuntimeError(f"{url_found}/v1/models never returned HTTP 200")
+
+READY_URL = url_found
+print("=" * 72, flush=True)
+print(f"READY_API_BASE={READY_URL}/v1", flush=True)
+print("=" * 72, flush=True)
+
+# Keep the cell alive and show live request progress while the tunnel runs.
+open(REQ_LOG_PATH, "a").close()
+with open(REQ_LOG_PATH, encoding="utf-8") as fh:
+    fh.seek(0, 2)
+    n_done = 0
+    try:
+        while proc.poll() is None:
+            line = fh.readline()
+            if line:
+                n_done += 1
+                print(f"#{n_done} {line.rstrip()}", flush=True)
+            else:
+                time.sleep(1.0)
+    except KeyboardInterrupt:
+        print("Stopped tailing; the server and tunnel keep running.", flush=True)
+if proc.poll() is not None:
+    print(f"cloudflared exited with code {proc.returncode}; re-run this cell to open a new tunnel.", flush=True)
 '''
 
 
@@ -489,6 +576,10 @@ except Exception:
 if not hf_token:
     hf_token = os.environ.get("HF_TOKEN") or getpass.getpass("HF_TOKEN (optional for ungated models): ")
 
+# Skip the caching allocator warmup: on 15 GB T4s it can pre-reserve VRAM the vision tower needs.
+import transformers.modeling_utils as _mu
+_mu.caching_allocator_warmup = lambda *args, **kwargs: None
+
 attn_impl = "eager" if "medgemma" in ACTIVE_MODEL.lower() else "sdpa"
 tokenizer = AutoTokenizer.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
 try:
@@ -497,13 +588,20 @@ except Exception:
     processor = tokenizer
 
 model_cls = AutoModelForImageTextToText if "medgemma" in ACTIVE_MODEL.lower() else AutoModelForCausalLM
+import transformers
+from packaging.version import Version
+
+# transformers >= 4.56 takes dtype=; older releases take torch_dtype=.
+dtype_kw = "dtype" if Version(transformers.__version__) >= Version("4.56.0") else "torch_dtype"
 model = model_cls.from_pretrained(
     ACTIVE_MODEL,
     token=hf_token or None,
-    torch_dtype=torch.bfloat16,
     device_map="auto",
-    max_memory={0: "14GiB", 1: "14GiB"},
+    # GPU 0 keeps extra headroom for the SigLIP vision tower and image activations (Track D radiographs).
+    max_memory={0: "11.5GiB", 1: "13.5GiB"},
+    low_cpu_mem_usage=True,
     attn_implementation=attn_impl,
+    **{dtype_kw: torch.bfloat16},
 )
 model.eval()
 stop_token_ids = [
@@ -570,6 +668,10 @@ bnb_config = BitsAndBytesConfig(
     bnb_4bit_quant_type="nf4",
     bnb_4bit_compute_dtype=torch.bfloat16,
 )
+# Skip the caching allocator warmup: on 15 GB T4s it can pre-reserve VRAM the vision tower needs.
+import transformers.modeling_utils as _mu
+_mu.caching_allocator_warmup = lambda *args, **kwargs: None
+
 attn_impl = "eager" if "medgemma" in ACTIVE_MODEL.lower() else "sdpa"
 tokenizer = AutoTokenizer.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
 try:
@@ -583,6 +685,7 @@ model = model_cls.from_pretrained(
     token=hf_token or None,
     quantization_config=bnb_config,
     device_map="auto",
+    low_cpu_mem_usage=True,
     attn_implementation=attn_impl,
 )
 model.eval()

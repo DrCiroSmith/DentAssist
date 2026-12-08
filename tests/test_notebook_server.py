@@ -10,6 +10,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -63,3 +65,42 @@ def test_native_gemma_tool_call_is_parsed() -> None:
     calls = ns["_parse_native_gemma_calls"](text)
     assert calls and calls[0]["name"] == "query_ehr_sql"
     assert "SELECT * FROM labs" in json.dumps(calls[0]["arguments"])
+
+
+def _cells(builder) -> list[str]:
+    return ["".join(c["source"]) for c in builder()["cells"] if c["cell_type"] == "code"]
+
+
+@pytest.mark.parametrize("builder", [build_notebooks.build_kaggle_notebook, build_notebooks.build_colab_notebook])
+def test_generated_cells_are_valid_python(builder) -> None:
+    for src in _cells(builder):
+        ast.parse(src)
+
+
+@pytest.mark.parametrize("builder", [build_notebooks.build_kaggle_notebook, build_notebooks.build_colab_notebook])
+def test_tunnel_cell_is_http2_unbuffered_and_idempotent(builder) -> None:
+    cell = _cells(builder)[-1]
+    assert '"--protocol", "http2"' in cell
+    assert '"--no-autoupdate"' in cell
+    assert "subprocess.PIPE" not in cell and "stdout=cf_log" in cell
+    assert "pkill" not in cell
+    # the uvicorn thread starts only in the branch where :8000 is not already serving
+    assert cell.index("if _local_ok():") < cell.index("threading.Thread(target=_run_uvicorn")
+    assert "/v1/chat/completions" in cell
+    assert "READY_API_BASE=" in cell
+
+
+def test_kaggle_load_keeps_vision_headroom_and_request_log() -> None:
+    load, server = _cells(build_notebooks.build_kaggle_notebook)[1:3]
+    assert 'max_memory={0: "11.5GiB", 1: "13.5GiB"}' in load
+    assert "low_cpu_mem_usage=True" in load
+    assert "caching_allocator_warmup" in load
+    assert "/tmp/medgemma_requests.log" in server and "fh.flush()" in server
+
+
+def test_published_notebooks_match_builder() -> None:
+    for name, builder in (
+        ("kaggle_free_2xt4_cloud_server.ipynb", build_notebooks.build_kaggle_notebook),
+        ("colab_free_t4_nf4_fallback.ipynb", build_notebooks.build_colab_notebook),
+    ):
+        assert json.loads((ROOT / "notebooks" / name).read_text(encoding="utf-8")) == builder(), name

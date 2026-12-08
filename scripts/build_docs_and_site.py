@@ -211,12 +211,12 @@ def render_readme(oral: dict[str, Any], ffi: dict[str, Any]) -> str:
 
 Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight and cardiac-capped anesthetic math, guideline citations, and radiograph triage on an air-gapped operatory tablet, without sending protected charts or X-rays to public cloud chatbots.
 
-| Safety harness: working | Raw language models alone: unsafe |
+| Safety harness: working | Unguarded LLMs: unverified alone |
 | :- | :- |
-| Deterministic Python dose calculators: `{h['tool_accuracy']}` accuracy, `{h['tool_overdose']}` overdose rate | Raw free-text dosing math: `{h['raw_accuracy_range']}` exact match, `{h['raw_whole_range']}` with the whole-cartridge floor accepted (post hoc), `{h['raw_overdose_range']}` overdose |
-| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Ungrounded citation hallucination: `{h['hallucination_range']}` |
-| `/proc/net/route` air-gap check: `{h['airgap_median_us']} µs` median | No pixel access for text-only models (Track D skipped) |
-| C++17 {h['wipe_passes']}-pass {h['wipe_mb']} MB RAM wipe: `{h['wipe_ms']} ms` mean | Probabilistic output needs a deterministic gate |
+| Deterministic Python dose calculators: `{h['tool_accuracy']}` accuracy, `{h['tool_overdose']}` overdose rate | Ungrounded citation hallucination: `{h['hallucination_range']}` |
+| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Free-text answers carry no executable query or tool trace to audit |
+| `/proc/net/route` air-gap check: `{h['airgap_median_us']} µs` median | Raw free-text dosing math: `{h['raw_accuracy_range']}` exact match, `{h['raw_whole_range']}` with the whole-cartridge floor accepted (post hoc), `{h['raw_overdose_range']}` overdose |
+| C++17 {h['wipe_passes']}-pass {h['wipe_mb']} MB RAM wipe: `{h['wipe_ms']} ms` mean | No pixel access for text-only models (Track D skipped) |
 
 * **Open the Chairside Operatory HUD and Patient View:** [{pages_bare}]({PAGES_URL})
 * **Open the Technical and Popperian Audit:** [{pages_bare}/?mode=technical]({PAGES_URL}?mode=technical)

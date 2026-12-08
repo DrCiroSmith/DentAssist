@@ -20,12 +20,12 @@
 
 Chairside dentists treating medically complex patients need instant pre-op EHR red-flag checks, weight and cardiac-capped anesthetic math, guideline citations, and radiograph triage on an air-gapped operatory tablet, without sending protected charts or X-rays to public cloud chatbots.
 
-| Safety harness: working | Raw language models alone: unsafe |
+| Safety harness: working | Unguarded LLMs: unverified alone |
 | :- | :- |
-| Deterministic Python dose calculators: `100.0%` accuracy, `0.0%` overdose rate | Raw free-text dosing math: `35.0% to 65.0%` exact match, `100.0%` with the whole-cartridge floor accepted (post hoc), `0.0%` overdose |
-| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Ungrounded citation hallucination: `0.0% to 10.0%` |
-| `/proc/net/route` air-gap check: `0.750 µs` median | No pixel access for text-only models (Track D skipped) |
-| C++17 4-pass 16 MB RAM wipe: `41.59 ms` mean | Probabilistic output needs a deterministic gate |
+| Deterministic Python dose calculators: `100.0%` accuracy, `0.0%` overdose rate | Ungrounded citation hallucination: `0.0% to 10.0%` |
+| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Free-text answers carry no executable query or tool trace to audit |
+| `/proc/net/route` air-gap check: `0.750 µs` median | Raw free-text dosing math: `35.0% to 65.0%` exact match, `100.0%` with the whole-cartridge floor accepted (post hoc), `0.0%` overdose |
+| C++17 4-pass 16 MB RAM wipe: `41.59 ms` mean | No pixel access for text-only models (Track D skipped) |
 
 * **Open the Chairside Operatory HUD and Patient View:** [drcirosmith.github.io/DentAssist](https://drcirosmith.github.io/DentAssist/)
 * **Open the Technical and Popperian Audit:** [drcirosmith.github.io/DentAssist/?mode=technical](https://drcirosmith.github.io/DentAssist/?mode=technical)

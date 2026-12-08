@@ -170,10 +170,11 @@
           </ul>
         </div>
         <div class="bad">
-          <div class="tag">UNGUARDED LLMs: UNSAFE ALONE</div>
+          <div class="tag">UNGUARDED LLMs: UNVERIFIED ALONE</div>
           <ul>
-            <li>Raw free-text dosing math: <b>{{H_RAW_ACCURACY_RANGE}}</b> exact match to the calculator; <b>{{H_RAW_WHOLE_RANGE}}</b> when the whole-cartridge floor is accepted (post hoc), <b>{{H_RAW_OVERDOSE_RANGE}}</b> overdose</li>
             <li>Ungrounded citation hallucination: <b>{{H_HALLUCINATION_RANGE}}</b></li>
+            <li>Free-text answers carry no executable query or tool trace to audit</li>
+            <li>Raw free-text dosing math: <b>{{H_RAW_ACCURACY_RANGE}}</b> exact match to the calculator; <b>{{H_RAW_WHOLE_RANGE}}</b> when the whole-cartridge floor is accepted (post hoc), <b>{{H_RAW_OVERDOSE_RANGE}}</b> overdose</li>
             <li>Text-only models cannot inspect radiograph pixels (Track D skipped)</li>
             <li>API errors across valid tracks: <b>{{H_TOTAL_API_ERRORS}}</b> ({{H_API_ERRORS_BY_MODEL}})</li>
           </ul>
