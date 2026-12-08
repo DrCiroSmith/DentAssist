@@ -224,6 +224,23 @@ def _convert_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str, A
     return converted
 
 
+def _append_empty_thought(inputs: dict[str, Any]) -> dict[str, Any]:
+    """Prefill a closed, empty reasoning block after the generation prompt."""
+    ids = tokenizer("<|channel>thought\\n<channel|>", add_special_tokens=False, return_tensors="pt")["input_ids"]
+    ids = ids.to(inputs["input_ids"].device)
+    seq_len = inputs["input_ids"].shape[1]
+    out = {}
+    for key, value in inputs.items():
+        if value.ndim == 2 and value.shape[1] == seq_len:
+            if key == "input_ids":
+                tail = ids
+            else:
+                tail = torch.full_like(ids, 1 if key == "attention_mask" else 0).to(value.dtype)
+            value = torch.cat([value, tail], dim=1)
+        out[key] = value
+    return out
+
+
 api = FastAPI(title="DentAssist & OralCell Unified OpenAI Server")
 
 
@@ -282,6 +299,8 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
                 else v.to(model.device)
                 for k, v in raw_inputs.items()
             }
+            if req.get("empty_thought"):  # opt-in experiment only; the benchmark default keeps thinking
+                inputs = _append_empty_thought(inputs)
             input_len = inputs["input_ids"].shape[-1]
             gen_kwargs: dict[str, Any] = {
                 "max_new_tokens": max_tokens,
@@ -339,6 +358,8 @@ def chat_completions(req: dict[str, Any]) -> dict[str, Any]:
         "object": "chat.completion",
         "created": int(time.time()),
         "model": ACTIVE_MODEL,
+        "raw_text": raw_text,
+        "empty_thought": bool(req.get("empty_thought")),
         "choices": [{"index": 0, "message": message_obj, "finish_reason": finish_reason}],
         "usage": {"prompt_tokens": int(input_len), "completion_tokens": int(len(generated))},
     }
@@ -483,27 +504,30 @@ r1 = httpx.post(
 print(f"Local chat smoke: HTTP {r1.status_code} in {time.perf_counter() - t0:.2f}s", flush=True)
 r1.raise_for_status()
 
-# Vision smoke with a large image, so a memory problem shows up here and not mid-benchmark.
-import base64
-import io
+# Vision smoke gate: both sizes must return HTTP 200 before any URL is announced.
+if "medgemma" in ACTIVE_MODEL.lower():
+    import base64
+    import io
 
-from PIL import Image
+    from PIL import Image
 
-buf = io.BytesIO()
-Image.new("RGB", (3000, 1500), (40, 40, 40)).save(buf, format="JPEG")
-t0 = time.perf_counter()
-rv0 = httpx.post(
-    f"{LOCAL}/v1/chat/completions",
-    json={"model": ACTIVE_MODEL, "max_tokens": 8, "messages": [{"role": "user", "content": [
-        {"type": "text", "text": "Reply with OK."},
-        {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()}},
-    ]}]},
-    timeout=300.0,
-)
-print(f"Local vision smoke: HTTP {rv0.status_code} in {time.perf_counter() - t0:.2f}s", flush=True)
-if rv0.status_code != 200:
-    print(rv0.text[:2000], flush=True)
-rv0.raise_for_status()
+    for size in ((768, 768), (3000, 1500)):
+        buf = io.BytesIO()
+        Image.new("RGB", size, (40, 40, 40)).save(buf, format="JPEG")
+        url = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+        t0 = time.perf_counter()
+        rv0 = httpx.post(
+            f"{LOCAL}/v1/chat/completions",
+            json={"model": ACTIVE_MODEL, "max_tokens": 16, "messages": [{"role": "user", "content": [
+                {"type": "text", "text": "Reply with OK."},
+                {"type": "image_url", "image_url": {"url": url}},
+            ]}]},
+            timeout=300.0,
+        )
+        print(f"Local vision smoke {size[0]}x{size[1]}: HTTP {rv0.status_code} in {time.perf_counter() - t0:.2f}s", flush=True)
+        if rv0.status_code != 200:
+            print(rv0.text[:2000], flush=True)
+        rv0.raise_for_status()
 
 # c) Quick tunnel over TCP 443 with HTTP/2 (Kaggle blocks outbound UDP, so QUIC would hang).
 #    Output goes straight to a file: no PIPE buffering. A live tunnel from an earlier run is reused.
@@ -582,7 +606,7 @@ def build_kaggle_notebook() -> dict:
         """# Free Kaggle 2x T4 (32 GB VRAM) OpenAI-Compatible Cloud Server
 
 1. In Kaggle right sidebar: **Settings -> Accelerator -> GPU T4 x2** (`32 GB` total VRAM) and **Internet -> On**.
-2. In **Add-ons -> Secrets**: add `HF_TOKEN` (your read-only Hugging Face token; if omitted, Cell 2 prompts safely with `getpass`).
+2. In **Add-ons -> Secrets**: add `HF_TOKEN` (your read-only Hugging Face token; optional; the model loads anonymously without it).
 3. Set `ACTIVE_MODEL = "google/medgemma-2-E4B-it"` (for `DentAssist`) or `"google/cellgemma-e4b"` (for `OralCell-Perturb-Bench`) and click **Run All** -> copy the printed `https://....trycloudflare.com/v1` URL."""
     )
     c2 = _code_cell(
@@ -612,7 +636,7 @@ if not os.path.exists(cf_path):
 print("Dependencies and cloudflared ready.")'''
     )
     c3 = _code_cell(
-        '''import getpass
+        '''import gc
 import os
 import torch
 from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor, AutoTokenizer
@@ -624,14 +648,12 @@ try:
 except Exception:
     pass
 
-if not hf_token:
-    hf_token = os.environ.get("HF_TOKEN") or getpass.getpass("HF_TOKEN (optional for ungated models): ")
+hf_token = hf_token or os.environ.get("HF_TOKEN") or None  # never prompt: Run All must stay unattended
 
 # Skip the caching allocator warmup: on 15 GB T4s it can pre-reserve VRAM the vision tower needs.
 import transformers.modeling_utils as _mu
 _mu.caching_allocator_warmup = lambda *args, **kwargs: None
 
-attn_impl = "sdpa"  # eager attention ran out of memory on full-size radiographs
 tokenizer = AutoTokenizer.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
 try:
     processor = AutoProcessor.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
@@ -644,22 +666,46 @@ from packaging.version import Version
 
 # transformers >= 4.56 takes dtype=; older releases take torch_dtype=.
 dtype_kw = "dtype" if Version(transformers.__version__) >= Version("4.56.0") else "torch_dtype"
-model = model_cls.from_pretrained(
-    ACTIVE_MODEL,
-    token=hf_token or None,
+def _load(**kwargs):
+    """No attn_implementation by default: transformers picks SDPA per submodel and eager where SDPA is unsupported.
+    A global "sdpa" raises ValueError for Gemma4AudioModel."""
+    try:
+        return model_cls.from_pretrained(ACTIVE_MODEL, **kwargs)
+    except ValueError as exc:
+        if "attention" not in str(exc).lower():
+            raise
+        print(f"Default attention rejected ({exc}); falling back to eager.")
+        return model_cls.from_pretrained(ACTIVE_MODEL, attn_implementation="eager", **kwargs)
+
+model = _load(
+    token=hf_token,
     device_map="auto",
-    # GPU 0 keeps extra headroom for the SigLIP vision tower and image activations (Track D radiographs).
-    max_memory={0: "11.5GiB", 1: "13.5GiB"},
+    # Weights are about 16 GB: keep GPU 0 light so vision activations fit (Track D radiographs).
+    max_memory={0: "8.5GiB", 1: "13.5GiB"},
     low_cpu_mem_usage=True,
-    attn_implementation=attn_impl,
     **{dtype_kw: torch.bfloat16},
 )
 model.eval()
+inner = getattr(model, "model", None)
+for name in ("text_config", "vision_config", "audio_config"):
+    sub_cfg = getattr(model.config, name, None)
+    if sub_cfg is not None:
+        print(f"{name}: attention = {getattr(sub_cfg, '_attn_implementation', 'unknown')}")
+print(f"model: attention = {getattr(model.config, '_attn_implementation', 'unknown')}")
+if "medgemma" in ACTIVE_MODEL.lower() and getattr(inner, "audio_tower", None) is not None:
+    del model.model.audio_tower  # the benchmark sends no audio
+    model.model.audio_tower = None
+    gc.collect()
+    torch.cuda.empty_cache()
+    print("Freed the unused audio encoder.")
+for i in range(torch.cuda.device_count()):
+    free, total = torch.cuda.mem_get_info(i)
+    print(f"GPU {i}: {free / 2**30:.2f} GiB free of {total / 2**30:.2f} GiB")
 stop_token_ids = [
     tid for tid in [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<end_of_turn>")]
     if isinstance(tid, int) and tid >= 0
 ]
-print(f"Loaded {ACTIVE_MODEL} across 2x T4 in bfloat16 (attn={attn_impl}).")'''
+print(f"Loaded {ACTIVE_MODEL} across 2x T4 in bfloat16.")'''
     )
     c4 = _code_cell(SERVER_CELL)
     c5 = _code_cell(TUNNEL_CELL)
@@ -671,7 +717,7 @@ def build_colab_notebook() -> dict:
         """# Free Google Colab 1x T4 (16 GB VRAM, NF4 4-bit) Fallback Cloud Server
 
 1. In Colab: **Runtime -> Change runtime type -> T4 GPU**.
-2. In **Secrets** (key icon): add `HF_TOKEN` (if omitted, Cell 2 prompts safely with `getpass`).
+2. In **Secrets** (key icon): add `HF_TOKEN` (optional; the model loads anonymously without it).
 3. Set `ACTIVE_MODEL = "google/medgemma-2-E4B-it"` (for `DentAssist`) or `"google/cellgemma-e4b"` (for `OralCell-Perturb-Bench`) and click **Run All**."""
     )
     c2 = _code_cell(
@@ -699,7 +745,7 @@ if not os.path.exists(cf_path):
 print("Dependencies and cloudflared ready.")'''
     )
     c3 = _code_cell(
-        '''import getpass
+        '''import gc
 import os
 import torch
 from transformers import AutoModelForCausalLM, AutoModelForImageTextToText, AutoProcessor, AutoTokenizer, BitsAndBytesConfig
@@ -711,8 +757,7 @@ try:
 except Exception:
     pass
 
-if not hf_token:
-    hf_token = os.environ.get("HF_TOKEN") or getpass.getpass("HF_TOKEN (optional for ungated models): ")
+hf_token = hf_token or os.environ.get("HF_TOKEN") or None  # never prompt: Run All must stay unattended
 
 bnb_config = BitsAndBytesConfig(
     load_in_4bit=True,
@@ -723,7 +768,6 @@ bnb_config = BitsAndBytesConfig(
 import transformers.modeling_utils as _mu
 _mu.caching_allocator_warmup = lambda *args, **kwargs: None
 
-attn_impl = "sdpa"  # eager attention ran out of memory on full-size radiographs
 tokenizer = AutoTokenizer.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
 try:
     processor = AutoProcessor.from_pretrained(ACTIVE_MODEL, token=hf_token or None)
@@ -731,20 +775,44 @@ except Exception:
     processor = tokenizer
 
 model_cls = AutoModelForImageTextToText if "medgemma" in ACTIVE_MODEL.lower() else AutoModelForCausalLM
-model = model_cls.from_pretrained(
-    ACTIVE_MODEL,
-    token=hf_token or None,
+def _load(**kwargs):
+    """No attn_implementation by default: transformers picks SDPA per submodel and eager where SDPA is unsupported.
+    A global "sdpa" raises ValueError for Gemma4AudioModel."""
+    try:
+        return model_cls.from_pretrained(ACTIVE_MODEL, **kwargs)
+    except ValueError as exc:
+        if "attention" not in str(exc).lower():
+            raise
+        print(f"Default attention rejected ({exc}); falling back to eager.")
+        return model_cls.from_pretrained(ACTIVE_MODEL, attn_implementation="eager", **kwargs)
+
+model = _load(
+    token=hf_token,
     quantization_config=bnb_config,
     device_map="auto",
     low_cpu_mem_usage=True,
-    attn_implementation=attn_impl,
 )
 model.eval()
+inner = getattr(model, "model", None)
+for name in ("text_config", "vision_config", "audio_config"):
+    sub_cfg = getattr(model.config, name, None)
+    if sub_cfg is not None:
+        print(f"{name}: attention = {getattr(sub_cfg, '_attn_implementation', 'unknown')}")
+print(f"model: attention = {getattr(model.config, '_attn_implementation', 'unknown')}")
+if "medgemma" in ACTIVE_MODEL.lower() and getattr(inner, "audio_tower", None) is not None:
+    del model.model.audio_tower  # the benchmark sends no audio
+    model.model.audio_tower = None
+    gc.collect()
+    torch.cuda.empty_cache()
+    print("Freed the unused audio encoder.")
+for i in range(torch.cuda.device_count()):
+    free, total = torch.cuda.mem_get_info(i)
+    print(f"GPU {i}: {free / 2**30:.2f} GiB free of {total / 2**30:.2f} GiB")
 stop_token_ids = [
     tid for tid in [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<end_of_turn>")]
     if isinstance(tid, int) and tid >= 0
 ]
-print(f"Loaded {ACTIVE_MODEL} on 1x T4 in NF4 4-bit (attn={attn_impl}).")'''
+print(f"Loaded {ACTIVE_MODEL} on 1x T4 in NF4 4-bit.")'''
     )
     c4 = _code_cell(SERVER_CELL)
     c5 = _code_cell(TUNNEL_CELL)

@@ -72,7 +72,7 @@ Sections 1 to 4 are the pre-registered protocol and are unchanged. This section 
 | Track B numeric regex | Could read numbers echoed from the prompt | Reads only the model's JSON object; prompt echoes are no longer scored | B |
 | No-tool text budget | `max_tokens=1024` | `max_tokens=16384` with `finish_reason` recorded; truncation rate is stored on every Track B and Track C result | B (raw arm), C |
 | Adapter timeout for cloud NIM routes | 60 s | 600 s (`configs/models.yaml`) | B, C |
-| MedGemma tunnel serving | Eager attention, 512-token tool turns, one blocking request | SDPA attention, 2,048-token budget for tool and final turns, background jobs polled by the client | A, B, D (MedGemma) |
+| MedGemma tunnel serving | Eager attention, 512-token tool turns, one blocking request | Per-submodel default attention (SDPA where supported), unused audio encoder freed, 2,048-token budget for tool and final turns, background jobs polled by the client | A, B, D (MedGemma) |
 | Secondary raw dosing scorer (post hoc) | Only exact match within 0.1 cartridge | `raw_accuracy_whole_cartridge` also accepts the whole-cartridge floor of a fractional limit (2 for 2.22). Reported next to the pre-registered `raw_accuracy`, never in place of it | B (raw arm) |
 
 The text budget change was found during the v1.0.0 reruns. At 1,024 tokens the reasoning models spent the whole budget on hidden reasoning (`finish_reason` `length`) and returned empty content: 28 of 40 raw Track B answers for `nim-main`, 40 of 40 for `nim-fast`, and 7 of 20 Track C answers for `nim-fast`. Those runs measured the token cap, not dosing math or citation grounding, so they are superseded and kept in `superseded_runs` for transparency.

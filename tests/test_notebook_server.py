@@ -92,7 +92,7 @@ def test_tunnel_cell_is_http2_unbuffered_and_idempotent(builder) -> None:
 
 def test_kaggle_load_keeps_vision_headroom_and_request_log() -> None:
     load, server = _cells(build_notebooks.build_kaggle_notebook)[1:3]
-    assert 'max_memory={0: "11.5GiB", 1: "13.5GiB"}' in load
+    assert 'max_memory={0: "8.5GiB", 1: "13.5GiB"}' in load
     assert "low_cpu_mem_usage=True" in load
     assert "caching_allocator_warmup" in load
     assert "/tmp/medgemma_requests.log" in server and "fh.flush()" in server
@@ -106,9 +106,8 @@ def test_published_notebooks_match_builder() -> None:
         assert json.loads((ROOT / "notebooks" / name).read_text(encoding="utf-8")) == builder(), name
 
 
-def test_server_runs_background_jobs_and_uses_sdpa() -> None:
-    load, server = _cells(build_notebooks.build_kaggle_notebook)[1:3]
-    assert 'attn_impl = "sdpa"' in load
+def test_server_runs_background_jobs() -> None:
+    server = _cells(build_notebooks.build_kaggle_notebook)[2]
     tree = ast.parse(server)
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_run_job"]
     ns: dict[str, Any] = {"Any": Any, "_JOBS": {}, "chat_completions": lambda req: {"ok": req["n"]}}
@@ -118,3 +117,21 @@ def test_server_runs_background_jobs_and_uses_sdpa() -> None:
     assert ns["_JOBS"]["a"] == {"status": "done", "response": {"ok": 1}}
     assert ns["_JOBS"]["b"]["status"] == "error"
     assert '@api.post("/v1/jobs")' in server and '@api.get("/v1/jobs/{job_id}")' in server
+
+
+@pytest.mark.parametrize("builder", [build_notebooks.build_kaggle_notebook, build_notebooks.build_colab_notebook])
+def test_load_is_unattended_and_never_forces_global_sdpa(builder) -> None:
+    cells = _cells(builder)
+    assert not any("getpass" in c for c in cells)
+    load = cells[1]
+    assert 'attn_implementation="sdpa"' not in load and "attn_impl =" not in load
+    assert 'attn_implementation="eager"' in load  # fallback only
+    assert "del model.model.audio_tower" in load and "mem_get_info" in load
+    tunnel = cells[-1]
+    assert "(768, 768)" in tunnel and tunnel.index("vision smoke") < tunnel.index('"--protocol", "http2"')
+
+
+def test_empty_thought_prefill_is_opt_in_and_raw_text_is_returned() -> None:
+    server = _cells(build_notebooks.build_kaggle_notebook)[2]
+    assert 'if req.get("empty_thought"):' in server
+    assert '"raw_text": raw_text' in server

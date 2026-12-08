@@ -20,7 +20,7 @@ All notable changes to DentAssist and OralAgent-Bench are documented here. The f
 
 - The build regenerates all eight SVG figures from JSON on every run and copies them to `docs/assets/`.
 - No-tool text arms (Track B raw dosing, Track C citations) use a 16,384-token output budget and record truncation, because reasoning models returned empty content at 1,024 tokens.
-- MedGemma serving fixes found by the live preflight: SDPA attention (eager attention ran out of GPU memory on a radiograph), 2,048-token budget for tool and final turns, and background jobs so long generations survive the tunnel's request limit.
+- MedGemma serving fixes found by the live preflight: per-submodel default attention and lighter use of GPU 0 (global eager attention ran out of memory on a radiograph, and global SDPA is rejected by the audio encoder), 2,048-token budget for tool and final turns, and background jobs so long generations survive the tunnel's request limit.
 - One-click Kaggle and Colab serving: HTTP/2 tunnel logged to a file, idempotent server start, local and end-to-end checks, live request log, vision headroom on 2x T4, and honest `finish_reason` on truncated answers (output cap 2,048 tokens).
 - Kaggle and Colab notebook server: multi-turn tool-call history is serialized into alternating Gemma turns, and native Gemma tool calls are parsed before JSON fallbacks.
 - Package version 1.0.0. Local triad and autorun state in `.autorun/` is ignored by git.
