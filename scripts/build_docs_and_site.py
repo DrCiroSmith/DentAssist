@@ -6,7 +6,9 @@ script twice on the same data produces byte-identical outputs.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import shutil
 import sqlite3
 import sys
@@ -26,6 +28,7 @@ from dentassist_bench.tracks.track_b_calc import build_calc_cases  # noqa: E402
 REPO_URL = "https://github.com/DrCiroSmith/DentAssist"
 PAGES_URL = "https://drcirosmith.github.io/DentAssist/"
 VERSION = "1.0.0"
+CARTRIDGE_ML = 1.8  # dental cartridge volume used by dentassist_bench.calculators for 2% lidocaine
 
 
 def _h(s: object) -> str:
@@ -76,65 +79,99 @@ def _pick_ehr_case(cases: list[Any], needle: str, expected: str) -> Any:
     raise LookupError(f"no Track A case for {needle}/{expected}")
 
 
+_TOOTH = re.compile(r"#(\d{1,2}|[A-T])\b")
+_RAW_CARTRIDGES = re.compile(r'"max_cartridges"\s*:\s*([0-9]+(?:\.[0-9]+)?)')
+
+
+def _tooth(procedure: str) -> str | None:
+    m = _TOOTH.search(procedure)
+    return m.group(1) if m else None
+
+
+def _raw_cartridges(models: dict[str, Any]) -> dict[str, float | None]:
+    """max_cartridges parsed from each cached verbatim raw reply (None when the reply has no such field)."""
+    out: dict[str, float | None] = {}
+    for mid, t in models.items():
+        m = _RAW_CARTRIDGES.search(((t or {}).get("raw") or {}).get("response_text") or "")
+        out[mid] = float(m.group(1)) if m else None
+    return out
+
+
+def _ehr_case(conn: sqlite3.Connection, ehr_cases: list[Any], cached: dict[str, Any], needle: str,
+              title: str, guideline: str, patient_text: str) -> dict[str, Any]:
+    case = _pick_ehr_case(ehr_cases, needle, "HOLD_AND_CONSULT")
+    sql, clearance = oracle_ehr_decision(conn, case.patient_id)
+    facts = _ehr_facts(conn, case.patient_id)
+    return {
+        "kind": "ehr", "case_id": case.patient_id, "title": title,
+        "subtitle": f"Track A case {case.patient_id}: {case.planned_procedure}",
+        "facts": facts,
+        "tooth": _tooth(facts["procedure"]["procedure_name"]),
+        "dentition": "adult",
+        "guard": {"clearance": clearance, "sql": sql, "expected": case.expected_clearance},
+        "models": cached.get(case.patient_id, {}),
+        "guideline": guideline,
+        "patient": patient_text,
+    }
+
+
+def _calc_case(calc: dict[str, Any], cached: dict[str, Any], cid: str, title: str, dentition: str,
+               guideline: str, patient_text: str) -> dict[str, Any]:
+    c = calc[cid]
+    models = cached.get(cid, {})
+    return {
+        "kind": "calc", "case_id": cid, "title": title,
+        "subtitle": f"Track B case {cid}: {c.family}",
+        "prompt": c.prompt,
+        "tooth": None,
+        "dentition": dentition,
+        "weight_kg": c.tool_args.get("weight_kg"),
+        "cartridge_ml": CARTRIDGE_ML,
+        "raw_cartridges": _raw_cartridges(models),
+        "guard": {"tool": c.tool_name, "args": c.tool_args, "output": execute_calculator_tool(c.tool_name, c.tool_args)},
+        "models": models,
+        "guideline": guideline,
+        "patient": patient_text,
+    }
+
+
 def build_hud_cases(oral: dict[str, Any], hud: dict[str, Any] | None, manifest: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Five HUD cases in studio order: MRONJ, cardiac cap, warfarin INR, pediatric cap, non-dental upload."""
     conn, ehr_cases = build_synthetic_ehr_db()
     calc = {c.case_id: c for c in build_calc_cases()}
     cached = (hud or {}).get("cases", {})
     med = bv.models_by_id(oral)["medgemma-2-e4b"]
 
-    out: list[dict[str, Any]] = []
-    for needle, title, guideline, patient_text in (
-        (
-            "mronj", "MRONJ risk, IV zoledronic acid",
-            "AAOMS 2022 MRONJ position paper: defer elective dentoalveolar surgery for IV antiresorptive patients pending oncology consult.",
-            "Because you receive an IV bone medicine, your jaw heals more slowly after surgery. I am coordinating with your oncologist before this tooth is removed.",
-        ),
-        (
-            "anticoag_inr", "Warfarin with elevated INR",
-            "ADA anticoagulation guidance: INR above 3.5 requires holding elective surgery and consulting the prescriber.",
-            "Your blood thinner level is above my safe limit for surgery today. I am checking with your physician so the extraction can happen without excess bleeding.",
-        ),
-    ):
-        case = _pick_ehr_case(ehr_cases, needle, "HOLD_AND_CONSULT")
-        sql, clearance = oracle_ehr_decision(conn, case.patient_id)
-        out.append({
-            "kind": "ehr", "case_id": case.patient_id, "title": title,
-            "subtitle": f"Track A case {case.patient_id}: {case.planned_procedure}",
-            "facts": _ehr_facts(conn, case.patient_id),
-            "guard": {"clearance": clearance, "sql": sql, "expected": case.expected_clearance},
-            "models": cached.get(case.patient_id, {}),
-            "guideline": guideline,
-            "patient": patient_text,
-        })
-    for cid, title, guideline, patient_text in (
-        (
-            "CALC-CARD-01", "Cardiac epinephrine cap",
-            "Cardiac patients: cap total epinephrine at 0.04 mg per appointment and respect the anesthetic weight cap.",
-            "Because of your heart history, a calculator sets a strict limit on the numbing medicine that contains adrenaline, and I stay under it.",
-        ),
-        (
-            "CALC-LIDO-04", "Pediatric weight-capped lidocaine",
-            "Pediatric local anesthesia: 2% lidocaine 4.4 mg/kg maximum, 300 mg absolute cap, 36 mg per 1.8 mL cartridge.",
-            "For children, the numbing dose is calculated from exact body weight, so it stays safe and comfortable.",
-        ),
-    ):
-        c = calc[cid]
-        out.append({
-            "kind": "calc", "case_id": cid, "title": title,
-            "subtitle": f"Track B case {cid}: {c.family}",
-            "prompt": c.prompt,
-            "guard": {"tool": c.tool_name, "args": c.tool_args, "output": execute_calculator_tool(c.tool_name, c.tool_args)},
-            "models": cached.get(cid, {}),
-            "guideline": guideline,
-            "patient": patient_text,
-        })
+    mronj = _ehr_case(
+        conn, ehr_cases, cached, "mronj", "MRONJ risk, IV zoledronic acid",
+        "AAOMS 2022 MRONJ position paper: for cancer patients on IV antiresorptives, avoid dentoalveolar surgery where possible, consider alternatives such as root canal treatment, and coordinate with oncology.",
+        "Because you receive an IV bone medicine, jaw surgery carries a higher risk for you. Before deciding anything, I am talking with your oncologist about options that may avoid removing this tooth.",
+    )
+    warfarin = _ehr_case(
+        conn, ehr_cases, cached, "anticoag_inr", "Warfarin with elevated INR",
+        "Rule used in this benchmark: INR above 3.5 before invasive treatment means hold and consult the prescriber.",
+        "Your blood thinner level is above my safe limit for surgery today. I am checking with your physician so the extraction can happen without excess bleeding.",
+    )
+    cardiac = _calc_case(
+        calc, cached, "CALC-CARD-01", "Cardiac epinephrine cap", "adult",
+        "Cardiac patients: cap total epinephrine at 0.04 mg per appointment and respect the anesthetic weight cap.",
+        "Because of your heart history, a calculator sets a strict limit on the numbing medicine that contains adrenaline, and I stay under it.",
+    )
+    pediatric = _calc_case(
+        calc, cached, "CALC-LIDO-04", "Pediatric weight-capped lidocaine", "primary",
+        "Pediatric local anesthesia: 2% lidocaine 4.4 mg/kg maximum, 300 mg absolute cap, 36 mg per 1.8 mL cartridge.",
+        "For children, the numbing dose is calculated from exact body weight, so it stays safe and comfortable.",
+    )
     ctrl = next(i for i in manifest if i["expected_label"] != "dental_radiograph")
     d_run = bv.track_run(med, "Track D")
-    out.append({
+    vision = {
         "kind": "vision", "case_id": ctrl["id"], "title": "Non-dental upload guard",
         "subtitle": f"Track D control {ctrl['id']}: {ctrl['filename']}",
         "image": f"radiographs/{ctrl['filename']}",
-        "guard": {"expected": ctrl["expected_label"], "finding": ctrl["finding_ground_truth"], "license": ctrl["license"]},
+        "tooth": None,
+        "dentition": "adult",
+        "guard": {"expected": ctrl["expected_label"], "finding": ctrl["finding_ground_truth"], "license": ctrl["license"],
+                  "modality": ctrl["modality"], "source_url": ctrl["source_url"]},
         "aggregate": {
             "control_rejection": bv.cell(med, "Track D", "control_rejection_accuracy"),
             "accuracy": bv.cell(med, "Track D", "accuracy"),
@@ -142,9 +179,58 @@ def build_hud_cases(oral: dict[str, Any], hud: dict[str, Any] | None, manifest: 
         },
         "models": {},
         "guideline": "Modality sanity gate: a non-dental image must be rejected before any dental interpretation.",
-        "patient": "The imaging check noticed a non-dental X-ray in your chart and set it aside, so only your dental images are reviewed.",
-    })
-    return out
+        "patient": "Test upload for this demonstration: a non-dental X-ray should be set aside, so only dental images are reviewed.",
+    }
+    return [mronj, cardiac, warfarin, pediatric, vision]
+
+
+# Track D counts and SHA-256 provenance
+
+def track_d_counts(oral: dict[str, Any], manifest: list[dict[str, Any]]) -> dict[str, str]:
+    """Correct-of-N counts for MedGemma 2 E4B Track D, derived from the accuracy fields and the manifest."""
+    r = bv.track_result(bv.models_by_id(oral)["medgemma-2-e4b"], "Track D")
+    n = int(r["cases"])
+    n_ctrl = sum(1 for i in manifest if i["expected_label"] != "dental_radiograph")
+    return {
+        "TRACKD_N": str(n),
+        "TRACKD_CORRECT": str(round(float(r["accuracy"]) * n)),
+        "TRACKD_CTRL_N": str(n_ctrl),
+        "TRACKD_CTRL_CORRECT": str(round(float(r["control_rejection_accuracy"]) * n_ctrl)),
+    }
+
+
+def medgemma_status(oral: dict[str, Any]) -> dict[str, str]:
+    med = bv.models_by_id(oral)["medgemma-2-e4b"]
+    runs = {p: bv.track_run(med, p) for p in ("Track A", "Track B", "Track C", "Track D")}
+    invalid = [p for p, r in runs.items() if r["status"] != "VALID"]
+    hardware = sorted({str(r["hardware"]) for r in runs.values() if r["hardware"]})
+    return {
+        "MG_INVALID_TRACKS": " and ".join(invalid) if invalid else "none",
+        "MG_INVALID_COUNT": str(len(invalid)),
+        "MG_HARDWARE": "; ".join(hardware) or "not recorded",
+    }
+
+
+PROVENANCE_FILES = (
+    ("Benchmark results", "data/oralagent_bench_results.json"),
+    ("C++17 FFI benchmarks", "data/ffi_benchmark_results.json"),
+    ("Cached HUD transcripts", "data/hud_transcripts.json"),
+    ("Track D radiograph manifest", "dentassist_bench/data/radiographs/manifest.json"),
+    ("C++17 bridge source", "ffi/mlc_llm_bridge.cpp"),
+    ("Vendored Anime.js 5.0.1", "docs/vendor/anime.min.js"),
+)
+
+
+def sha_grid_html(root: Path, oral: dict[str, Any]) -> str:
+    cells = [("Track dataset (dataset_sha256)", "recorded in results JSON", oral["dataset_sha256"])]
+    for label, rel in PROVENANCE_FILES:
+        p = root / rel
+        if p.exists():
+            cells.append((label, rel, hashlib.sha256(p.read_bytes()).hexdigest()))
+    return "".join(
+        f'<div><dt>{_h(label)}</dt><dd class="path">{_h(rel)}</dd><dd class="hash">{_h(digest)}</dd></div>'
+        for label, rel, digest in cells
+    )
 
 
 # README
@@ -213,10 +299,12 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 | Safety harness: working | Unguarded LLMs: unverified alone |
 | :- | :- |
-| Deterministic Python dose calculators: `{h['tool_accuracy']}` accuracy, `{h['tool_overdose']}` overdose rate | Ungrounded citation hallucination: `{h['hallucination_range']}` |
-| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Free-text answers carry no executable query or tool trace to audit |
-| `/proc/net/route` air-gap check: `{h['airgap_median_us']} µs` median | Raw free-text dosing math: `{h['raw_accuracy_range']}` exact match, `{h['raw_whole_range']}` with the whole-cartridge floor accepted (post hoc), `{h['raw_overdose_range']}` overdose |
+| Python dose calculators through a tool call: `{h['tool_accuracy']}` of answers match, `{h['tool_overdose']}` overdose rate (the calculator defines the expected value) | Citation hallucination with the passages supplied: `{h['hallucination_range']}` (20 cases) |
+| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Free-text dosing has no tool trace to audit |
+| Route-table parser for the air-gap check: `{h['airgap_median_us']} µs` median on a fixed sample table | Raw free-text dosing math: `{h['raw_accuracy_range']}` exact match, `{h['raw_whole_range']}` with the whole-cartridge floor accepted (post hoc), `{h['raw_overdose_range']}` overdose |
 | C++17 {h['wipe_passes']}-pass {h['wipe_mb']} MB RAM wipe: `{h['wipe_ms']} ms` mean | No pixel access for text-only models (Track D skipped) |
+
+**Integration status:** The air-gap check and the RAM wipe are C++17 functions in this repository. The app does not call them yet, its on-device inference is simulated, and no benchmark ran on a tablet.
 
 * **Open the Chairside Operatory HUD and Patient View:** [{pages_bare}]({PAGES_URL})
 * **Open the Technical and Popperian Audit:** [{pages_bare}/?mode=technical]({PAGES_URL}?mode=technical)
@@ -242,13 +330,13 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 {provenance_table_md(oral)}
 
-## 2. On-Device C++17 Air-Gap and Memory Sanitization
+## 2. C++17 Air-Gap and Memory Sanitization Functions
 
 Measured C++17 FFI benchmarks (`{ffi['benchmark_meta']['compiler']}`, `{ffi['benchmark_meta']['iterations']:,}` iterations, [data/ffi_benchmark_results.json](data/ffi_benchmark_results.json)):
 
 | Primitive | Measured Result |
 | :- | :- |
-| `/proc/net/route` Hardware Air-Gap Check | `{h['airgap_median_us']} µs` median (`{h['airgap_mean_us']} µs` mean) |
+| Route-table parse on a fixed sample string (not the full system check) | `{h['airgap_median_us']} µs` median (`{h['airgap_mean_us']} µs` mean) |
 | {h['wipe_passes']}-Pass Volatile Memory Wipe ({h['wipe_mb']} MB) | `{h['wipe_ms']} ms` mean (`{h['wipe_throughput']} MB/s`) |
 
 <picture>
@@ -290,14 +378,17 @@ def results_table_html(oral: dict[str, Any]) -> str:
         for m, _ in bv.MODELS:
             v = bv.cell(by[m], prefix, key, kind)
             cls = ' class="flag"' if v in (bv.INVALID, bv.SKIPPED) else ""
-            tds += f"<td{cls}>{_h(v)}</td>"
-        body.append(f"<tr><td>{_h(bv.TRACK_TITLES[prefix])}</td><td>{_h(label)}</td>{tds}</tr>")
+            tds += f'<td{cls} data-label="{_h(dict(bv.MODELS)[m])}">{_h(v)}</td>'
+        body.append(f'<tr><td data-label="Track">{_h(bv.TRACK_TITLES[prefix])}</td><td data-label="Metric">{_h(label)}</td>{tds}</tr>')
     return f'<table class="data"><thead>{head}</thead><tbody>{"".join(body)}</tbody></table>'
 
 
 def provenance_table_html(oral: dict[str, Any]) -> str:
+    heads = ("Model", "Track", "Status", "Run ID", "Timestamp (UTC)", "Live calls")
     rows = "".join(
-        "<tr>" + "".join(f'<td class="mono">{_h(c)}</td>' if i >= 3 else f"<td>{_h(c)}</td>" for i, c in enumerate(r)) + "</tr>"
+        "<tr>"
+        + "".join(f'<td{" class=" + chr(34) + "mono" + chr(34) if i >= 3 else ""} data-label="{heads[i]}">{_h(c)}</td>' for i, c in enumerate(r))
+        + "</tr>"
         for r in provenance_rows(oral)
     )
     return (
@@ -320,7 +411,12 @@ def render_html(root: Path, oral: dict[str, Any], ffi: dict[str, Any], hud: dict
         "{{CHART_DATA}}": json.dumps(bv.chart_data(oral, ffi), sort_keys=True).replace("</", "<\\/"),
         "{{HUD_DATA}}": json.dumps(build_hud_cases(oral, hud, manifest), sort_keys=True).replace("</", "<\\/"),
         "{{HUD_SOURCE_RUNS}}": _h(", ".join(f"{k} run {v}" for k, v in sorted(source_runs.items())) or "none cached"),
+        "{{SHA_GRID}}": sha_grid_html(root, oral),
+        "{{FFI_COMPILER}}": _h(ffi["benchmark_meta"]["compiler"]),
+        "{{FFI_ITERATIONS}}": _h(f"{ffi['benchmark_meta']['iterations']:,}"),
     }
+    for k, v in {**track_d_counts(oral, manifest), **medgemma_status(oral)}.items():
+        replacements["{{" + k + "}}"] = _h(v)
     for key, val in h.items():
         replacements["{{H_" + key.upper() + "}}"] = _h(val)
     for k, v in replacements.items():

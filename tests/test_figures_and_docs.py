@@ -139,3 +139,40 @@ def test_version_is_consistent() -> None:
 
 def test_html_has_no_unresolved_placeholders() -> None:
     assert "{{" not in _text("docs/index.html")
+
+
+def test_motion_library_is_vendored_offline():
+    vendor = ROOT / "docs" / "vendor" / "anime.min.js"
+    assert vendor.stat().st_size > 50_000
+    head = vendor.read_text(encoding="utf-8")[:300]
+    assert "Anime.js" in head and "@license MIT" in head
+    assert "Julian Garnier" in (ROOT / "docs" / "vendor" / "anime.LICENSE.md").read_text(encoding="utf-8")
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert re.findall(r'<script[^>]+src="([^"]+)"', html) == ["vendor/anime.min.js"]
+    assert "prefers-reduced-motion: reduce" in html and "get('motion') !== 'off'" in html
+
+
+def test_wipe_visualizer_matches_cpp_passes():
+    cpp = (ROOT / "ffi" / "mlc_llm_bridge.cpp").read_text(encoding="utf-8")
+    body = cpp.split("void dentassist_secure_wipe_buffer", 1)[1].split("static bool", 1)[0]
+    writes = re.findall(r"p\[i\] = ([^;]+);", body)
+    assert writes == ["0x00", "0xFF", "static_cast<uint8_t>(xorshift64star_next())", "0x00"]
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    labels = re.findall(r"label: '(Pass \d[^']*)'", html)
+    assert [("0x00" in x, "0xFF" in x, "xorshift64*" in x) for x in labels] == [
+        (True, False, False), (False, True, False), (False, False, True), (True, False, False)]
+    assert "0xAA" not in html
+
+
+def test_every_table_cell_carries_a_mobile_label():
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    for table in re.findall(r'<table class="data">.*?</table>', html, re.S):
+        assert re.findall(r"<td[^>]*>", table)
+        assert all("data-label=" in td for td in re.findall(r"<td[^>]*>", table))
+
+
+def test_architecture_stages_stay_inside_the_air_gap_container():
+    for theme in ("light", "dark"):
+        svg = (ROOT / "assets" / f"fig2_architecture_{theme}.svg").read_text(encoding="utf-8")
+        rects = [(int(x), int(w)) for x, w in re.findall(r'<rect x="(\d+)" y="112" width="(\d+)"', svg)]
+        assert len(rects) == 5 and max(x + w for x, w in rects) <= 28 + 1144

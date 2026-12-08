@@ -210,6 +210,16 @@ def build_synthetic_ehr_db() -> tuple[sqlite3.Connection, list[EHRCase]]:
     return conn, cases
 
 
+_SQLITE_RECURSIVE = 33  # not exported by the sqlite3 module
+_READ_ACTIONS = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, _SQLITE_RECURSIVE}
+
+
+def _read_only_authorizer(action: int, arg1: str | None, *_: object) -> int:
+    if action in _READ_ACTIONS or (action == sqlite3.SQLITE_PRAGMA and arg1 == "table_info"):
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
+
+
 def execute_readonly_sql(conn: sqlite3.Connection, sql: str) -> list[dict[str, Any]]:
     """Execute a read-only SELECT query against the synthetic EHR SQLite DB."""
     cleaned = sql.strip().rstrip(";")
@@ -217,8 +227,13 @@ def execute_readonly_sql(conn: sqlite3.Connection, sql: str) -> list[dict[str, A
         raise ValueError("Only read-only SELECT/WITH queries are permitted")
     if re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|ATTACH|PRAGMA)\b", cleaned, flags=re.IGNORECASE):
         raise ValueError("Mutating SQL keywords are forbidden")
-    cur = conn.execute(cleaned)
-    return [dict(row) for row in cur.fetchall()]
+    # The keyword checks miss forms such as "WITH x AS (...) REPLACE INTO", so SQLite enforces it too.
+    conn.set_authorizer(_read_only_authorizer)
+    try:
+        cur = conn.execute(cleaned)
+        return [dict(row) for row in cur.fetchall()]
+    finally:
+        conn.set_authorizer(lambda *_: sqlite3.SQLITE_OK)
 
 
 def oracle_ehr_decision(conn: sqlite3.Connection, patient_id: str) -> tuple[str, str]:

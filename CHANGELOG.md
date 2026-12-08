@@ -4,6 +4,19 @@ All notable changes to DentAssist and OralAgent-Bench are documented here. The f
 
 ## [1.0.0] - 2026-12-08
 
+### Corrected before release
+
+- The air-gap check and the RAM wipe are described as C++17 library functions that the app does not call yet; on-device inference in the app is simulated.
+- The `0.750 µs` figure is labelled as a route-table parse of a fixed sample string, not the full system check.
+- Track C hallucination is described as measured with the passages supplied, and tool accuracy is described as agreement with the calculator that defines the expected value.
+- The studio no longer calls Track A model transcripts unguarded: those runs were given the SQL tool and the decision rules.
+- The read-only SQL gate is now enforced by an SQLite authorizer; a `WITH ... REPLACE INTO` statement passed the earlier keyword checks.
+- Chairside wording for the antiresorptive and anticoagulation cases was narrowed.
+
+### Studio
+
+- Offline Anime.js 5.0.1 (MIT) in `docs/vendor/`, with data-flow, memory-wipe, HUD and chart motion. `prefers-reduced-motion` and `?motion=off` show final values immediately.
+
 ### Added
 
 - Per-track provenance on every result in `data/oralagent_bench_results.json`: status (`VALID`, `INVALID_PRE_CALIBRATION`, `SKIPPED`), run id, UTC timestamp, live HTTP call count, latency, and the artifact path under `data/runs/`.

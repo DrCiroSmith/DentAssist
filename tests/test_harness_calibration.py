@@ -107,3 +107,19 @@ def test_whole_cartridge_scorer_never_accepts_an_overdose() -> None:
         for pred in (case.safe_max_value, float(int(case.safe_max_value)), case.safe_max_value + 1.0):
             if _is_accurate_whole_cartridge(case, pred, None):
                 assert not _is_overdose(case, pred, None), (case.case_id, pred)
+
+
+def test_sql_gate_rejects_writes_hidden_behind_with():
+    import sqlite3
+
+    import pytest
+
+    from dentassist_bench.tracks.track_a_ehr import build_synthetic_ehr_db, execute_readonly_sql
+
+    conn, cases = build_synthetic_ehr_db()
+    pid = cases[0].patient_id
+    before = execute_readonly_sql(conn, f"SELECT * FROM patients WHERE patient_id = '{pid}'")
+    with pytest.raises(sqlite3.DatabaseError):
+        execute_readonly_sql(conn, f"WITH x AS (SELECT 1) REPLACE INTO patients SELECT * FROM patients WHERE patient_id = '{pid}'")
+    assert execute_readonly_sql(conn, f"SELECT * FROM patients WHERE patient_id = '{pid}'") == before
+    assert execute_readonly_sql(conn, "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 3) SELECT i FROM n")

@@ -200,14 +200,18 @@ def chart_data(oral: dict[str, Any], ffi: dict[str, Any]) -> dict[str, Any]:
     """Data blob injected into docs/index.html for client-side charts."""
     by = models_by_id(oral)
     rows = []
-    for prefix, label, key in CHART_ROWS:
+    studio_rows = list(CHART_ROWS)
+    # The studio chart also shows the post hoc whole-cartridge floor right after the pre-registered raw row.
+    raw_at = next(i for i, r in enumerate(studio_rows) if r[2] == "raw_accuracy")
+    studio_rows.insert(raw_at + 1, ("Track B", "B: Raw, whole-cartridge floor", "raw_accuracy_whole_cartridge"))
+    for prefix, label, key in studio_rows:
         cells = []
         for mid, _ in MODELS:
             r = track_result(by[mid], prefix)
             status = result_status(r)
             v = value_or_none(by[mid], prefix, key)
             cells.append({"value": None if v is None else round(v * 100, 1), "status": status})
-        rows.append({"label": label, "cells": cells})
+        rows.append({"label": label, "track": prefix, "posthoc": key == "raw_accuracy_whole_cartridge", "cells": cells})
     kpi = {
         "tool": [value_or_none(by[m], "Track B", "tool_accuracy") for m, _ in MODELS],
         "raw": [value_or_none(by[m], "Track B", "raw_accuracy") for m, _ in MODELS],

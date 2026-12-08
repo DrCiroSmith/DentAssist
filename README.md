@@ -22,10 +22,12 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 | Safety harness: working | Unguarded LLMs: unverified alone |
 | :- | :- |
-| Deterministic Python dose calculators: `100.0%` accuracy, `0.0%` overdose rate | Ungrounded citation hallucination: `0.0% to 10.0%` |
-| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Free-text answers carry no executable query or tool trace to audit |
-| `/proc/net/route` air-gap check: `0.750 µs` median | Raw free-text dosing math: `35.0% to 65.0%` exact match, `100.0%` with the whole-cartridge floor accepted (post hoc), `0.0%` overdose |
+| Python dose calculators through a tool call: `100.0%` of answers match, `0.0%` overdose rate (the calculator defines the expected value) | Citation hallucination with the passages supplied: `0.0% to 10.0%` (20 cases) |
+| Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Free-text dosing has no tool trace to audit |
+| Route-table parser for the air-gap check: `0.750 µs` median on a fixed sample table | Raw free-text dosing math: `35.0% to 65.0%` exact match, `100.0%` with the whole-cartridge floor accepted (post hoc), `0.0%` overdose |
 | C++17 4-pass 16 MB RAM wipe: `41.59 ms` mean | No pixel access for text-only models (Track D skipped) |
+
+**Integration status:** The air-gap check and the RAM wipe are C++17 functions in this repository. The app does not call them yet, its on-device inference is simulated, and no benchmark ran on a tablet.
 
 * **Open the Chairside Operatory HUD and Patient View:** [drcirosmith.github.io/DentAssist](https://drcirosmith.github.io/DentAssist/)
 * **Open the Technical and Popperian Audit:** [drcirosmith.github.io/DentAssist/?mode=technical](https://drcirosmith.github.io/DentAssist/?mode=technical)
@@ -83,13 +85,13 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 | MedGemma 2 E4B | Track C | `VALID` | `e925a319-f2d4-4cac-ba11-439a91758aa7` | `2026-12-04T23:46:19.870529+00:00` | `20` |
 | MedGemma 2 E4B | Track D | `VALID` | `08540d72-18dd-4ca5-a7b9-bea1cf9d64b4` | `2026-12-04T23:05:29.682204+00:00` | `10` |
 
-## 2. On-Device C++17 Air-Gap and Memory Sanitization
+## 2. C++17 Air-Gap and Memory Sanitization Functions
 
 Measured C++17 FFI benchmarks (`g++ -O3 -std=c++17`, `2,000` iterations, [data/ffi_benchmark_results.json](data/ffi_benchmark_results.json)):
 
 | Primitive | Measured Result |
 | :- | :- |
-| `/proc/net/route` Hardware Air-Gap Check | `0.750 µs` median (`0.877 µs` mean) |
+| Route-table parse on a fixed sample string (not the full system check) | `0.750 µs` median (`0.877 µs` mean) |
 | 4-Pass Volatile Memory Wipe (16 MB) | `41.59 ms` mean (`384.70 MB/s`) |
 
 <picture>

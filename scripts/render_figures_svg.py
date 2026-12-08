@@ -52,7 +52,7 @@ def render_hero(oral: dict, ffi: dict, theme_name: str, prov: str) -> str:
     chips = [
         ("Python tool dosing", f"{h['tool_accuracy']} accuracy", t["teal"]),
         ("Raw LLM dosing", f"{h['raw_accuracy_range']} exact", t["red"]),
-        ("Air-gap check", f"{h['airgap_median_us']} µs median", t["blue"]),
+        ("Route-table parse", f"{h['airgap_median_us']} µs median", t["blue"]),
         (f"{h['wipe_passes']}-pass {h['wipe_mb']} MB wipe", f"{h['wipe_ms']} ms mean", t["ink"]),
     ]
     svg = _header(1200, 280, prov, t, "DentAssist and OralAgent-Bench banner")
@@ -161,12 +161,12 @@ def render_architecture(oral: dict, ffi: dict, theme_name: str, prov: str) -> st
     svg += (
         f'<text x="40" y="52" class="sans" font-size="20" font-weight="700" fill="{t["ink"]}">Chairside operatory data flow: deterministic gates around a probabilistic model</text>\n'
         f'<rect x="28" y="74" width="1144" height="250" rx="14" fill="none" stroke="{t["teal"]}" stroke-width="1.5" stroke-dasharray="7 6"/>\n'
-        f'<text x="44" y="96" class="mono" font-size="11" font-weight="700" fill="{t["teal"]}">AIR-GAPPED OPERATORY TABLET (no default route, chart never leaves the device)</text>\n'
+        f'<text x="44" y="96" class="mono" font-size="11" font-weight="700" fill="{t["teal"]}">DESIGN: AIR-GAPPED OPERATORY TABLET (not yet integrated into the app)</text>\n'
     )
-    w, gap, y, bh = 206, 26, 112, 190
+    w, gap, y, bh = 204, 23, 112, 190  # 44 + 5*204 + 4*23 = 1156, inside the 28..1172 container
     stages = [
         ("1. INPUT", "Chart + X-ray", ["Patient ID, planned", "procedure, radiograph", "upload (0 PHI in bench)"], t["muted"]),
-        ("2. AIR-GAP GATE", "/proc/net/route", [f"{h['airgap_median_us']} µs median check", "blocks inference when", "any default route exists"], t["blue"]),
+        ("2. AIR-GAP GATE", "/proc/net/route", [f"parse: {h['airgap_median_us']} µs median", "reports offline only with", "no default route"], t["blue"]),
         ("3. DETERMINISTIC", "SQLite + Python", ["Read-only EHR SQL gate", f"DentalCalc tools: {h['tool_accuracy']}", "weight and cardiac caps"], t["teal"]),
         ("4. PROBABILISTIC", "MedGemma 2 E4B", ["Drafts grounded citations", "and radiograph triage;", "never does dose math"], t["amber"]),
         ("5. SESSION END", "C++17 RAM wipe", [f"{h['wipe_passes']}-pass volatile wipe", f"{h['wipe_mb']} MB in {h['wipe_ms']} ms", f"({h['wipe_throughput']} MB/s)"], t["red"]),
