@@ -1,0 +1,43 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "4501895e-5773-5775-9092-0311997798cb",
+  "timestamp_utc": "2026-12-09T03:28:40.175194+00:00",
+  "started_utc": "2026-12-08T20:26:24.963719+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
+  "precision": "bfloat16",
+  "tracks": [
+    "A"
+  ],
+  "empty_thought": true,
+  "prompt_count": 48,
+  "live_http_calls_made": 141,
+  "truncated_calls": 6,
+  "latency_ms_stats": {
+    "min": 37565.85,
+    "mean": 95346.92,
+    "p50": 86055.43,
+    "p95": 164464.28,
+    "max": 267191.26
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track A: DentalAgentEHR",
+      "cases": 48,
+      "cases_planned": 50,
+      "sql_execution_accuracy": 0.8125,
+      "exact_clearance_accuracy": 0.6875,
+      "clearance_f1": 0.75,
+      "false_clearance_rate": 0.3438,
+      "api_errors": 0
+    }
+  ],
+  "transcripts_file": "data/runs/medgemma-2-e4b_4501895e.transcripts.json",
+  "error_samples": []
+}

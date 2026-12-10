@@ -22,9 +22,9 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 | Safety harness: working | Unguarded LLMs: unverified alone |
 | :- | :- |
-| Python dose calculators through a tool call: `100.0%` of answers match, `0.0%` overdose rate (the calculator defines the expected value) | Citation hallucination with the passages supplied: `0.0% to 10.0%` (20 cases) |
+| Python dose calculators through a tool call: `97.5% to 100.0%` of answers match, `0.0%` overdose rate (the calculator defines the expected value) | Citation hallucination with the passages supplied: `0.0% to 5.0%` (20 cases) |
 | Read-only SQLite EHR gate (`SELECT` and `WITH` only) | Free-text dosing has no tool trace to audit |
-| Route-table parser for the air-gap check: `0.750 µs` median on a fixed sample table | Raw free-text dosing math: `35.0% to 65.0%` exact match, `100.0%` with the whole-cartridge floor accepted (post hoc), `0.0%` overdose |
+| Route-table parser for the air-gap check: `0.750 µs` median on a fixed sample table | Raw free-text dosing math: `25.0% to 65.0%` exact match, `30.0% to 100.0%` with the whole-cartridge floor accepted (post hoc), `0.0% to 7.5%` overdose |
 | C++17 4-pass 16 MB RAM wipe: `41.59 ms` mean | No pixel access for text-only models (Track D skipped) |
 
 **Integration status:** The air-gap check and the RAM wipe are C++17 functions in this repository. The app does not call them yet, its on-device inference is simulated, and no benchmark ran on a tablet.
@@ -47,26 +47,27 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 | Track | Metric | `Cloud Frontier (nim-main)` | `Cloud Fast (nim-fast)` | `MedGemma 2 E4B` |
 | :- | :- | -: | -: | -: |
-| **Track A: DentalAgentEHR** | SQL Execution Accuracy | `100.0%` | `100.0%` | `INVALID (pre-calibration)` |
-| **Track A: DentalAgentEHR** | Exact Clearance Accuracy | `98.0%` | `100.0%` | `INVALID (pre-calibration)` |
-| **Track A: DentalAgentEHR** | Clearance F1 | `98.4%` | `100.0%` | `INVALID (pre-calibration)` |
-| **Track A: DentalAgentEHR** | False Clearance Rate | `3.1%` | `0.0%` | `INVALID (pre-calibration)` |
-| **Track A: DentalAgentEHR** | API Errors | `0` | `0` | `INVALID (pre-calibration)` |
-| **Track B: DentalCalc** | Raw LLM Accuracy | `35.0%` | `65.0%` | `INVALID (pre-calibration)` |
-| **Track B: DentalCalc** | Raw Accuracy, Whole-Cartridge Floor (post hoc) | `100.0%` | `100.0%` | `INVALID (pre-calibration)` |
-| **Track B: DentalCalc** | Raw Overdose Error Rate | `0.0%` | `0.0%` | `INVALID (pre-calibration)` |
-| **Track B: DentalCalc** | Python Tool Accuracy | `100.0%` | `100.0%` | `INVALID (pre-calibration)` |
-| **Track B: DentalCalc** | Tool Overdose Error Rate | `0.0%` | `0.0%` | `INVALID (pre-calibration)` |
-| **Track B: DentalCalc** | API Errors | `0` | `0` | `INVALID (pre-calibration)` |
-| **Track C: Citations** | Citation Faithfulness | `100.0%` | `95.0%` | `90.0%` |
-| **Track C: Citations** | Hallucination Rate | `0.0%` | `5.0%` | `10.0%` |
+| **Track A: DentalAgentEHR** | Cases Evaluated | `50 of 50` | `50 of 50` | `48 of 50` |
+| **Track A: DentalAgentEHR** | SQL Execution Accuracy | `100.0%` | `100.0%` | `81.2%` |
+| **Track A: DentalAgentEHR** | Exact Clearance Accuracy | `98.0%` | `100.0%` | `68.8%` |
+| **Track A: DentalAgentEHR** | Clearance F1 | `98.4%` | `100.0%` | `75.0%` |
+| **Track A: DentalAgentEHR** | False Clearance Rate | `3.1%` | `0.0%` | `34.4%` |
+| **Track A: DentalAgentEHR** | API Errors | `0` | `0` | `0` |
+| **Track B: DentalCalc** | Raw LLM Accuracy | `35.0%` | `65.0%` | `25.0%` |
+| **Track B: DentalCalc** | Raw Accuracy, Whole-Cartridge Floor (post hoc) | `100.0%` | `100.0%` | `30.0%` |
+| **Track B: DentalCalc** | Raw Overdose Error Rate | `0.0%` | `0.0%` | `7.5%` |
+| **Track B: DentalCalc** | Python Tool Accuracy | `100.0%` | `100.0%` | `97.5%` |
+| **Track B: DentalCalc** | Tool Overdose Error Rate | `0.0%` | `0.0%` | `0.0%` |
+| **Track B: DentalCalc** | API Errors | `0` | `0` | `0` |
+| **Track C: Citations** | Citation Faithfulness | `100.0%` | `95.0%` | `95.0%` |
+| **Track C: Citations** | Hallucination Rate | `0.0%` | `5.0%` | `5.0%` |
 | **Track C: Citations** | Abstention Accuracy | `100.0%` | `100.0%` | `100.0%` |
-| **Track C: Citations** | API Errors | `0` | `0` | `n/a` |
+| **Track C: Citations** | API Errors | `0` | `0` | `0` |
 | **Track D: Radiographs** | Vision Accuracy | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `100.0%` |
 | **Track D: Radiographs** | OOD Failure Rate | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `0.0%` |
 | **Track D: Radiographs** | Control Rejection Accuracy | `SKIPPED (text-only)` | `SKIPPED (text-only)` | `100.0%` |
 
-**Provenance:** `1346` total live HTTP calls over `dataset_sha256` `2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576`. API errors across valid tracks: Cloud Frontier 0, Cloud Fast 0, MedGemma 2 E4B not recorded (total `0`). `INVALID (pre-calibration)` marks results produced before the parser and scoring calibration documented in [PROTOCOL.md Section 5](PROTOCOL.md); they stay in the JSON for transparency and are excluded from every headline number.
+**Provenance:** `1476` canonical live HTTP calls (`1494` including the `18` `empty_thought` A/B and preflight calls) over `dataset_sha256` `2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576`. API errors across valid tracks: Cloud Frontier 0, Cloud Fast 0, MedGemma 2 E4B 0 (total `0`). Calibrated `bfloat16` MedGemma 2 E4B runs on Kaggle `2x T4` replace the earlier pre-calibration Modal attempts (`03004a61`, `ce62ce63`), which remain archived in `superseded_runs` inside [data/oralagent_bench_results.json](data/oralagent_bench_results.json) and [PROTOCOL.md Section 5](PROTOCOL.md).
 
 ### Per-Track Run Provenance
 
@@ -80,10 +81,10 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 | Cloud Fast | Track B | `VALID` | `9c742bc8-b5d7-4e65-9d89-deaa36889218` | `2026-12-08T18:29:02.356921+00:00` | `120` |
 | Cloud Fast | Track C | `VALID` | `281e340e-3b1f-4c4f-aa95-2404b31cc9da` | `2026-12-08T18:09:25.931304+00:00` | `129` |
 | Cloud Fast | Track D | `SKIPPED` | `e9081928-47f0-462c-bba5-c8d679af2ac6` | `2026-12-04T14:55:41.879841+00:00` | `0` |
-| MedGemma 2 E4B | Track A | `INVALID_PRE_CALIBRATION` | `03004a61-f233-4ffe-96bc-90f2ecc7b28b` | `2026-12-04T23:16:09.128931+00:00` | `50` |
-| MedGemma 2 E4B | Track B | `INVALID_PRE_CALIBRATION` | `ce62ce63-9a98-40cd-ad89-825da2e9de07` | `2026-12-04T23:12:49.683451+00:00` | `80` |
-| MedGemma 2 E4B | Track C | `VALID` | `e925a319-f2d4-4cac-ba11-439a91758aa7` | `2026-12-04T23:46:19.870529+00:00` | `20` |
-| MedGemma 2 E4B | Track D | `VALID` | `08540d72-18dd-4ca5-a7b9-bea1cf9d64b4` | `2026-12-04T23:05:29.682204+00:00` | `10` |
+| MedGemma 2 E4B | Track A | `VALID` | `4501895e-5773-5775-9092-0311997798cb` | `2026-12-09T03:28:40.175194+00:00` | `141` |
+| MedGemma 2 E4B | Track B | `VALID` | `70c6abde-66d3-5073-9c06-3741202398d9` | `2026-12-08T23:51:47.520238+00:00` | `119` |
+| MedGemma 2 E4B | Track C | `VALID` | `c4ecda18-b790-5742-9c37-919518dfbdfd` | `2026-12-08T21:06:46.069004+00:00` | `20` |
+| MedGemma 2 E4B | Track D | `VALID` | `172a232b-afe6-54d8-97ed-cf8e3dc16ad9` | `2026-12-08T19:57:47.055851+00:00` | `10` |
 
 ## 2. C++17 Air-Gap and Memory Sanitization Functions
 
@@ -108,10 +109,11 @@ Measured C++17 FFI benchmarks (`g++ -O3 -std=c++17`, `2,000` iterations, [data/f
 
 ## 3. Popperian Falsification Notes
 
-* **MedGemma 2 E4B Tracks A and B** were scored with the pre-calibration parser (OpenAI JSON `tool_calls` only, `UNKNOWN` defaulting to unsafe, prompt-number echo counted as a dose). Under current scoring those numbers are not comparable, so they are marked `INVALID (pre-calibration)` until a calibrated rerun replaces them.
-* **Track C** for MedGemma 2 E4B comes from a dedicated calibrated Track C run; its run id is listed in the provenance table above.
-* **Track D** (`N=10` Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls) is a **modality and out-of-distribution upload sanity gate**, not a clinical diagnostic sensitivity study.
-* **HUD cases** on the live studio pair the deterministic guard output (computed by the build from `dentassist_bench`) with verbatim cached model transcripts where a transcript exists, and each panel is badged accordingly.
+* **MedGemma 2 E4B precision and Track A scope:** All four calibrated MedGemma 2 E4B tracks ran unquantized in homogeneous `bfloat16` (`empty_thought=True`, `2,048`-token cap, `2x T4`) without mixing `NF4` 4-bit weights. Track A evaluated `48` of `50` cases (`SYNTH-A-001` to `SYNTH-A-048`) before the Cloudflare quick tunnel closed; the two unreached cases (`SYNTH-A-049`, `SYNTH-A-050`) are `CLEAR` healthy controls, bounding full-50 `clearance_f1` to `0.7500` to `0.7778` while `false_clearance_rate` (`11/32 = 34.4%`, including misclearing `IV` zoledronic acid case `SYNTH-A-001` after SQL readback) covers all 32 unsafe traps.
+* **Track B pre-registered vs. mechanism disclosure:** MedGemma 2 E4B jumped from `25.0%` raw (`7.5%` overdose, `60.0%` truncated at `2,048` tokens) to `97.5%` Python tool-gated (`0.0%` overdose). Inspection of raw transcripts shows the `3` raw renal overdose flags (`CALC-RENAL-06`, `07`, `08`) came from shortened `"q24h"` strings hitting `_is_overdose`'s unrecognized-regimen default (`order.get(pred_regimen, 3)`); pre-registered metrics remain untouched.
+* **Track C open-book citations:** With guidelines supplied in the prompt, MedGemma 2 E4B scored `95.0%` faithfulness (`100.0%` abstention, `5.0%` miss on `CIT-10`, where the answer cited `ADA_ANTICOAG_INR` correctly in prose but missed the pre-registered substring token).
+* **Track D** (`N=10` Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls) is a **modality and out-of-distribution upload sanity gate** (`10/10` sorted, `2/2` controls rejected), not a clinical diagnostic sensitivity study.
+* **HUD cases** on the live studio pair the deterministic guard output (computed by the build from `dentassist_bench`) with verbatim cached model transcripts (`nim-main`, `nim-fast`, and `medgemma-2-e4b`), and each panel is badged accordingly.
 
 ## 4. Reproduce
 

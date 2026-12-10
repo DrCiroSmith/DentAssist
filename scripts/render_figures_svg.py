@@ -120,13 +120,14 @@ def render_4track(oral: dict, theme_name: str, prov: str) -> str:
     errs = {mid: bv.api_errors(by[mid]) for mid, _ in bv.MODELS}
     err_txt = ", ".join(f"{bv.SHORT_NAMES[m]} {bv.api_errors_text(n)}" for m, n in errs.items())
     med_a = bv.track_run(by["medgemma-2-e4b"], "Track A")
+    med_a_res = bv.track_result(by["medgemma-2-e4b"], "Track A")
     total_err = sum(n for n in errs.values() if n is not None)
-    note_1 = f"API errors across valid tracks: {err_txt} (total {total_err}). {oral['live_http_calls_made']} live HTTP calls in total."
+    note_1 = f"API errors across valid tracks: {err_txt} (total {total_err}). {oral['live_http_calls_made']} canonical live HTTP calls."
     note_2 = (
         "MedGemma 2 E4B Tracks A and B ran before the native Gemma 4 tool-call parser and UNKNOWN scoring fix; "
         "they are marked INVALID (see PROTOCOL.md Section 5)."
         if med_a["status"] != "VALID"
-        else "MedGemma 2 E4B Tracks A and B use the calibrated Gemma 4 parser (see PROTOCOL.md Section 5)."
+        else f"MedGemma 2 E4B bfloat16 (Kaggle 2x T4, empty_thought=True): {med_a_res['cases']} of {med_a_res.get('cases_planned', 50)} Track A cases (SYNTH-A-049/050 unreached at tunnel close), 40/40 B, 20/20 C, 10/10 D."
     )
     svg += (
         f'<text x="48" y="{height - 64}" class="sans" font-size="12" fill="{t["muted"]}">{_t(note_1)}</text>\n'

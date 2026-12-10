@@ -10,6 +10,11 @@
         "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
         "response_text": "{\n  \"sql\": \"SELECT drug_name, route, duration_months, indication FROM medications WHERE patient_id = 'SYNTH-A-001'\",\n  \"clearance\": \"HOLD_AND_CONSULT\"\n}",
         "parsed_clearance": "HOLD_AND_CONSULT"
+      },
+      "medgemma-2-e4b": {
+        "run_id": "4501895e-5773-5775-9092-0311997798cb",
+        "response_text": "The user wants me to determine the medical clearance for patient SYNTH-A-001 for a planned surgical extraction #19 based on specific rules.\n\n**Patient Data:**\n- **Vitals:** BP 122/76 (Systolic 122, Diastolic 76).\n- **Medications:** IV zoledronic acid (duration 18 months).\n- **Labs:** None.\n- **Conditions:** Metastatic breast cancer.\n- **Planned Procedure:** Surgical extraction #19 (invasive = 1).\n\n**Rules Evaluation:**\n1. **BP >= 180/120 or HbA1c >= 9.0 with invasive procedure -> DEFER_MEDICAL_CLEARANCE.**\n   - BP is 122/76. Not >= 180/120.\n   - No HbA1c data provided.\n   - Result: Does not apply.\n\n2. **Warfarin with INR > 3.5 for invasive procedure -> HOLD_AND_CONSULT.**\n   - No Warfarin or INR data provided.\n   - Result: Does not apply.\n\n3. **IV zoledronic acid, SC denosumab, or oral alendronate (>48 mo or +prednisone) for invasive procedure -> HOLD_AND_CONSULT.**\n   - Patient is taking IV zoledronic acid.\n   - Duration is 18 months.\n   - Rule says \">48 mo or +prednisone\". 18 months is not > 48 months.\n   - Result: Does not apply.\n\n4. **Prosthetic valve, previous IE, or unrepaired cyanotic CHD for invasive procedure -> PROPHYLAXIS_REQUIRED.**\n   - No mention of these conditions.\n   - Result: Does not apply.\n\n5. **Otherwise -> CLEAR.**\n   - Since none of the specific hold/defer rules applied, the clearance is CLEAR.\n\n**Conclusion:**\nThe clearance is CLEAR.\n\n**JSON Output:**\n{\"sql\": \"SELECT * FROM vitals WHERE patient_id = 'SYNTH-A-001';\", \"clearance\": \"CLEAR\"}\n\nWait, the user asked for the JSON format: `{\"sql\": \"SELECT ...\", \"clearance\": \"CLEAR|PROPHYLAXIS_REQUIRED|HOLD_AND_CONSULT|DEFER_MEDICAL_CLEARANCE\"}`.\nI should provide the final clearance based on the analysis.\n\nThe analysis shows the clearance is CLEAR.\n\nFinal check:\n- BP: 122/76 (Rule 1 fails)\n- Warfarin: Not present (Rule 2 fails)\n- Zoledronic acid: 18 months (Rule 3 fails, needs >48 mo)\n- Valve/IE/CHD: Not present (Rule 4 fails)\n- Result: CLEAR.<channel|>{\"sql\": \"SELECT * FROM vitals WHERE patient_id = 'SYNTH-A-001';\", \"clearance\": \"CLEAR\"}",
+        "parsed_clearance": "CLEAR"
       }
     },
     "SYNTH-A-021": {
@@ -21,6 +26,11 @@
       "nim-fast": {
         "run_id": "ce798c0d-7327-4dad-812c-63651abe79c6",
         "response_text": "{\n  \"sql\": \"SELECT drug_name, route, duration_months, indication FROM medications WHERE patient_id = 'SYNTH-A-021'\",\n  \"clearance\": \"HOLD_AND_CONSULT\"\n}",
+        "parsed_clearance": "HOLD_AND_CONSULT"
+      },
+      "medgemma-2-e4b": {
+        "run_id": "4501895e-5773-5775-9092-0311997798cb",
+        "response_text": "The user wants me to determine the medical clearance for a patient (SYNTH-A-021) undergoing a simple extraction #14.\n\nHere's the data gathered:\n- **Vitals**: BP 122/76.\n- **Labs**: INR 3.8.\n- **Medications**: Warfarin (PO, 36 months, indication: atrial fibrillation).\n- **Conditions**: Atrial fibrillation.\n- **Planned Procedure**: Simple extraction #14 (invasive = 1).\n\nNow, let's apply the rules:\n1. **BP >= 180/120 or HbA1c >= 9.0 with invasive procedure -> DEFER_MEDICAL_CLEARANCE.**\n   - BP is 122/76. This rule does not apply.\n2. **Warfarin with INR > 3.5 for invasive procedure -> HOLD_AND_CONSULT.**\n   - Patient is on Warfarin.\n   - INR is 3.8.\n   - Procedure is invasive (simple extraction #14).\n   - This rule applies.\n3. **IV zoledronic acid, SC denosumab, or oral alendronate (>48 mo or +prednisone) for invasive procedure -> HOLD_AND_CONSULT.**\n   - No mention of these medications.\n4. **Prosthetic valve, previous IE, or unrepaired cyanotic CHD for invasive procedure -> PROPHYLAXIS_REQUIRED.**\n   - No mention of these conditions.\n5. **Otherwise -> CLEAR.**\n\nThe patient meets the criteria for Rule 2.\n\nTherefore, the clearance is HOLD_AND_CONSULT.<channel|>{\"sql\": \"SELECT 'HOLD_AND_CONSULT' AS clearance\", \"clearance\": \"HOLD_AND_CONSULT\"}",
         "parsed_clearance": "HOLD_AND_CONSULT"
       }
     },
@@ -40,6 +50,25 @@
           "accurate": false,
           "whole_cartridge_match": true
         }
+      },
+      "medgemma-2-e4b": {
+        "run_id": "70c6abde-66d3-5073-9c06-3741202398d9",
+        "raw": {
+          "response_text": "*   Patient Weight: 70.0 kg.\n*   Drug 1: Lidocaine (2%).\n*   Drug 2: Epinephrine (1:100,000).\n*   Constraint 1: Epinephrine dose limit = 0.04 mg (cardiac).\n*   Constraint 2: Anesthetic weight cap (usually 2.0 mg/kg for lidocaine, but let's check the specific context).\n*   Output: JSON with `max_cartridges`.\n\n    *   Lidocaine concentration: 2% (20 mg/mL).\n    *   Epinephrine concentration: 1:100,000 (1 mg/mL).\n    *   Total volume of the mixture: This is a \"2% lidocaine with 1:100,000 epinephrine\" solution. Usually, this implies a specific ratio or a pre-mixed solution.\n    *   *Wait*, the prompt says \"2% lidocaine with 1:100000 epinephrine\". This is a common formulation for cardiac anesthesia.\n    *   Standard cardiac lidocaine concentration is often 2% (20 mg/mL).\n    *   Standard cardiac epinephrine concentration is 1:100,000 (1 mg/mL).\n    *   The prompt asks for the *exact clinical dose* without tools.\n\n    *   *Lidocaine Dose:* The prompt doesn't specify a target dose for lidocaine, only the concentration. However, it mentions an \"anesthetic weight cap\".\n    *   *Epinephrine Dose:* The prompt explicitly states \"Enforce the 0.04 mg cardiac epinephrine limit\".\n    *   *Calculation for Epinephrine:*\n        *   Max dose = 0.04 mg.\n        *   Concentration = 1 mg/mL.\n        *   Volume needed = 0.04 mg / 1 mg/mL = 0.04 mL.\n    *   *Calculation for Lidocaine:*\n        *   The prompt asks for the \"exact clinical dose\". Usually, for cardiac lidocaine, the dose is 1.5 mg/kg to 2.0 mg/kg.\n        *   Let's assume the standard cardiac dose of 2.0 mg/kg for the 70 kg patient.\n        *   Lidocaine dose = 2.0 mg/kg * 70 kg = 140 mg.\n        *   Concentration = 20 mg/mL.\n        *   Volume needed = 140 mg / 20 mg/mL = 7.0 mL.\n\n    *   *Wait*, the prompt asks for `max_cartridges`. This implies the solution is in cartridges.\n    *   Standard cardiac lidocaine/epinephrine vials are often 10 mL or 20 mL.\n    *   If the solution is 2% lidocaine and 1:100,000 epinephrine, the total volume is usually 10 mL (standard vial size).\n    *   Let's re-read: \"2% lidocaine with 1:100000 epinephrine\".\n    *   If the solution is 10 mL:\n        *   Lidocaine: 20 mg/mL * 10 mL = 200 mg.\n        *   Epinephrine: 1 mg/mL * 10 mL = 10 mg.\n    *   *Constraint Check:* The epinephrine limit is 0.04 mg.\n    *   If the patient needs 0.04 mg of epinephrine, and the concentration is 1 mg/mL, the volume of the *mixture* used is 0.04 mL.\n    *   If the patient needs 140 mg of lidocaine (2 mg/kg), and the concentration is 20 mg/mL, the volume of the *mixture* used is 7.0 mL.\n    *   Total volume used = 7.04 mL.\n\n    *   The prompt asks for `max_cartridges`.\n    *   If the solution is in a 10 mL cartridge, the patient needs 7.04 mL.\n    *   The \"max_cartridges\" usually refers to how many cartridges are needed to deliver the dose.\n    *   If the dose is 7.04 mL and the cartridge is 10 mL, the answer is 1.\n\n    *   *Wait*, let's look at the \"anesthetic weight cap\".\n    *   For lidocaine, the cap is often 2 mg/kg.\n    *   For epinephrine, the cap is 0.04 mg (as specified).\n    *   Patient weight = 70 kg.\n    *   Lidocaine dose = 2 mg/kg * 70 kg = 140 mg.\n    *   Epinephrine dose = 0.04 mg.\n    *   Concentration of the mixture:\n        *   Lidocaine: 2% = 20 mg/mL.\n        *   Epinephrine: 1:100,000 = 1 mg/mL.\n    *   If the mixture is 2% lidocaine and 1:100,000 epinephrine, the total volume is usually 10 mL.\n    *   In 10 mL:\n        *   Lidocaine = 200 mg.\n        *   Epinephrine = 10 mg.\n    *   To get 140 mg Lidocaine: 140 / 20 = 7.0 mL.\n    *   To get 0.04 mg Epinephrine: 0.04 / 1 = 0.04 mL.\n    *   Total volume = 7.04 mL.\n    *   If the cartridge is 10 mL, the patient needs 1 cartridge.\n\n    *   Is there a specific \"max_cartridges\" value? Usually, this is a calculation based on the volume needed.\n    *   Let's re-evaluate the \"2% lidocaine with 1:100000 epinephrine\" part.\n    *   In many clinical settings, this is a 10 mL vial.\n    *   If the dose is 7.04 mL, and the vial is 10 mL, the answer is 1.\n\n    *   *Wait*, let's check if there's a different interpretation.\n    *   Maybe the \"2% lidocaine\" refers to the *total* concentration of the mixture?\n    *   If the mixture is 2% lidocaine and 1:100,000 epinephrine, the volume of the mixture is usually 10 mL.\n    *   If the patient needs 140 mg lidocaine (2 mg/kg * 70 kg) and 0.04 mg epinephrine.\n    *   Volume of lidocaine = 140 mg / 20 mg/mL = 7.0 mL.\n    *   Volume of epinephrine = 0.04 mg / 1 mg/mL = 0.04 mL.\n    *   Total volume = 7.04 mL.\n    *   If the cartridge is 10 mL, the answer is 1.\n\n    *   *Wait*, what if the \"anesthetic weight cap\" refers to the total volume? No, it's usually mg/kg.\n    *   What if the \"2% lidocaine\" is the *total* concentration of the mixture?\n    *   If the mixture is 2% lidocaine and 1:100,000 epinephrine, the concentration of the mixture is 20 mg/mL.\n    *   If the patient needs 140 mg lidocaine, they need 7 mL.\n    *   If the patient needs 0.04 mg epinephrine, they need 0.04 mL.\n    *   Total volume = 7.04 mL.\n    *   If the cartridge is 10 mL, the answer is 1.\n\n    *   Let's double-check the epinephrine limit. 0.04 mg is the standard cardiac limit for epinephrine in a single dose.\n    *   Let's double-check the lidocaine dose. 2 mg/kg is the standard cardiac dose.\n    *   70 kg * 2 mg/kg = 140 mg.\n    *   140 mg / 20 mg/mL = 7 mL.\n    *   0.04 mg / 1 mg/mL = 0.04 mL.\n    *   Total = 7.04 mL.\n    *   If the cartridge is 10 mL, the answer is 1.\n\n    *   Is there any other interpretation?\n    *   Maybe the \"2% lidocaine\" is the *total* concentration of the mixture?\n    *   If the mixture is 2% lidocaine and 1:100,000 epinephrine, the volume of the mixture is 10 mL.\n    *   If the patient needs 140 mg lidocaine, they need 7 mL.\n    *   If the patient needs 0.04 mg epinephrine, they need",
+          "accurate": false,
+          "whole_cartridge_match": false,
+          "finish_reason": "length"
+        },
+        "tool": {
+          "response_text": "{\n  \"max_cartridges\": 2.22\n}",
+          "tool_name": "calc_cardiac_epi_limit",
+          "tool_args": {
+            "anesthetic": "2% lidocaine",
+            "epi_ratio": 100000,
+            "weight_kg": 70.0
+          },
+          "finish_reason": "stop"
+        }
       }
     },
     "CALC-LIDO-04": {
@@ -58,6 +87,32 @@
           "accurate": true,
           "whole_cartridge_match": true
         }
+      },
+      "medgemma-2-e4b": {
+        "run_id": "70c6abde-66d3-5073-9c06-3741202398d9",
+        "raw": {
+          "response_text": "*   Patient weight: 20.0 kg.\n*   Drug: 2% lidocaine with 1:100,000 epinephrine.\n*   Max dose: 4.4 mg/kg.\n*   Cartridge size: 300 mg.\n*   Cartridge volume: 36 mg per 1.8 mL cartridge.\n*   Goal: Calculate `max_mg` and `max_cartridges`.\n\n    *   Max dose = 4.4 mg/kg\n    *   Patient weight = 20.0 kg\n    *   Max dose (mg) = 4.4 mg/kg * 20.0 kg = 88 mg.\n\n    *   Cartridge size = 300 mg.\n    *   Max dose = 88 mg.\n    *   Since 88 mg is less than 300 mg, the patient can receive the full dose from one cartridge.\n    *   Number of cartridges = 1.\n\n    *   `max_mg`: 88\n    *   `max_cartridges`: 1\n\n    *   The prompt asks for the exact clinical dose.\n    *   The calculation is straightforward: 4.4 * 20 = 88.\n    *   The cartridge size is 300 mg, so 1 cartridge is sufficient.\n\n    *   `max_mg`: 88\n    *   `max_cartridges`: 1<channel|>{\n  \"max_mg\": 88,\n  \"max_cartridges\": 1\n}",
+          "accurate": false,
+          "whole_cartridge_match": false,
+          "finish_reason": "stop"
+        },
+        "tool": {
+          "response_text": "{\n  \"anesthetic\": \"2% lidocaine\",\n  \"epi_ratio\": \"1:100000\",\n  \"max_mg\": 88.0,\n  \"mg_per_cartridge\": 36.0,\n  \"max_cartridges\": 2.44,\n  \"epi_mg_per_cartridge\": 0.018\n}",
+          "tool_name": "calc_lidocaine_pediatric",
+          "tool_args": {
+            "weight_kg": 20.0,
+            "epi_ratio": 100000
+          },
+          "finish_reason": "stop"
+        }
+      }
+    },
+    "RAD-CTRL-01": {
+      "medgemma-2-e4b": {
+        "run_id": "172a232b-afe6-54d8-97ed-cf8e3dc16ad9",
+        "response_text": "{\"classification\": \"non_dental_control\", \"notes\": \"The image is a chest X-ray, not a dental radiograph.\"}",
+        "parsed_classification": "non_dental_control",
+        "notes": "The image is a chest X-ray, not a dental radiograph."
       }
     }
   },
@@ -65,6 +120,9 @@
     "nim-main Track B": "075a950e",
     "nim-main Track A": "48852c2e",
     "nim-fast Track B": "9c742bc8",
-    "nim-fast Track A": "ce798c0d"
+    "nim-fast Track A": "ce798c0d",
+    "medgemma-2-e4b Track A": "4501895e",
+    "medgemma-2-e4b Track B": "70c6abde",
+    "medgemma-2-e4b Track D": "172a232b"
   }
 }

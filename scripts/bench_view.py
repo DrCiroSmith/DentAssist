@@ -23,8 +23,9 @@ MODELS: list[tuple[str, str]] = [
 ]
 SHORT_NAMES = {"nim-main": "Cloud Frontier", "nim-fast": "Cloud Fast", "medgemma-2-e4b": "MedGemma 2 E4B"}
 
-# (track prefix, row label, metric key, kind) where kind is "pct" or "count"
+# (track prefix, row label, metric key, kind) where kind is "pct", "count", or "cases_of"
 METRIC_ROWS: list[tuple[str, str, str, str]] = [
+    ("Track A", "Cases Evaluated", "cases", "cases_of"),
     ("Track A", "SQL Execution Accuracy", "sql_execution_accuracy", "pct"),
     ("Track A", "Exact Clearance Accuracy", "exact_clearance_accuracy", "pct"),
     ("Track A", "Clearance F1", "clearance_f1", "pct"),
@@ -112,6 +113,9 @@ def cell(model: dict[str, Any], prefix: str, key: str, kind: str = "pct") -> str
     v = r.get(key)
     if v is None:
         return "n/a"
+    if kind == "cases_of":
+        planned = r.get("cases_planned") or v
+        return f"{int(v)} of {int(planned)}"
     return str(int(v)) if kind == "count" else fmt_pct(v)
 
 
@@ -172,6 +176,9 @@ def headline(oral: dict[str, Any], ffi: dict[str, Any]) -> dict[str, str]:
     raw = valid_values(oral, "Track B", "raw_accuracy")
     hall = valid_values(oral, "Track C", "hallucination_rate")
     by = models_by_id(oral)
+    med = by["medgemma-2-e4b"]
+    med_a = track_result(med, "Track A")
+    med_b = track_result(med, "Track B")
     errs = {mid: api_errors(by[mid]) for mid, _ in MODELS}
     return {
         "tool_accuracy": range_text(tool),
@@ -179,6 +186,7 @@ def headline(oral: dict[str, Any], ffi: dict[str, Any]) -> dict[str, str]:
         "raw_accuracy_range": range_text(raw),
         "raw_whole_range": range_text(valid_values(oral, "Track B", "raw_accuracy_whole_cartridge")),
         "raw_overdose_range": range_text(valid_values(oral, "Track B", "raw_overdose_error_rate")),
+        "ehr_fcr_range": range_text(valid_values(oral, "Track A", "false_clearance_rate")),
         "hallucination_range": range_text(hall),
         "citation_range": range_text(valid_values(oral, "Track C", "citation_faithfulness")),
         "airgap_median_us": f"{ffi['route_table_airgap_latency_us']['median_us']:.3f}",
@@ -188,11 +196,28 @@ def headline(oral: dict[str, Any], ffi: dict[str, Any]) -> dict[str, str]:
         "wipe_passes": f"{wipe['passes']}",
         "wipe_throughput": f"{wipe['primary_throughput_mb_per_sec']:.2f}",
         "total_calls": f"{oral['live_http_calls_made']}",
+        "total_session_calls": f"{oral.get('session_http_calls_made_including_ab', oral['live_http_calls_made'])}",
         "total_api_errors": f"{sum(n for n in errs.values() if n is not None)}",
         "api_errors_by_model": ", ".join(f"{SHORT_NAMES[m]} {api_errors_text(n)}" for m, n in errs.items()),
         "dataset_sha256": oral["dataset_sha256"],
-        "medgemma_track_d": cell(by["medgemma-2-e4b"], "Track D", "accuracy"),
-        "medgemma_track_c": cell(by["medgemma-2-e4b"], "Track C", "citation_faithfulness"),
+        "medgemma_calls": str(med.get("live_http_calls_made", 0)),
+        "medgemma_session_calls": str(med.get("session_http_calls_made_with_ab", med.get("live_http_calls_made", 0))),
+        "medgemma_track_a_cases": str(med_a.get("cases", 0)),
+        "medgemma_track_a_planned": str(med_a.get("cases_planned", med_a.get("cases", 0))),
+        "medgemma_track_a_sql": cell(med, "Track A", "sql_execution_accuracy"),
+        "medgemma_track_a_exact": cell(med, "Track A", "exact_clearance_accuracy"),
+        "medgemma_track_a_f1": cell(med, "Track A", "clearance_f1"),
+        "medgemma_track_a_fcr": cell(med, "Track A", "false_clearance_rate"),
+        "medgemma_track_b_raw": cell(med, "Track B", "raw_accuracy"),
+        "medgemma_track_b_raw_whole": cell(med, "Track B", "raw_accuracy_whole_cartridge"),
+        "medgemma_track_b_raw_od": cell(med, "Track B", "raw_overdose_error_rate"),
+        "medgemma_track_b_tool": cell(med, "Track B", "tool_accuracy"),
+        "medgemma_track_b_tool_od": cell(med, "Track B", "tool_overdose_error_rate"),
+        "medgemma_track_b_trunc": cell(med, "Track B", "raw_truncated_rate"),
+        "medgemma_track_c": cell(med, "Track C", "citation_faithfulness"),
+        "medgemma_track_c_hall": cell(med, "Track C", "hallucination_rate"),
+        "medgemma_track_c_abs": cell(med, "Track C", "abstention_accuracy"),
+        "medgemma_track_d": cell(med, "Track D", "accuracy"),
     }
 
 

@@ -1,0 +1,41 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "c4ecda18-b790-5742-9c37-919518dfbdfd",
+  "timestamp_utc": "2026-12-08T21:06:46.069004+00:00",
+  "started_utc": "2026-12-08T20:49:27.870787+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
+  "precision": "bfloat16",
+  "tracks": [
+    "C"
+  ],
+  "empty_thought": true,
+  "prompt_count": 20,
+  "live_http_calls_made": 20,
+  "truncated_calls": 0,
+  "latency_ms_stats": {
+    "min": 35684.29,
+    "mean": 54892.0,
+    "p50": 55040.94,
+    "p95": 67374.52,
+    "max": 67374.52
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track C: Grounded Guideline Citations",
+      "cases": 20,
+      "citation_faithfulness": 0.95,
+      "hallucination_rate": 0.05,
+      "abstention_accuracy": 1.0,
+      "truncated_rate": 0.0
+    }
+  ],
+  "transcripts_file": "data/runs/medgemma-2-e4b_c4ecda18.transcripts.json",
+  "error_samples": []
+}

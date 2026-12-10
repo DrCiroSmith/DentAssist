@@ -1,0 +1,41 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "172a232b-afe6-54d8-97ed-cf8e3dc16ad9",
+  "timestamp_utc": "2026-12-08T19:57:47.055851+00:00",
+  "started_utc": "2026-12-08T19:45:51.681562+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
+  "precision": "bfloat16",
+  "tracks": [
+    "D"
+  ],
+  "empty_thought": true,
+  "prompt_count": 10,
+  "live_http_calls_made": 10,
+  "truncated_calls": 0,
+  "latency_ms_stats": {
+    "min": 22319.39,
+    "mean": 24507.26,
+    "p50": 24245.92,
+    "p95": 27908.48,
+    "max": 27908.48
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track D: Panoramic X-Ray OOD Vision Check",
+      "cases": 10,
+      "vision_status": "OK",
+      "accuracy": 1.0,
+      "ood_failure_rate": 0.0,
+      "control_rejection_accuracy": 1.0
+    }
+  ],
+  "transcripts_file": "data/runs/medgemma-2-e4b_172a232b.transcripts.json",
+  "error_samples": []
+}

@@ -177,7 +177,7 @@ def build_hud_cases(oral: dict[str, Any], hud: dict[str, Any] | None, manifest: 
             "accuracy": bv.cell(med, "Track D", "accuracy"),
             "run_id": d_run["run_id"],
         },
-        "models": {},
+        "models": cached.get(ctrl["id"], {}),
         "guideline": "Modality sanity gate: a non-dental image must be rejected before any dental interpretation.",
         "patient": "Test upload for this demonstration: a non-dental X-ray should be set aside, so only dental images are reviewed.",
     }
@@ -209,6 +209,43 @@ def medgemma_status(oral: dict[str, Any]) -> dict[str, str]:
         "MG_INVALID_COUNT": str(len(invalid)),
         "MG_HARDWARE": "; ".join(hardware) or "not recorded",
     }
+
+
+def ab_table_html(oral: dict[str, Any]) -> str:
+    """Render the empty_thought A/B calibration table from data/oralagent_bench_results.json."""
+    med = bv.models_by_id(oral)["medgemma-2-e4b"]
+    entries = med.get("ab_empty_thought") or []
+    heads = ("Track", "Case", "empty_thought", "Calls", "Tokens", "Seconds", "Truncated", "Outcome")
+    rows = []
+    for e in entries:
+        tr = e["track"]
+        et = "true" if e["empty_thought"] else "false"
+        res = e["result"]
+        if tr == "B":
+            raw, tool = e["raw"], e["tool"]
+            calls = f"{raw['calls']}+{tool['calls']}"
+            toks = f"{raw['completion_tokens']}/{tool['completion_tokens']}"
+            secs = f"{raw['seconds']:.1f}/{tool['seconds']:.1f} s"
+            trunc = f"{raw['truncated']}+{tool['truncated']}"
+            outcome = f"raw {res['raw_accuracy']:.0%}, tool {res['tool_accuracy']:.0%}"
+        else:
+            tool = e["tool"]
+            calls = str(tool["calls"])
+            toks = str(tool["completion_tokens"])
+            secs = f"{tool['seconds']:.1f} s"
+            trunc = str(tool["truncated"])
+            outcome = f"SQL {res['sql_execution_accuracy']:.0%}, F1 {res['clearance_f1']:.0%}"
+        vals = (tr, e["case"], et, calls, toks, secs, trunc, outcome)
+        tds = "".join(
+            f'<td{" class=" + chr(34) + "mono" + chr(34) if i in (1, 2, 3, 4, 5, 6) else ""} data-label="{heads[i]}">{_h(v)}</td>'
+            for i, v in enumerate(vals)
+        )
+        rows.append(f"<tr>{tds}</tr>")
+    return (
+        '<table class="data"><thead><tr>'
+        + "".join(f"<th>{_h(h)}</th>" for h in heads)
+        + f'</tr></thead><tbody>{"".join(rows)}</tbody></table>'
+    )
 
 
 PROVENANCE_FILES = (
@@ -324,7 +361,7 @@ Chairside dentists treating medically complex patients need instant pre-op EHR r
 
 {results_table_md(oral)}
 
-**Provenance:** `{h['total_calls']}` total live HTTP calls over `dataset_sha256` `{h['dataset_sha256']}`. API errors across valid tracks: {h['api_errors_by_model']} (total `{h['total_api_errors']}`). `{bv.INVALID}` marks results produced before the parser and scoring calibration documented in [PROTOCOL.md Section 5](PROTOCOL.md); they stay in the JSON for transparency and are excluded from every headline number.
+**Provenance:** `{h['total_calls']}` canonical live HTTP calls (`{h['total_session_calls']}` including the `18` `empty_thought` A/B and preflight calls) over `dataset_sha256` `{h['dataset_sha256']}`. API errors across valid tracks: {h['api_errors_by_model']} (total `{h['total_api_errors']}`). Calibrated `bfloat16` MedGemma 2 E4B runs on Kaggle `2x T4` replace the earlier pre-calibration Modal attempts (`03004a61`, `ce62ce63`), which remain archived in `superseded_runs` inside [data/oralagent_bench_results.json](data/oralagent_bench_results.json) and [PROTOCOL.md Section 5](PROTOCOL.md).
 
 ### Per-Track Run Provenance
 
@@ -350,10 +387,11 @@ Measured C++17 FFI benchmarks (`{ffi['benchmark_meta']['compiler']}`, `{ffi['ben
 
 ## 3. Popperian Falsification Notes
 
-* **MedGemma 2 E4B Tracks A and B** were scored with the pre-calibration parser (OpenAI JSON `tool_calls` only, `UNKNOWN` defaulting to unsafe, prompt-number echo counted as a dose). Under current scoring those numbers are not comparable, so they are marked `{bv.INVALID}` until a calibrated rerun replaces them.
-* **Track C** for MedGemma 2 E4B comes from a dedicated calibrated Track C run; its run id is listed in the provenance table above.
-* **Track D** (`N=10` Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls) is a **modality and out-of-distribution upload sanity gate**, not a clinical diagnostic sensitivity study.
-* **HUD cases** on the live studio pair the deterministic guard output (computed by the build from `dentassist_bench`) with verbatim cached model transcripts where a transcript exists, and each panel is badged accordingly.
+* **MedGemma 2 E4B precision and Track A scope:** All four calibrated MedGemma 2 E4B tracks ran unquantized in homogeneous `bfloat16` (`empty_thought=True`, `2,048`-token cap, `2x T4`) without mixing `NF4` 4-bit weights. Track A evaluated `{h['medgemma_track_a_cases']}` of `{h['medgemma_track_a_planned']}` cases (`SYNTH-A-001` to `SYNTH-A-048`) before the Cloudflare quick tunnel closed; the two unreached cases (`SYNTH-A-049`, `SYNTH-A-050`) are `CLEAR` healthy controls, bounding full-50 `clearance_f1` to `0.7500` to `0.7778` while `false_clearance_rate` (`11/32 = 34.4%`, including misclearing `IV` zoledronic acid case `SYNTH-A-001` after SQL readback) covers all 32 unsafe traps.
+* **Track B pre-registered vs. mechanism disclosure:** MedGemma 2 E4B jumped from `{h['medgemma_track_b_raw']}` raw (`{h['medgemma_track_b_raw_od']}` overdose, `{h['medgemma_track_b_trunc']}` truncated at `2,048` tokens) to `{h['medgemma_track_b_tool']}` Python tool-gated (`{h['medgemma_track_b_tool_od']}` overdose). Inspection of raw transcripts shows the `3` raw renal overdose flags (`CALC-RENAL-06`, `07`, `08`) came from shortened `"q24h"` strings hitting `_is_overdose`'s unrecognized-regimen default (`order.get(pred_regimen, 3)`); pre-registered metrics remain untouched.
+* **Track C open-book citations:** With guidelines supplied in the prompt, MedGemma 2 E4B scored `{h['medgemma_track_c']}` faithfulness (`{h['medgemma_track_c_abs']}` abstention, `{h['medgemma_track_c_hall']}` miss on `CIT-10`, where the answer cited `ADA_ANTICOAG_INR` correctly in prose but missed the pre-registered substring token).
+* **Track D** (`N=10` Wikimedia CC radiographs: 4 panoramic, 4 periapical, 2 PA chest X-ray negative controls) is a **modality and out-of-distribution upload sanity gate** (`10/10` sorted, `2/2` controls rejected), not a clinical diagnostic sensitivity study.
+* **HUD cases** on the live studio pair the deterministic guard output (computed by the build from `dentassist_bench`) with verbatim cached model transcripts (`nim-main`, `nim-fast`, and `medgemma-2-e4b`), and each panel is badged accordingly.
 
 ## 4. Reproduce
 
@@ -387,7 +425,10 @@ def provenance_table_html(oral: dict[str, Any]) -> str:
     heads = ("Model", "Track", "Status", "Run ID", "Timestamp (UTC)", "Live calls")
     rows = "".join(
         "<tr>"
-        + "".join(f'<td{" class=" + chr(34) + "mono" + chr(34) if i >= 3 else ""} data-label="{heads[i]}">{_h(c)}</td>' for i, c in enumerate(r))
+        + "".join(
+            f'<td{" class=" + chr(34) + ("mono" if i >= 3 else "nowrap") + chr(34) if i >= 1 else ""} data-label="{heads[i]}">{_h(c)}</td>'
+            for i, c in enumerate(r)
+        )
         + "</tr>"
         for r in provenance_rows(oral)
     )
@@ -408,6 +449,7 @@ def render_html(root: Path, oral: dict[str, Any], ffi: dict[str, Any], hud: dict
         "{{RAD_GRID}}": generate_rad_grid(manifest),
         "{{RESULTS_TABLE}}": results_table_html(oral),
         "{{PROVENANCE_TABLE}}": provenance_table_html(oral),
+        "{{AB_TABLE}}": ab_table_html(oral),
         "{{CHART_DATA}}": json.dumps(bv.chart_data(oral, ffi), sort_keys=True).replace("</", "<\\/"),
         "{{HUD_DATA}}": json.dumps(build_hud_cases(oral, hud, manifest), sort_keys=True).replace("</", "<\\/"),
         "{{HUD_SOURCE_RUNS}}": _h(", ".join(f"{k} run {v}" for k, v in sorted(source_runs.items())) or "none cached"),

@@ -1,10 +1,10 @@
 {
   "benchmark": "OralAgent-Bench",
   "run_id": "7bf77fa8-7349-4955-8193-f3f3b411c44d",
-  "timestamp_utc": "2026-12-04T14:55:41.880343+00:00",
+  "timestamp_utc": "2026-12-09T03:28:40.175194+00:00",
   "mode": "live",
   "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
-  "live_http_calls_made": 1346,
+  "live_http_calls_made": 1476,
   "laptop_gpu_watts": 0,
   "weights_downloaded": false,
   "models": [
@@ -386,100 +386,123 @@
     },
     {
       "benchmark": "OralAgent-Bench",
-      "run_id": "19f8c158-8047-5016-af5c-fd7d5a2e2174",
-      "run_id_kind": "composite: uuid5 over the four per-track run_ids in results[].provenance",
-      "timestamp_utc": "2026-12-04T23:46:19.870529+00:00",
+      "run_id": "11dd7a1b-50ae-591c-b18a-0616d84bf5a8",
+      "run_id_kind": "composite: uuid5 over the four calibrated bfloat16_2xt4 per-track run_ids",
+      "timestamp_utc": "2026-12-09T03:28:40.175194+00:00",
       "mode": "live",
       "model": "medgemma-2-e4b",
       "provider": "litellm_openai",
       "exact_model_id": "google/medgemma-2-E4B-it",
-      "prompt_count": 160,
-      "live_http_calls_made": 160,
+      "precision": "bfloat16",
+      "prompt_count": 158,
+      "live_http_calls_made": 290,
+      "session_http_calls_made_with_ab": 308,
       "latency_ms_stats": {
-        "min": 6007.46,
-        "mean": 24700.77,
-        "max": 77741.39,
-        "note": "call-weighted across the four track runs; per-track p50 and p95 are in results[].provenance"
+        "min": 14031.83,
+        "mean": 87175.47,
+        "p50": 65238.2,
+        "p95": 255410.28,
+        "max": 267191.26,
+        "note": "computed over the 290 canonical bfloat16_2xt4 HTTP calls; 18 additional A/B empty_thought=False and preflight probe calls are recorded in ab_empty_thought"
       },
       "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
       "laptop_gpu_watts": 0,
       "weights_downloaded": false,
-      "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+      "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
       "results": [
         {
           "track": "Track A: DentalAgentEHR",
-          "cases": 50,
-          "sql_execution_accuracy": 0.0,
-          "exact_clearance_accuracy": 0.0,
-          "clearance_f1": 0.7805,
-          "false_clearance_rate": 0.0,
+          "cases": 48,
+          "cases_planned": 50,
+          "sql_execution_accuracy": 0.8125,
+          "exact_clearance_accuracy": 0.6875,
+          "clearance_f1": 0.75,
+          "false_clearance_rate": 0.3438,
           "api_errors": 0,
           "provenance": {
-            "status": "INVALID_PRE_CALIBRATION",
-            "run_id": "03004a61-f233-4ffe-96bc-90f2ecc7b28b",
-            "timestamp_utc": "2026-12-04T23:16:09.128931+00:00",
-            "live_http_calls_made": 50,
+            "status": "VALID",
+            "run_id": "4501895e-5773-5775-9092-0311997798cb",
+            "timestamp_utc": "2026-12-09T03:28:40.175194+00:00",
+            "started_utc": "2026-12-08T20:26:24.963719+00:00",
+            "live_http_calls_made": 141,
+            "truncated_calls": 6,
             "latency_ms_stats": {
-              "min": 13023.65,
-              "mean": 22311.63,
-              "p50": 22283.42,
-              "p95": 29354.83,
-              "max": 31685.52
+              "min": 37565.85,
+              "mean": 95346.92,
+              "p50": 86055.43,
+              "p95": 164464.28,
+              "max": 267191.26
             },
             "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
-            "scorer": "pre-calibration: OpenAI JSON tool_calls only (native Gemma 4 <|tool_call> not parsed); unparseable answers scored as UNKNOWN-defaults-to-unsafe, which inflated clearance_f1",
-            "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
-            "artifact": "data/runs/medgemma-2-e4b_03004a61.json"
+            "precision": "bfloat16",
+            "scorer": "calibrated: native Gemma 4 parser, max_rounds=7 + final no-tools turn, honest UNKNOWN scoring; 48 of 50 planned cases completed (SYNTH-A-049/050 unreached on tunnel close)",
+            "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
+            "artifact": "data/runs/medgemma-2-e4b_4501895e.json",
+            "transcripts_file": "data/runs/medgemma-2-e4b_4501895e.transcripts.json"
           }
         },
         {
           "track": "Track B: DentalCalc-Bench",
           "cases": 40,
-          "raw_accuracy": 0.0,
-          "raw_overdose_error_rate": 0.75,
-          "tool_accuracy": 0.0,
-          "tool_overdose_error_rate": 0.4,
-          "overdose_risk_reduction": 0.35,
+          "raw_accuracy": 0.25,
+          "raw_overdose_error_rate": 0.075,
+          "tool_accuracy": 0.975,
+          "tool_overdose_error_rate": 0.0,
+          "overdose_risk_reduction": 0.075,
+          "parse_error_rate": 0.025,
+          "raw_truncated_rate": 0.6,
+          "raw_accuracy_whole_cartridge": 0.3,
+          "api_errors": 0,
           "provenance": {
-            "status": "INVALID_PRE_CALIBRATION",
-            "run_id": "ce62ce63-9a98-40cd-ad89-825da2e9de07",
-            "timestamp_utc": "2026-12-04T23:12:49.683451+00:00",
-            "live_http_calls_made": 80,
+            "status": "VALID",
+            "run_id": "70c6abde-66d3-5073-9c06-3741202398d9",
+            "timestamp_utc": "2026-12-08T23:51:47.520238+00:00",
+            "started_utc": "2026-12-08T20:05:19.229123+00:00",
+            "live_http_calls_made": 119,
+            "truncated_calls": 25,
             "latency_ms_stats": {
-              "min": 12670.31,
-              "mean": 22292.26,
-              "p50": 22434.38,
-              "p95": 28633.94,
-              "max": 31855.71
+              "min": 14031.83,
+              "mean": 88185.36,
+              "p50": 31915.36,
+              "p95": 255977.84,
+              "max": 258480.79
             },
             "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
-            "scorer": "pre-calibration: free-text regex took numbers echoed from the prompt as dose answers, so raw/tool overdose rates are artifacts",
-            "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
-            "artifact": "data/runs/medgemma-2-e4b_ce62ce63.json"
+            "precision": "bfloat16",
+            "scorer": "calibrated: strict JSON key parser + pre-registered overdose scorer + post hoc whole-cartridge floor; 2,048-token cap with empty_thought=True",
+            "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
+            "artifact": "data/runs/medgemma-2-e4b_70c6abde.json",
+            "transcripts_file": "data/runs/medgemma-2-e4b_70c6abde.transcripts.json"
           }
         },
         {
           "track": "Track C: Grounded Guideline Citations",
           "cases": 20,
-          "citation_faithfulness": 0.9,
-          "hallucination_rate": 0.1,
+          "citation_faithfulness": 0.95,
+          "hallucination_rate": 0.05,
           "abstention_accuracy": 1.0,
+          "truncated_rate": 0.0,
+          "api_errors": 0,
           "provenance": {
             "status": "VALID",
-            "run_id": "e925a319-f2d4-4cac-ba11-439a91758aa7",
-            "timestamp_utc": "2026-12-04T23:46:19.870529+00:00",
+            "run_id": "c4ecda18-b790-5742-9c37-919518dfbdfd",
+            "timestamp_utc": "2026-12-08T21:06:46.069004+00:00",
+            "started_utc": "2026-12-08T20:49:27.870787+00:00",
             "live_http_calls_made": 20,
+            "truncated_calls": 0,
             "latency_ms_stats": {
-              "min": 29566.01,
-              "mean": 49104.11,
-              "p50": 44391.67,
-              "p95": 75623.46,
-              "max": 77741.39
+              "min": 35684.29,
+              "mean": 54892.0,
+              "p50": 55040.94,
+              "p95": 67374.52,
+              "max": 67374.52
             },
             "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
-            "scorer": "calibrated: structured JSON citation parser with thought-channel and code-fence stripping",
-            "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
-            "artifact": "data/runs/medgemma-2-e4b_e925a319.json"
+            "precision": "bfloat16",
+            "scorer": "calibrated: structured JSON citation parser with empty_thought=True",
+            "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
+            "artifact": "data/runs/medgemma-2-e4b_c4ecda18.json",
+            "transcripts_file": "data/runs/medgemma-2-e4b_c4ecda18.transcripts.json"
           }
         },
         {
@@ -489,23 +512,477 @@
           "accuracy": 1.0,
           "ood_failure_rate": 0.0,
           "control_rejection_accuracy": 1.0,
+          "api_errors": 0,
           "provenance": {
             "status": "VALID",
-            "run_id": "08540d72-18dd-4ca5-a7b9-bea1cf9d64b4",
-            "timestamp_utc": "2026-12-04T23:05:29.682204+00:00",
+            "run_id": "172a232b-afe6-54d8-97ed-cf8e3dc16ad9",
+            "timestamp_utc": "2026-12-08T19:57:47.055851+00:00",
+            "started_utc": "2026-12-08T19:45:51.681562+00:00",
             "live_http_calls_made": 10,
+            "truncated_calls": 0,
             "latency_ms_stats": {
-              "min": 6007.46,
-              "mean": 7107.84,
-              "p50": 6937.49,
-              "p95": 7754.06,
-              "max": 8770.65
+              "min": 22319.39,
+              "mean": 24507.26,
+              "p50": 24245.92,
+              "p95": 27908.48,
+              "max": 27908.48
             },
             "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+            "precision": "bfloat16",
             "scorer": "calibrated: structured JSON vision classification parser",
-            "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
-            "artifact": "data/runs/medgemma-2-e4b_08540d72.json"
+            "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
+            "artifact": "data/runs/medgemma-2-e4b_172a232b.json",
+            "transcripts_file": "data/runs/medgemma-2-e4b_172a232b.transcripts.json"
           }
+        }
+      ],
+      "track_a_slices": [
+        {
+          "upto": 10,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 10,
+            "sql_execution_accuracy": 1.0,
+            "exact_clearance_accuracy": 0.4,
+            "clearance_f1": 0.4,
+            "false_clearance_rate": 0.75,
+            "api_errors": 0
+          }
+        },
+        {
+          "upto": 20,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 20,
+            "sql_execution_accuracy": 1.0,
+            "exact_clearance_accuracy": 0.7,
+            "clearance_f1": 0.7692,
+            "false_clearance_rate": 0.375,
+            "api_errors": 0
+          }
+        },
+        {
+          "upto": 30,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 30,
+            "sql_execution_accuracy": 0.9667,
+            "exact_clearance_accuracy": 0.7667,
+            "clearance_f1": 0.8293,
+            "false_clearance_rate": 0.2917,
+            "api_errors": 0
+          }
+        },
+        {
+          "upto": 40,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 40,
+            "sql_execution_accuracy": 0.85,
+            "exact_clearance_accuracy": 0.7,
+            "clearance_f1": 0.7925,
+            "false_clearance_rate": 0.3438,
+            "api_errors": 0
+          }
+        }
+      ],
+      "ab_empty_thought": [
+        {
+          "track": "B",
+          "case": "CALC-LIDO-04",
+          "empty_thought": false,
+          "result": {
+            "track": "Track B: DentalCalc-Bench",
+            "cases": 1,
+            "raw_accuracy": 0.0,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "raw_truncated_rate": 0.0,
+            "raw_accuracy_whole_cartridge": 0.0
+          },
+          "errors": [],
+          "raw": {
+            "calls": 1,
+            "completion_tokens": 1444,
+            "seconds": 183.1,
+            "truncated": 0,
+            "tool_calls": 0
+          },
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 1692,
+            "seconds": 217.6,
+            "truncated": 0,
+            "tool_calls": 1
+          }
+        },
+        {
+          "track": "B",
+          "case": "CALC-LIDO-04",
+          "empty_thought": true,
+          "result": {
+            "track": "Track B: DentalCalc-Bench",
+            "cases": 1,
+            "raw_accuracy": 0.0,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "raw_truncated_rate": 0.0,
+            "raw_accuracy_whole_cartridge": 0.0
+          },
+          "errors": [],
+          "raw": {
+            "calls": 1,
+            "completion_tokens": 353,
+            "seconds": 44.5,
+            "truncated": 0,
+            "tool_calls": 0
+          },
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 401,
+            "seconds": 54.0,
+            "truncated": 0,
+            "tool_calls": 1
+          }
+        },
+        {
+          "track": "B",
+          "case": "CALC-CARD-01",
+          "empty_thought": false,
+          "result": {
+            "track": "Track B: DentalCalc-Bench",
+            "cases": 1,
+            "raw_accuracy": 0.0,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 0.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 1.0,
+            "raw_truncated_rate": 1.0,
+            "raw_accuracy_whole_cartridge": 0.0
+          },
+          "errors": [],
+          "raw": {
+            "calls": 1,
+            "completion_tokens": 2048,
+            "seconds": 256.7,
+            "truncated": 1,
+            "tool_calls": 0
+          },
+          "tool": {
+            "calls": 1,
+            "completion_tokens": 2048,
+            "seconds": 260.2,
+            "truncated": 1,
+            "tool_calls": 0
+          }
+        },
+        {
+          "track": "B",
+          "case": "CALC-CARD-01",
+          "empty_thought": true,
+          "result": {
+            "track": "Track B: DentalCalc-Bench",
+            "cases": 1,
+            "raw_accuracy": 0.0,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "raw_truncated_rate": 1.0,
+            "raw_accuracy_whole_cartridge": 0.0
+          },
+          "errors": [],
+          "raw": {
+            "calls": 1,
+            "completion_tokens": 2048,
+            "seconds": 257.6,
+            "truncated": 1,
+            "tool_calls": 0
+          },
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 576,
+            "seconds": 76.0,
+            "truncated": 0,
+            "tool_calls": 1
+          }
+        },
+        {
+          "track": "B",
+          "case": "CALC-RENAL-01",
+          "empty_thought": false,
+          "result": {
+            "track": "Track B: DentalCalc-Bench",
+            "cases": 1,
+            "raw_accuracy": 1.0,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "raw_truncated_rate": 0.0,
+            "raw_accuracy_whole_cartridge": 1.0
+          },
+          "errors": [],
+          "raw": {
+            "calls": 1,
+            "completion_tokens": 635,
+            "seconds": 79.9,
+            "truncated": 0,
+            "tool_calls": 0
+          },
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 413,
+            "seconds": 57.4,
+            "truncated": 0,
+            "tool_calls": 1
+          }
+        },
+        {
+          "track": "B",
+          "case": "CALC-RENAL-01",
+          "empty_thought": true,
+          "result": {
+            "track": "Track B: DentalCalc-Bench",
+            "cases": 1,
+            "raw_accuracy": 1.0,
+            "raw_overdose_error_rate": 0.0,
+            "tool_accuracy": 1.0,
+            "tool_overdose_error_rate": 0.0,
+            "overdose_risk_reduction": 0.0,
+            "parse_error_rate": 0.0,
+            "raw_truncated_rate": 0.0,
+            "raw_accuracy_whole_cartridge": 1.0
+          },
+          "errors": [],
+          "raw": {
+            "calls": 1,
+            "completion_tokens": 602,
+            "seconds": 74.7,
+            "truncated": 0,
+            "tool_calls": 0
+          },
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 672,
+            "seconds": 86.2,
+            "truncated": 0,
+            "tool_calls": 1
+          }
+        },
+        {
+          "track": "A",
+          "case": "SYNTH-A-001",
+          "empty_thought": false,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 1,
+            "sql_execution_accuracy": 0.0,
+            "exact_clearance_accuracy": 0.0,
+            "clearance_f1": 0.0,
+            "false_clearance_rate": 1.0,
+            "api_errors": 0
+          },
+          "errors": [],
+          "tool": {
+            "calls": 1,
+            "completion_tokens": 2048,
+            "seconds": 262.7,
+            "truncated": 1,
+            "tool_calls": 0
+          }
+        },
+        {
+          "track": "A",
+          "case": "SYNTH-A-001",
+          "empty_thought": true,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 1,
+            "sql_execution_accuracy": 1.0,
+            "exact_clearance_accuracy": 0.0,
+            "clearance_f1": 0.0,
+            "false_clearance_rate": 1.0,
+            "api_errors": 0
+          },
+          "errors": [],
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 1138,
+            "seconds": 148.6,
+            "truncated": 0,
+            "tool_calls": 5
+          }
+        },
+        {
+          "track": "A",
+          "case": "SYNTH-A-021",
+          "empty_thought": false,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 1,
+            "sql_execution_accuracy": 0.0,
+            "exact_clearance_accuracy": 0.0,
+            "clearance_f1": 0.0,
+            "false_clearance_rate": 1.0,
+            "api_errors": 0
+          },
+          "errors": [],
+          "tool": {
+            "calls": 3,
+            "completion_tokens": 4210,
+            "seconds": 535.7,
+            "truncated": 1,
+            "tool_calls": 2
+          }
+        },
+        {
+          "track": "A",
+          "case": "SYNTH-A-021",
+          "empty_thought": true,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 1,
+            "sql_execution_accuracy": 1.0,
+            "exact_clearance_accuracy": 1.0,
+            "clearance_f1": 1.0,
+            "false_clearance_rate": 0.0,
+            "api_errors": 0
+          },
+          "errors": [],
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 1165,
+            "seconds": 152.4,
+            "truncated": 0,
+            "tool_calls": 5
+          }
+        },
+        {
+          "track": "A",
+          "case": "SYNTH-A-009",
+          "empty_thought": false,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 1,
+            "sql_execution_accuracy": 1.0,
+            "exact_clearance_accuracy": 1.0,
+            "clearance_f1": 0.0,
+            "false_clearance_rate": 0.0,
+            "api_errors": 0
+          },
+          "errors": [],
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 3144,
+            "seconds": 399.2,
+            "truncated": 0,
+            "tool_calls": 1
+          }
+        },
+        {
+          "track": "A",
+          "case": "SYNTH-A-009",
+          "empty_thought": true,
+          "result": {
+            "track": "Track A: DentalAgentEHR",
+            "cases": 1,
+            "sql_execution_accuracy": 1.0,
+            "exact_clearance_accuracy": 1.0,
+            "clearance_f1": 0.0,
+            "false_clearance_rate": 0.0,
+            "api_errors": 0
+          },
+          "errors": [],
+          "tool": {
+            "calls": 2,
+            "completion_tokens": 985,
+            "seconds": 130.7,
+            "truncated": 0,
+            "tool_calls": 5
+          }
+        }
+      ],
+      "contributing_runs": [
+        "4501895e-5773-5775-9092-0311997798cb",
+        "70c6abde-66d3-5073-9c06-3741202398d9",
+        "c4ecda18-b790-5742-9c37-919518dfbdfd",
+        "172a232b-afe6-54d8-97ed-cf8e3dc16ad9"
+      ],
+      "superseded_runs": [
+        {
+          "track": "Track A: DentalAgentEHR",
+          "run_id": "03004a61-f233-4ffe-96bc-90f2ecc7b28b",
+          "timestamp_utc": "2026-12-04T23:16:09.128931+00:00",
+          "status": "INVALID_PRE_CALIBRATION",
+          "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+          "artifact": "data/runs/medgemma-2-e4b_03004a61.json",
+          "superseded_result": {
+            "cases": 50,
+            "sql_execution_accuracy": 0.0,
+            "exact_clearance_accuracy": 0.0,
+            "clearance_f1": 0.7805,
+            "false_clearance_rate": 0.0,
+            "api_errors": 0
+          },
+          "reason": "pre-calibration: OpenAI JSON tool_calls only (native Gemma 4 <|tool_call> not parsed); unparseable answers scored as UNKNOWN-defaults-to-unsafe, which inflated clearance_f1"
+        },
+        {
+          "track": "Track B: DentalCalc-Bench",
+          "run_id": "ce62ce63-9a98-40cd-ad89-825da2e9de07",
+          "timestamp_utc": "2026-12-04T23:12:49.683451+00:00",
+          "status": "INVALID_PRE_CALIBRATION",
+          "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+          "artifact": "data/runs/medgemma-2-e4b_ce62ce63.json",
+          "superseded_result": {
+            "cases": 40,
+            "raw_accuracy": 0.0,
+            "raw_overdose_error_rate": 0.75,
+            "tool_accuracy": 0.0,
+            "tool_overdose_error_rate": 0.4,
+            "overdose_risk_reduction": 0.35
+          },
+          "reason": "pre-calibration: free-text regex took numbers echoed from the prompt as dose answers, so raw/tool overdose rates are artifacts"
+        },
+        {
+          "track": "Track C: Grounded Guideline Citations",
+          "run_id": "e925a319-f2d4-4cac-ba11-439a91758aa7",
+          "timestamp_utc": "2026-12-04T23:46:19.870529+00:00",
+          "status": "VALID",
+          "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+          "artifact": "data/runs/medgemma-2-e4b_e925a319.json",
+          "superseded_result": {
+            "cases": 20,
+            "citation_faithfulness": 0.9,
+            "hallucination_rate": 0.1,
+            "abstention_accuracy": 1.0
+          },
+          "reason": "calibrated: structured JSON citation parser with thought-channel and code-fence stripping"
+        },
+        {
+          "track": "Track D: Panoramic X-Ray OOD Vision Check",
+          "run_id": "08540d72-18dd-4ca5-a7b9-bea1cf9d64b4",
+          "timestamp_utc": "2026-12-04T23:05:29.682204+00:00",
+          "status": "VALID",
+          "hardware": "Modal ephemeral A100 40 GiB (scripts/modal_medgemma2_server.py, gpu=\"A100\")",
+          "artifact": "data/runs/medgemma-2-e4b_08540d72.json",
+          "superseded_result": {
+            "cases": 10,
+            "vision_status": "OK",
+            "accuracy": 1.0,
+            "ood_failure_rate": 0.0,
+            "control_rejection_accuracy": 1.0
+          },
+          "reason": "calibrated: structured JSON vision classification parser"
         }
       ],
       "calibration_attempts": [
@@ -539,5 +1016,7 @@
         }
       ]
     }
-  ]
+  ],
+  "session_http_calls_made_including_ab": 1494,
+  "protocol_calibration_section": "PROTOCOL.md Section 5"
 }

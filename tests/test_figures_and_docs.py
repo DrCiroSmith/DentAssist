@@ -96,10 +96,33 @@ def test_api_errors_are_reported_exactly() -> None:
 
 
 def test_invalid_results_never_headline() -> None:
-    med = bv.models_by_id(_oral())["medgemma-2-e4b"]
+    fake_model = {
+        "model": "fake-invalid",
+        "results": [
+            {"track": "Track A: DentalAgentEHR", "clearance_f1": 0.78, "provenance": {"status": "INVALID_PRE_CALIBRATION"}},
+            {"track": "Track B: DentalCalc-Bench", "tool_accuracy": 0.99, "provenance": {"status": "INVALID_PRE_CALIBRATION"}},
+        ],
+    }
     for prefix, key in (("Track A", "clearance_f1"), ("Track B", "tool_accuracy")):
-        assert bv.result_status(bv.track_result(med, prefix)) == "INVALID_PRE_CALIBRATION"
-        assert bv.cell(med, prefix, key) == bv.INVALID
+        assert bv.value_or_none(fake_model, prefix, key) is None
+        assert bv.cell(fake_model, prefix, key) == bv.INVALID
+
+    med = bv.models_by_id(_oral())["medgemma-2-e4b"]
+    for prefix in ("Track A", "Track B", "Track C", "Track D"):
+        assert bv.result_status(bv.track_result(med, prefix)) == "VALID"
+    track_a = bv.track_result(med, "Track A")
+    assert track_a["cases"] == 48 and track_a["cases_planned"] == 50
+    superseded_ids = {s["run_id"][:8] for s in med.get("superseded_runs", [])}
+    assert {"03004a61", "ce62ce63"}.issubset(superseded_ids)
+
+
+def test_hud_includes_medgemma_transcripts() -> None:
+    hud = bv.load_json(ROOT / "data" / "hud_transcripts.json")
+    for cid in ("SYNTH-A-001", "SYNTH-A-021", "CALC-CARD-01", "CALC-LIDO-04", "RAD-CTRL-01"):
+        assert "medgemma-2-e4b" in hud["cases"][cid], f"Missing medgemma-2-e4b transcript for {cid}"
+    html = _text("docs/index.html")
+    for mid in ("medgemma-2-e4b", "nim-main", "nim-fast"):
+        assert f'value="{mid}"' in html
 
 
 def test_provenance_table_lists_every_track_run() -> None:

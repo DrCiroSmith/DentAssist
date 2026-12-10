@@ -20,7 +20,8 @@ All notable changes to DentAssist and OralAgent-Bench are documented here. The f
 ### Added
 
 - Per-track provenance on every result in `data/oralagent_bench_results.json`: status (`VALID`, `INVALID_PRE_CALIBRATION`, `SKIPPED`), run id, UTC timestamp, live HTTP call count, latency, and the artifact path under `data/runs/`.
-- Recovered MedGemma 2 E4B run artifacts in `data/runs/`, including every calibration attempt, so each published number traces to a stored run.
+- Calibrated homogeneous `bfloat16` live runs (`Kaggle 2x T4`, `empty_thought=True`, `2,048`-token cap) for `medgemma-2-e4b` (`google/medgemma-2-E4B-it`): Track D `10/10` (`100.0%`), Track C `20/20` (`95.0%` faithfulness, `100.0%` abstention), Track B `40/40` (`25.0%` raw with `7.5%` overdose to `97.5%` tool-gated with `0.0%` overdose), and Track A `48/50` (`81.2%` SQL exec, `75.0%` F1, `34.4%` raw false clearance before quick-tunnel close; `SYNTH-A-049`/`050` controls unreached). Total `1,476` canonical live calls (`1,494` including `18` A/B and preflight calls), `0` API errors across all 3 models.
+- Pre-calibration Modal A100 Dec 4 attempts (`03004a61`, `ce62ce63`, `e925a319`, `08540d72`) archived in `superseded_runs` inside `data/oralagent_bench_results.json` alongside `empty_thought` A/B calibration logs in `PROTOCOL.md` Section 5.
 - Calibrated cloud reruns of Tracks A to C for `nim-main` and `nim-fast` with a 7-round tool loop, a final no-tools JSON turn, honest `UNKNOWN` scoring, and zero API errors. Verbatim per-call transcripts are stored next to each run.
 - `PROTOCOL.md` Section 5: pre-registration versus executed scope, the calibration log, and the reasoning-budget correction for no-tool text arms.
 - `scripts/bench_view.py`, a single view model shared by the README, the studio, and every SVG, so no number is typed by hand.

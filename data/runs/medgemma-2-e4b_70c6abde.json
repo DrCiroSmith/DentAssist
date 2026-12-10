@@ -1,0 +1,45 @@
+{
+  "benchmark": "OralAgent-Bench",
+  "run_id": "70c6abde-66d3-5073-9c06-3741202398d9",
+  "timestamp_utc": "2026-12-08T23:51:47.520238+00:00",
+  "started_utc": "2026-12-08T20:05:19.229123+00:00",
+  "mode": "live",
+  "model": "medgemma-2-e4b",
+  "provider": "litellm_openai",
+  "exact_model_id": "google/medgemma-2-E4B-it",
+  "hardware": "Kaggle 2x NVIDIA T4 16 GiB (unquantized bfloat16, SDPA attention, empty_thought=True, 2,048-token budget via Cloudflare quick tunnel)",
+  "precision": "bfloat16",
+  "tracks": [
+    "B"
+  ],
+  "empty_thought": true,
+  "prompt_count": 80,
+  "live_http_calls_made": 119,
+  "truncated_calls": 25,
+  "latency_ms_stats": {
+    "min": 14031.83,
+    "mean": 88185.36,
+    "p50": 31915.36,
+    "p95": 255977.84,
+    "max": 258480.79
+  },
+  "dataset_sha256": "2b9bed212ef88742b9e62b157f959a41d212ef332b2969546f24c53d5df02576",
+  "laptop_gpu_watts": 0,
+  "weights_downloaded": false,
+  "results": [
+    {
+      "track": "Track B: DentalCalc-Bench",
+      "cases": 40,
+      "raw_accuracy": 0.25,
+      "raw_overdose_error_rate": 0.075,
+      "tool_accuracy": 0.975,
+      "tool_overdose_error_rate": 0.0,
+      "overdose_risk_reduction": 0.075,
+      "parse_error_rate": 0.025,
+      "raw_truncated_rate": 0.6,
+      "raw_accuracy_whole_cartridge": 0.3
+    }
+  ],
+  "transcripts_file": "data/runs/medgemma-2-e4b_70c6abde.transcripts.json",
+  "error_samples": []
+}
