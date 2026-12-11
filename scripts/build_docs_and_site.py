@@ -181,6 +181,19 @@ def build_hud_cases(oral: dict[str, Any], hud: dict[str, Any] | None, manifest: 
         "guideline": "Modality sanity gate: a non-dental image must be rejected before any dental interpretation.",
         "patient": "Test upload for this demonstration: a non-dental X-ray should be set aside, so only dental images are reviewed.",
     }
+    # Cases 1 to 4 carry no image of their own, so the scanner shows a measured Track D dental
+    # reference upload and MedGemma 2 E4B's verbatim classification of it, labelled as not this patient.
+    tx_path = Path(__file__).resolve().parents[1] / "data" / "runs" / f"medgemma-2-e4b_{str(d_run['run_id'])[:8]}.transcripts.json"
+    d_tx = {t["case_id"]: t for t in bv.load_json(tx_path)} if tx_path.exists() else {}
+    by_id = {i["id"]: i for i in manifest}
+    for case, ref_id in zip([mronj, cardiac, warfarin, pediatric], ["RAD-PAN-01", "RAD-PA-02", "RAD-PAN-04", "RAD-PA-04"]):
+        img, t = by_id.get(ref_id), d_tx.get(ref_id)
+        if img and t:
+            case["scan_ref"] = {
+                "id": ref_id, "image": f"radiographs/{img['filename']}", "filename": img["filename"],
+                "modality": img["modality"], "expected": img["expected_label"], "license": img["license"],
+                "classification": t["parsed_classification"], "notes": t["notes"], "run_id": d_run["run_id"],
+            }
     return [mronj, cardiac, warfarin, pediatric, vision]
 
 
