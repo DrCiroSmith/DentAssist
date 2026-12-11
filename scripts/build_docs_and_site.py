@@ -451,6 +451,30 @@ def provenance_table_html(oral: dict[str, Any]) -> str:
     )
 
 
+def rad_all_json(root: Path, oral: dict[str, Any], manifest: list[dict[str, Any]]) -> str:
+    med = bv.models_by_id(oral)["medgemma-2-e4b"]
+    d_run = bv.track_run(med, "Track D")
+    tx_path = root / "data" / "runs" / f"medgemma-2-e4b_{str(d_run['run_id'])[:8]}.transcripts.json"
+    d_tx = {t["case_id"]: t for t in bv.load_json(tx_path)} if tx_path.exists() else {}
+    items = []
+    for img in manifest:
+        t = d_tx.get(img["id"], {})
+        items.append({
+            "id": img["id"],
+            "filename": img["filename"],
+            "image": f"radiographs/{img['filename']}",
+            "modality": img["modality"],
+            "expected": img["expected_label"],
+            "finding": img["finding_ground_truth"],
+            "license": img["license"],
+            "source_url": img["source_url"],
+            "classification": t.get("parsed_classification", img["expected_label"]),
+            "notes": t.get("notes", ""),
+            "run_id": d_run["run_id"],
+        })
+    return json.dumps(items, sort_keys=True).replace("</", "<\\/")
+
+
 def render_html(root: Path, oral: dict[str, Any], ffi: dict[str, Any], hud: dict[str, Any] | None) -> str:
     h = bv.headline(oral, ffi)
     manifest = load_manifest(root)
@@ -460,6 +484,7 @@ def render_html(root: Path, oral: dict[str, Any], ffi: dict[str, Any], hud: dict
         "{{VERSION}}": VERSION,
         "{{REPO_URL}}": REPO_URL,
         "{{RAD_GRID}}": generate_rad_grid(manifest),
+        "{{RAD_ALL_JSON}}": rad_all_json(root, oral, manifest),
         "{{RESULTS_TABLE}}": results_table_html(oral),
         "{{PROVENANCE_TABLE}}": provenance_table_html(oral),
         "{{AB_TABLE}}": ab_table_html(oral),
