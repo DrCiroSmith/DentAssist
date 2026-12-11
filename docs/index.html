@@ -492,16 +492,6 @@ input[type="range"].weight-slider {
   object-fit: cover;
   filter: contrast(1.08);
 }
-.scan-beam {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 3px;
-  top: 12%;
-  background: linear-gradient(90deg, transparent, var(--teal-bright), transparent);
-  box-shadow: 0 0 14px rgba(20, 184, 166, 0.9);
-  pointer-events: none;
-}
 .shutter-overlay {
   position: absolute;
   inset: 0;
@@ -1009,7 +999,6 @@ table.data td.nowrap { white-space: nowrap; }
 
             <div class="xray-viewport" id="xrayViewport">
               <img id="xrayImg" src="radiographs/panoramic_01_basic.jpg" alt="Selected Track D radiograph" />
-              <div class="scan-beam" id="scanBeam"></div>
               <div class="shutter-overlay" id="shutterOverlay" aria-live="polite">
                 <div class="shutter-stamp">NON-DENTAL THORACIC X-RAY REJECTED (10/10)</div>
                 <div class="shutter-sub" id="shutterSub">MedGemma 2 E4B flagged this upload as non_dental_control and tripped the mechanical OOD shutter before dental inference.</div>
@@ -1176,7 +1165,6 @@ table.data td.nowrap { white-space: nowrap; }
   motionBtn.addEventListener("click", () => {
     motionEnabled = !motionEnabled;
     syncMotionBtn();
-    renderBeam();
   });
 
   themeBtn.addEventListener("click", () => {
@@ -1553,23 +1541,6 @@ table.data td.nowrap { white-space: nowrap; }
     }
   }
 
-  let beamAnim = null;
-  function renderBeam() {
-    const beam = document.getElementById("scanBeam");
-    if (beamAnim && typeof beamAnim.pause === "function") beamAnim.pause();
-    if (!motionEnabled || !window.anime || typeof window.anime.animate !== "function") {
-      beam.style.top = "48%";
-      return;
-    }
-    beamAnim = window.anime.animate(beam, {
-      top: ["10%", "88%"],
-      duration: 2400,
-      alternate: true,
-      loop: true,
-      ease: "inOutSine"
-    });
-  }
-
   document.getElementById("xrayZoomBtn").addEventListener("click", () => {
     const item = RAD_ALL.find((r) => r.id === activeRadId) || RAD_ALL[0];
     if (!item) return;
@@ -1836,7 +1807,6 @@ table.data td.nowrap { white-space: nowrap; }
   // Boot
   applyPresetState(0);
   renderConsole();
-  renderBeam();
   drawWipeState(3, 1);
   renderSchemSvg();
   renderTechChart();
