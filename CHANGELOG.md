@@ -2,6 +2,18 @@
 
 All notable changes to DentAssist and OralAgent-Bench are documented here. The format follows Keep a Changelog, and the project uses Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+- Hero radiograph scanner: cases without an image now show a measured Track D dental reference upload, labelled as not the patient's, with MedGemma 2 E4B's verbatim classification from run 172a232b.
+- Studio redesigned on the shared Castrellon Lab system: sterile alabaster and operatory slate palette with oscilloscope cyan, amber, and vermilion; Instrument Serif headings, Instrument Sans text, and JetBrains Mono data; a hairline grid with registration reticles and tick rulers in place of rounded shadow cards; sentence-case labels.
+- The first screen now carries a one-line finding, three figures from the cached results, and the live operatory instrument (arch chart, cartridge gauge, radiograph scanner) with a guarded and unguarded switch, case controls, and a readout of the gate decision and verbatim transcript. The instrument is drawn once; the workbench keeps the control rail, the transcript inspector, telemetry, and the wipe matrix. The verdicts sit in a hairline ledger below the instrument, and the five-stage circuit and KPI figures move below the workbench.
+
+### Added
+- Fonts vendored as woff2 under `docs/vendor/fonts/` with their SIL Open Font License files.
+- Ambient phosphor scan across the instrument, a scroll-drawn overlay on the circuit bus, and spring feedback on button presses. Each is a decorative overlay and none runs with `prefers-reduced-motion: reduce`, `?motion=off`, printing, or no Anime.js.
+- Tests that the fonts are local woff2 files with OFL licenses and that the hero draws the instrument exactly once.
+
 ## [1.0.0] - 2026-12-08
 
 ### Corrected before release

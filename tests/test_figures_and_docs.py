@@ -225,3 +225,37 @@ def test_showpiece_svgs_render_and_html_matches_fresh_render():
     hud_path = ROOT / "data" / "hud_transcripts.json"
     hud = bv.load_json(hud_path) if hud_path.exists() else None
     assert b.render_html(ROOT, _oral(), _ffi(), hud) == html
+
+
+def test_studio_fonts_are_vendored_woff2_with_ofl():
+    fonts = ROOT / "docs" / "vendor" / "fonts"
+    for rel in ("docs/index.html", "scripts/studio_template.html"):
+        html = _text(rel)
+        assert "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html
+        urls = re.findall(r'url\("(vendor/fonts/[^"]+\.woff2)"\)', html)
+        assert len(urls) == 4, f"{rel} font sources: {urls}"
+        for u in urls:
+            assert (ROOT / "docs" / u).read_bytes()[:4] == b"wOF2", f"{u} is not a woff2 file"
+    for fam in ("instrumentsans", "instrumentserif", "jetbrainsmono"):
+        assert "SIL OPEN FONT LICENSE" in (fonts / f"OFL-{fam}.txt").read_text(encoding="utf-8").upper()
+
+
+def test_hero_draws_the_operatory_instrument_once():
+    html = _text("docs/index.html")
+    hero = html[html.index('<section class="hero"'):html.index("</section>", html.index('<section class="hero"'))]
+    assert 'id="instSvg"' in hero and html.count('id="instSvg"') == 1
+
+
+def test_hero_scanner_shows_a_measured_reference_radiograph_when_the_case_has_none():
+    """Cases without an image show a Track D dental upload with MedGemma's verbatim classification."""
+    import json
+    html = _text("docs/index.html")
+    m = re.search(r'<script id="hud-data" type="application/json">(.*?)</script>', html, re.S)
+    assert m
+    data = json.loads(m.group(1))
+    tx = {t["case_id"]: t for t in bv.load_json(ROOT / "data" / "runs" / "medgemma-2-e4b_172a232b.transcripts.json")}
+    refs = [c["scan_ref"] for c in data if c["kind"] != "vision"]
+    assert len(refs) == 4
+    for r in refs:
+        assert r["classification"] == tx[r["id"]]["parsed_classification"]
+        assert (ROOT / "docs" / r["image"]).exists()
