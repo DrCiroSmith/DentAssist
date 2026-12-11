@@ -220,8 +220,9 @@ def test_showpiece_svgs_render_and_html_matches_fresh_render():
     import build_docs_and_site as b
 
     html = _text("docs/index.html")
-    for sid in ("schemSvg", "instSvg", "wipeSvg"):
+    for sid in ("carpulesSvg", "schemSvg", "techChart"):
         assert len(re.findall(rf'<svg\b[^>]*\bid="{sid}"', html)) == 1, f"missing showpiece #{sid}"
+    assert len(re.findall(r'<canvas\b[^>]*\bid="wipeCanvas"', html)) == 1, "missing #wipeCanvas"
     hud_path = ROOT / "data" / "hud_transcripts.json"
     hud = bv.load_json(hud_path) if hud_path.exists() else None
     assert b.render_html(ROOT, _oral(), _ffi(), hud) == html
@@ -242,8 +243,9 @@ def test_studio_fonts_are_vendored_woff2_with_ofl():
 
 def test_hero_draws_the_operatory_instrument_once():
     html = _text("docs/index.html")
-    hero = html[html.index('<section class="hero"'):html.index("</section>", html.index('<section class="hero"'))]
-    assert 'id="instSvg"' in hero and html.count('id="instSvg"') == 1
+    console = html[html.index('<section class="act-console"'):html.index("</section>", html.index('<section class="act-console"'))]
+    assert 'id="carpulesSvg"' in console and html.count('id="carpulesSvg"') == 1
+    assert 'id="wipeCanvas"' in console and html.count('id="wipeCanvas"') == 1
 
 
 def test_hero_scanner_shows_a_measured_reference_radiograph_when_the_case_has_none():
