@@ -507,7 +507,7 @@ def create_social_preview():
     draw.text((690, 440), "• ADA & AMA Clinical Decision Support Disclaimers", fill="#E2E8F0")
     draw.text((690, 480), "• Ephemeral Session Cache (AES-256 SQLCipher)", fill="#E2E8F0")
 
-    draw.text((100, 550), "Dr. Roi Castrellon, DDS | github.com/DrCiroSmith/DentAssist", fill="#64748B")
+    draw.text((100, 550), "Roi Castrellon | github.com/DrCiroSmith/DentAssist", fill="#64748B")
 
     preview_path = ASSETS_DIR / "social_preview.png"
     img.save(preview_path, quality=95)

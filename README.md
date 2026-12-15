@@ -12,7 +12,7 @@
 [![Version](https://img.shields.io/badge/version-1.0.0-0F172A?style=flat-square)](CHANGELOG.md)
 [![Cite](https://img.shields.io/badge/cite-CITATION.cff-0F766E?style=flat-square)](CITATION.cff)
 
-**Dr. Roi Castrellon, DDS** | Clinical AI Safety and Air-Gap Systems
+**Roi Castrellon** | Clinical AI Safety and Air-Gap Systems
 
 </div>
 
